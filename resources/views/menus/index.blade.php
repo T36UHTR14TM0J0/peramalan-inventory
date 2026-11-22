@@ -13,10 +13,12 @@
         icon="bi-menu-button-wide-fill"
         category="Pengaturan Sistem"
     >
-        <a href="{{ route('menus.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-lg fs-6"></i>
-            <span>Tambah Menu Baru</span>
-        </a>
+        @can('menu.manage')
+            <a href="{{ route('menus.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-lg fs-6"></i>
+                <span>Tambah Menu Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -106,6 +108,7 @@
                                 @endif
                             </td>
                             <td class="text-center col-aksi">
+                                @can('menu.manage')
                                 <div class="action-btn-group">
                                     <a href="{{ route('menus.create', ['parent_id' => $menu->id]) }}"
                                        class="action-btn-pill action-add"
@@ -124,6 +127,9 @@
                                         <i class="bi bi-trash3-fill"></i>
                                     </button>
                                 </div>
+                                @else
+                                <span class="text-muted small fst-italic">—</span>
+                                @endcan
                             </td>
                         </tr>
 
@@ -176,6 +182,7 @@
                                     @endif
                                 </td>
                                 <td class="text-center col-aksi">
+                                    @can('menu.manage')
                                     <div class="action-btn-group">
                                         <a href="{{ route('menus.edit', $child->id) }}"
                                            class="action-btn-pill action-edit"
@@ -189,6 +196,9 @@
                                             <i class="bi bi-trash3-fill"></i>
                                         </button>
                                     </div>
+                                    @else
+                                    <span class="text-muted small fst-italic">—</span>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

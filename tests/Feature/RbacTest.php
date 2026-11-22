@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\View\Composers\SidebarComposer;
 use App\Models\ActivityLog;
 use App\Models\Menu;
 use App\Models\Role;
@@ -25,6 +26,68 @@ test('user memiliki relasi role dan permission yang dapat dicek', function () {
         ->and($karyawan->cabang)->not->toBeNull()
         ->and($karyawan->hasPermission('distribusi.ajukan'))->toBeTrue()
         ->and($karyawan->hasPermission('voucher.create'))->toBeFalse();
+});
+
+test('laravel gate terintegrasi dengan permission rbac', function () {
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $owner = User::where('email', 'owner@wijaya.test')->first();
+
+    // Admin Pusat memiliki bypass Super Admin
+    expect($admin->can('voucher.create'))->toBeTrue()
+        ->and($admin->can('role.manage'))->toBeTrue()
+        ->and($admin->can('permission.manage'))->toBeTrue();
+
+    // Karyawan Cabang hanya memiliki hak akses cabang
+    expect($karyawan->can('voucher.view'))->toBeTrue()
+        ->and($karyawan->can('voucher.create'))->toBeFalse()
+        ->and($karyawan->can('voucher.edit'))->toBeFalse()
+        ->and($karyawan->can('voucher.delete'))->toBeFalse()
+        ->and($karyawan->can('distribusi.ajukan'))->toBeTrue()
+        ->and($karyawan->can('cabang.view'))->toBeFalse();
+
+    // Owner memiliki akses laporan dan monitoring
+    expect($owner->can('laporan.view'))->toBeTrue()
+        ->and($owner->can('voucher.view'))->toBeTrue()
+        ->and($owner->can('voucher.create'))->toBeFalse();
+});
+
+test('sidebar composer menyertakan menu data voucher untuk karyawan cabang', function () {
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+
+    $composer = new SidebarComposer;
+    $menus = $composer->getMenusForRole($karyawan->role_id);
+
+    $masterData = $menus->firstWhere('nama_menu', 'Master Data');
+    expect($masterData)->not->toBeNull();
+
+    $voucherMenu = $masterData->children->firstWhere('nama_menu', 'Data Voucher');
+    expect($voucherMenu)->not->toBeNull()
+        ->and($voucherMenu->route_name)->toBe('voucher.index');
+
+    // Karyawan Cabang tidak boleh melihat menu Cabang atau Pengguna
+    $cabangMenu = $masterData->children->firstWhere('nama_menu', 'Data Cabang');
+    expect($cabangMenu)->toBeNull();
+});
+
+test('karyawan cabang dapat mengakses halaman daftar voucher tanpa tombol tambah', function () {
+    $this->withoutVite();
+
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+
+    $response = $this->actingAs($karyawan)->get(route('voucher.index'));
+    $response->assertStatus(200);
+
+    // Karyawan melihat katalog/daftar voucher cabang
+    $response->assertSee('Data Voucher');
+    $response->assertDontSee('Tambah Voucher Baru');
+});
+
+test('karyawan cabang dilarang mengakses pembuatan voucher', function () {
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+
+    $response = $this->actingAs($karyawan)->get(route('voucher.create'));
+    $response->assertStatus(403);
 });
 
 test('menu tree dapat diambil berdasarkan hierarki dan role', function () {

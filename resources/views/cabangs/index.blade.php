@@ -166,10 +166,12 @@
         icon="bi-shop-window"
         category="Master Data Cabang"
     >
-        <a href="{{ route('cabang.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-circle-fill fs-6"></i>
-            <span>Tambah Cabang Baru</span>
-        </a>
+        @can('cabang.create')
+            <a href="{{ route('cabang.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-circle-fill fs-6"></i>
+                <span>Tambah Cabang Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -204,7 +206,9 @@
                         <th class="text-start" style="min-width: 280px;">Alamat Lengkap</th>
                         <th class="text-start" style="min-width: 160px;">Kontak Telepon</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Karyawan</th>
-                        <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @canany(['cabang.edit', 'cabang.delete'])
+                            <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @endcanany
                     </tr>
                 </thead>
                 <tbody>
@@ -240,21 +244,27 @@
                                     <i class="bi bi-people-fill me-1.5 text-primary"></i>{{ $cabang->users_count }} Karyawan
                                 </span>
                             </td>
-                            <td class="text-center col-aksi">
-                                <div class="action-btn-group">
-                                    <a href="{{ route('cabang.edit', $cabang->id) }}"
-                                       class="action-btn-pill action-edit"
-                                       title="Edit Cabang">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
-                                    <button type="button"
-                                            class="action-btn-pill action-delete"
-                                            title="Hapus Cabang"
-                                            onclick="confirmDelete('{{ route('cabang.destroy', $cabang->id) }}', 'Cabang: {{ $cabang->nama_cabang }}')">
-                                        <i class="bi bi-trash3-fill"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            @canany(['cabang.edit', 'cabang.delete'])
+                                <td class="text-center col-aksi">
+                                    <div class="action-btn-group">
+                                        @can('cabang.edit')
+                                            <a href="{{ route('cabang.edit', $cabang->id) }}"
+                                               class="action-btn-pill action-edit"
+                                               title="Edit Cabang">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+                                        @endcan
+                                        @can('cabang.delete')
+                                            <button type="button"
+                                                    class="action-btn-pill action-delete"
+                                                    title="Hapus Cabang"
+                                                    onclick="confirmDelete('{{ route('cabang.destroy', $cabang->id) }}', 'Cabang: {{ $cabang->nama_cabang }}')">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
+                            @endcanany
                         </tr>
                     @empty
                         <tr>

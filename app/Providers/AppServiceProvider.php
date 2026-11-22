@@ -29,10 +29,20 @@ class AppServiceProvider extends ServiceProvider
         // Daftarkan View Composer untuk Sidebar Dinamis
         View::composer(['layouts.sidebar', 'layouts.app'], SidebarComposer::class);
 
-        // Daftarkan Gate otomatis untuk mengecek permission
+        // Daftarkan Gate otomatis untuk integrasi RBAC (@can, $user->can(), Gate::allows())
         Gate::before(function ($user, $ability) {
-            if ($user && method_exists($user, 'hasPermission')) {
-                return $user->hasPermission($ability) ? true : null;
+            if (! $user) {
+                return false;
+            }
+
+            // Admin Pusat memiliki akses penuh ke seluruh fitur (Super Admin Bypass)
+            if (method_exists($user, 'hasRole') && $user->hasRole('Admin Pusat')) {
+                return true;
+            }
+
+            // Evaluasi hak akses permission dinamis dari role user
+            if (method_exists($user, 'hasPermission') && $user->hasPermission($ability)) {
+                return true;
             }
 
             return null;

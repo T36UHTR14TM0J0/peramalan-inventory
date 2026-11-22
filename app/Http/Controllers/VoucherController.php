@@ -42,6 +42,8 @@ class VoucherController extends Controller
     // Formulir tambah voucher (Khusus Pusat)
     public function create()
     {
+        abort_if(! auth()->user()->can('voucher.create'), 403, 'Anda tidak memiliki hak akses untuk menambah voucher.');
+
         $providers = JenisProvider::all();
         $jenisVouchers = JenisVoucher::all();
 
@@ -51,6 +53,8 @@ class VoucherController extends Controller
     // Menyimpan voucher baru
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('voucher.create'), 403, 'Anda tidak memiliki hak akses untuk menambah voucher.');
+
         $validated = $request->validate([
             'nama_voucher' => 'required|string|max:255',
             'provider_id' => 'nullable|exists:jenis_providers,id',
@@ -96,6 +100,8 @@ class VoucherController extends Controller
     // Formulir edit voucher
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('voucher.edit'), 403, 'Anda tidak memiliki hak akses untuk mengedit voucher.');
+
         $voucher = Voucher::findOrFail($id);
         $providers = JenisProvider::all();
         $jenisVouchers = JenisVoucher::all();
@@ -106,6 +112,8 @@ class VoucherController extends Controller
     // Memperbarui voucher
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('voucher.edit'), 403, 'Anda tidak memiliki hak akses untuk mengedit voucher.');
+
         $voucher = Voucher::findOrFail($id);
 
         $validated = $request->validate([
@@ -138,6 +146,8 @@ class VoucherController extends Controller
     // Menghapus voucher
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('voucher.delete'), 403, 'Anda tidak memiliki hak akses untuk menghapus voucher.');
+
         $voucher = Voucher::findOrFail($id);
         $nama = $voucher->nama_voucher;
 

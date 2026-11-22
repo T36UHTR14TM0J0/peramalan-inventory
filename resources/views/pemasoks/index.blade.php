@@ -154,10 +154,12 @@
         icon="bi-truck-flatbed"
         category="Master Data Pemasok"
     >
-        <a href="{{ route('pemasok.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-circle-fill fs-6"></i>
-            <span>Tambah Pemasok Baru</span>
-        </a>
+        @can('pemasok.create')
+            <a href="{{ route('pemasok.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-circle-fill fs-6"></i>
+                <span>Tambah Pemasok Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -191,7 +193,9 @@
                         <th class="text-start" style="min-width: 220px;">Nama Pemasok / Distributor</th>
                         <th class="text-start" style="min-width: 180px;">Nomor Telepon / WhatsApp</th>
                         <th class="text-start" style="min-width: 280px;">Alamat Operasional</th>
-                        <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @canany(['pemasok.edit', 'pemasok.delete'])
+                            <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @endcanany
                     </tr>
                 </thead>
                 <tbody>
@@ -218,21 +222,27 @@
                                     {{ $pemasok->alamat ?: '—' }}
                                 </div>
                             </td>
-                            <td class="text-center col-aksi">
-                                <div class="action-btn-group">
-                                    <a href="{{ route('pemasok.edit', $pemasok->id) }}"
-                                       class="action-btn-pill action-edit"
-                                       title="Edit Pemasok">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
-                                    <button type="button"
-                                            class="action-btn-pill action-delete"
-                                            title="Hapus Pemasok"
-                                            onclick="confirmDelete('{{ route('pemasok.destroy', $pemasok->id) }}', 'Pemasok: {{ $pemasok->nama }}')">
-                                        <i class="bi bi-trash3-fill"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            @canany(['pemasok.edit', 'pemasok.delete'])
+                                <td class="text-center col-aksi">
+                                    <div class="action-btn-group">
+                                        @can('pemasok.edit')
+                                            <a href="{{ route('pemasok.edit', $pemasok->id) }}"
+                                               class="action-btn-pill action-edit"
+                                               title="Edit Pemasok">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+                                        @endcan
+                                        @can('pemasok.delete')
+                                            <button type="button"
+                                                    class="action-btn-pill action-delete"
+                                                    title="Hapus Pemasok"
+                                                    onclick="confirmDelete('{{ route('pemasok.destroy', $pemasok->id) }}', 'Pemasok: {{ $pemasok->nama }}')">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
+                            @endcanany
                         </tr>
                     @empty
                         <tr>

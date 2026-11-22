@@ -13,10 +13,12 @@
         icon="bi-shield-lock-fill"
         category="Pengaturan Sistem"
     >
-        <a href="{{ route('roles.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-lg fs-6"></i>
-            <span>Tambah Role Baru</span>
-        </a>
+        @can('role.manage')
+            <a href="{{ route('roles.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-lg fs-6"></i>
+                <span>Tambah Role Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -94,6 +96,7 @@
                                 </span>
                             </td>
                             <td class="text-center col-aksi">
+                                @can('role.manage')
                                 <div class="action-btn-group">
                                     <a href="{{ route('roles.edit', $role->id) }}"
                                        class="action-btn-pill action-edit"
@@ -114,6 +117,9 @@
                                         </span>
                                     @endif
                                 </div>
+                                @else
+                                <span class="text-muted small fst-italic">—</span>
+                                @endcan
                             </td>
                         </tr>
                     @empty

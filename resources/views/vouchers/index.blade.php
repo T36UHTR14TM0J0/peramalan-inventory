@@ -315,18 +315,22 @@
         category="Master Data"
     >
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('provider.index') }}" class="btn-kelola-provider">
-                <i class="bi bi-broadcast"></i>
-                <span>Kelola Provider</span>
-            </a>
-            <a href="{{ route('jenis-voucher.index') }}" class="btn-kelola-jenis">
-                <i class="bi bi-tags-fill"></i>
-                <span>Kelola Jenis Voucher</span>
-            </a>
-            <a href="{{ route('voucher.create') }}" class="btn-primary-gradient">
-                <i class="bi bi-plus-circle-fill fs-6"></i>
-                <span>Tambah Voucher Baru</span>
-            </a>
+            @can('provider.manage')
+                <a href="{{ route('provider.index') }}" class="btn-kelola-provider">
+                    <i class="bi bi-broadcast"></i>
+                    <span>Kelola Provider</span>
+                </a>
+                <a href="{{ route('jenis-voucher.index') }}" class="btn-kelola-jenis">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>Kelola Jenis Voucher</span>
+                </a>
+            @endcan
+            @can('voucher.create')
+                <a href="{{ route('voucher.create') }}" class="btn-primary-gradient">
+                    <i class="bi bi-plus-circle-fill fs-6"></i>
+                    <span>Tambah Voucher Baru</span>
+                </a>
+            @endcan
         </div>
     </x-page-header>
 
@@ -385,7 +389,9 @@
                         <th class="text-end" style="width: 130px; min-width: 130px;">Harga Modal</th>
                         <th class="text-end" style="width: 130px; min-width: 130px;">Harga Jual</th>
                         <th class="text-end" style="width: 130px; min-width: 130px;">Margin Laba</th>
-                        <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @canany(['voucher.edit', 'voucher.delete'])
+                            <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @endcanany
                     </tr>
                 </thead>
                 <tbody>
@@ -431,21 +437,27 @@
                                     + Rp {{ number_format($voucher->harga_jual - $voucher->harga_modal, 0, ',', '.') }}
                                 </span>
                             </td>
-                            <td class="text-center col-aksi">
-                                <div class="action-btn-group">
-                                    <a href="{{ route('voucher.edit', $voucher->id) }}"
-                                       class="action-btn-pill action-edit"
-                                       title="Edit Voucher">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
-                                    <button type="button"
-                                            class="action-btn-pill action-delete"
-                                            title="Hapus Voucher"
-                                            onclick="confirmDelete('{{ route('voucher.destroy', $voucher->id) }}', 'Voucher: {{ $voucher->nama_voucher }}')">
-                                        <i class="bi bi-trash3-fill"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            @canany(['voucher.edit', 'voucher.delete'])
+                                <td class="text-center col-aksi">
+                                    <div class="action-btn-group">
+                                        @can('voucher.edit')
+                                            <a href="{{ route('voucher.edit', $voucher->id) }}"
+                                               class="action-btn-pill action-edit"
+                                               title="Edit Voucher">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+                                        @endcan
+                                        @can('voucher.delete')
+                                            <button type="button"
+                                                    class="action-btn-pill action-delete"
+                                                    title="Hapus Voucher"
+                                                    onclick="confirmDelete('{{ route('voucher.destroy', $voucher->id) }}', 'Voucher: {{ $voucher->nama_voucher }}')">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
+                            @endcanany
                         </tr>
                     @empty
                         <tr>

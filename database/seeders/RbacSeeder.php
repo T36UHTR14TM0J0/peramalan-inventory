@@ -43,7 +43,7 @@ class RbacSeeder extends Seeder
                 'route_name' => null,
                 'icon' => 'bi-database',
                 'urutan' => 2,
-                'roles' => ['Admin Pusat', 'Owner'],
+                'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang'],
                 'children' => [
                     ['nama_menu' => 'Data Voucher', 'route_name' => 'voucher.index', 'icon' => 'bi-ticket-perforated', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
                     ['nama_menu' => 'Data Cabang', 'route_name' => 'cabang.index', 'icon' => 'bi-shop', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],

@@ -149,10 +149,12 @@
         icon="bi-key-fill"
         category="Pengaturan Sistem"
     >
+        @can('permission.manage')
         <a href="{{ route('permissions.create') }}" class="btn-primary-gradient">
             <i class="bi bi-plus-lg fs-6"></i>
             <span>Tambah Permission Baru</span>
         </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -272,6 +274,7 @@
                                 </div>
                             </td>
                             <td class="text-center col-aksi">
+                                @can('permission.manage')
                                 <div class="action-btn-group">
                                     <a href="{{ route('permissions.edit', $perm->id) }}"
                                        class="action-btn-pill action-edit"
@@ -285,6 +288,9 @@
                                         <i class="bi bi-trash3-fill"></i>
                                     </button>
                                 </div>
+                                @else
+                                <span class="text-muted small fst-italic">—</span>
+                                @endcan
                             </td>
                         </tr>
                     @empty

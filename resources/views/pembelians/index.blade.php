@@ -148,10 +148,12 @@
         icon="bi-bag-check-fill"
         category="Pengadaan & Inventori"
     >
-        <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-circle-fill fs-6"></i>
-            <span>Input Pembelian Baru</span>
-        </a>
+        @can('pembelian.create')
+            <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-circle-fill fs-6"></i>
+                <span>Input Pembelian Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- METRICS KPI CARDS -->

@@ -267,7 +267,7 @@
     </div>
 
     <!-- MAIN CARD TABLE ITEM & OPERATIONAL ACTION -->
-    @if($distribusi->status_pengajuan === 'Menunggu Konfirmasi' && (!$user || !$user->hasRole('Karyawan Cabang')))
+    @if($distribusi->status_pengajuan === 'Menunggu Konfirmasi' && auth()->user()?->can('distribusi.konfirmasi'))
         <!-- FORM PERSETUJUAN OLEH ADMIN PUSAT -->
         <form method="POST" action="{{ route('distribusi.konfirmasi', $distribusi->id) }}" id="konfirmasiForm">
             @csrf
@@ -385,7 +385,7 @@
             </x-card>
         </form>
 
-    @elseif($distribusi->status_pengajuan === 'Dikonfirmasi' && !$distribusi->tanggal_pengiriman && (!$user || !$user->hasRole('Karyawan Cabang')))
+    @elseif($distribusi->status_pengajuan === 'Dikonfirmasi' && !$distribusi->tanggal_pengiriman && auth()->user()?->can('distribusi.kirim'))
         <!-- FORM KIRIM BARANG OLEH PUSAT -->
         <x-card
             title="Rincian Item Permohonan Voucher"
@@ -461,7 +461,7 @@
             </x-slot:footer>
         </x-card>
 
-    @elseif($distribusi->tanggal_pengiriman && $distribusi->status_penerimaan !== 'Sudah Diterima' && ($user && $user->hasRole('Karyawan Cabang')))
+    @elseif($distribusi->tanggal_pengiriman && $distribusi->status_penerimaan !== 'Sudah Diterima' && auth()->user()?->can('distribusi.terima'))
         <!-- FORM PENERIMAAN FISIK OLEH KARYAWAN CABANG -->
         <form method="POST" action="{{ route('distribusi.terima', $distribusi->id) }}" id="penerimaanForm">
             @csrf

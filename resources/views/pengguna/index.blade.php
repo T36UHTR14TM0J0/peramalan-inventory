@@ -411,10 +411,12 @@
         icon="bi-people-fill"
         category="Pengaturan Sistem"
     >
-        <a href="{{ route('pengguna.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-person-plus-fill fs-6"></i>
-            <span>Tambah Pengguna Baru</span>
-        </a>
+        @can('pengguna.create')
+            <a href="{{ route('pengguna.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-person-plus-fill fs-6"></i>
+                <span>Tambah Pengguna Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->

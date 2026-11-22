@@ -160,10 +160,12 @@
         icon="bi-cart-check-fill"
         category="Transaksi & Logistik"
     >
-        <a href="{{ route('penjualan.create') }}" class="btn-primary-gradient">
-            <i class="bi bi-plus-circle-fill fs-6"></i>
-            <span>Catat Penjualan Baru</span>
-        </a>
+        @can('penjualan.create')
+            <a href="{{ route('penjualan.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-circle-fill fs-6"></i>
+                <span>Catat Penjualan Baru</span>
+            </a>
+        @endcan
     </x-page-header>
 
     <!-- METRICS KPI CARDS -->

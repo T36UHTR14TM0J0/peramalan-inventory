@@ -56,6 +56,17 @@ class RoleController extends Controller
 
         if (! empty($validated['permissions'])) {
             $role->permissions()->sync($validated['permissions']);
+
+            // Sinkronkan role ke menu terkait berdasarkan permissions yang dipilih
+            $menuIds = Permission::whereIn('id', $validated['permissions'])
+                ->whereNotNull('menu_id')
+                ->pluck('menu_id')
+                ->unique();
+            $parentMenuIds = Menu::whereIn('id', $menuIds)->whereNotNull('parent_id')->pluck('parent_id')->unique();
+            $finalMenuIds = $menuIds->merge($parentMenuIds)->unique()->values()->all();
+            $role->menus()->sync($finalMenuIds);
+        } else {
+            $role->menus()->detach();
         }
 
         ActivityLogger::log(
@@ -106,6 +117,19 @@ class RoleController extends Controller
         ]);
 
         $role->permissions()->sync($validated['permissions'] ?? []);
+
+        // Sinkronisasi otomatis akses menu navigasi berdasarkan permissions yang dipilih
+        if (! empty($validated['permissions'])) {
+            $menuIds = Permission::whereIn('id', $validated['permissions'])
+                ->whereNotNull('menu_id')
+                ->pluck('menu_id')
+                ->unique();
+            $parentMenuIds = Menu::whereIn('id', $menuIds)->whereNotNull('parent_id')->pluck('parent_id')->unique();
+            $finalMenuIds = $menuIds->merge($parentMenuIds)->unique()->values()->all();
+            $role->menus()->sync($finalMenuIds);
+        } else {
+            $role->menus()->detach();
+        }
 
         ActivityLogger::log(
             modul: 'Role',
