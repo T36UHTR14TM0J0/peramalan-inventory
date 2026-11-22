@@ -204,50 +204,55 @@ class LaporanController extends Controller
                 break;
 
             case 'stok':
-                $sheet->mergeCells("A{$row}:E{$row}");
-                $sheet->setCellValue("A{$row}", '1. PERSEDIAAN GUDANG PUSAT');
-                $sheet->getStyle("A{$row}")->getFont()->setBold(true)->setSize(11);
-                $row++;
-
-                $headersPusat = ['No.', 'Nama Voucher', 'Provider', 'Kategori Voucher', 'Sisa Stok Pusat (Unit)'];
-                $sheet->fromArray($headersPusat, null, "A{$row}");
-                $sheet->getStyle("A{$row}:E{$row}")->applyFromArray($headerStyle);
-
-                foreach ($data['dataLaporan']['pusat'] as $idx => $sp) {
+                if ($data['dataLaporan']['pusat']->isNotEmpty()) {
+                    $sheet->mergeCells("A{$row}:E{$row}");
+                    $sheet->setCellValue("A{$row}", '1. PERSEDIAAN GUDANG PUSAT');
+                    $sheet->getStyle("A{$row}")->getFont()->setBold(true)->setSize(11);
                     $row++;
-                    $sheet->fromArray([
-                        $idx + 1,
-                        $sp->voucher?->nama_voucher ?? '-',
-                        $sp->voucher?->nama_provider ?? '-',
-                        $sp->voucher?->jenisVoucher?->nama_jenis ?? '-',
-                        $sp->stok,
-                    ], null, "A{$row}");
-                    $sheet->getStyle("A{$row}:E{$row}")->applyFromArray($dataBorderStyle);
-                    $sheet->getStyle("E{$row}")->getNumberFormat()->setFormatCode('#,##0');
+
+                    $headersPusat = ['No.', 'Nama Voucher', 'Provider', 'Kategori Voucher', 'Sisa Stok Pusat (Unit)'];
+                    $sheet->fromArray($headersPusat, null, "A{$row}");
+                    $sheet->getStyle("A{$row}:E{$row}")->applyFromArray($headerStyle);
+
+                    foreach ($data['dataLaporan']['pusat'] as $idx => $sp) {
+                        $row++;
+                        $sheet->fromArray([
+                            $idx + 1,
+                            $sp->voucher?->nama_voucher ?? '-',
+                            $sp->voucher?->nama_provider ?? '-',
+                            $sp->voucher?->jenisVoucher?->nama_jenis ?? '-',
+                            $sp->stok,
+                        ], null, "A{$row}");
+                        $sheet->getStyle("A{$row}:E{$row}")->applyFromArray($dataBorderStyle);
+                        $sheet->getStyle("E{$row}")->getNumberFormat()->setFormatCode('#,##0');
+                    }
+
+                    $row += 2;
                 }
 
-                $row += 2;
-                $sheet->mergeCells("A{$row}:F{$row}");
-                $sheet->setCellValue("A{$row}", '2. PERSEDIAAN MASING-MASING CABANG');
-                $sheet->getStyle("A{$row}")->getFont()->setBold(true)->setSize(11);
-                $row++;
-
-                $headersCabang = ['No.', 'Lokasi Cabang', 'Nama Voucher', 'Provider', 'Kategori Voucher', 'Sisa Stok Cabang (Unit)'];
-                $sheet->fromArray($headersCabang, null, "A{$row}");
-                $sheet->getStyle("A{$row}:F{$row}")->applyFromArray($headerStyle);
-
-                foreach ($data['dataLaporan']['cabangs'] as $idx => $sc) {
+                if ($data['dataLaporan']['cabangs']->isNotEmpty()) {
+                    $sheet->mergeCells("A{$row}:F{$row}");
+                    $sheet->setCellValue("A{$row}", '2. PERSEDIAAN MASING-MASING CABANG');
+                    $sheet->getStyle("A{$row}")->getFont()->setBold(true)->setSize(11);
                     $row++;
-                    $sheet->fromArray([
-                        $idx + 1,
-                        $sc->cabang?->nama_cabang ?? '-',
-                        $sc->voucher?->nama_voucher ?? '-',
-                        $sc->voucher?->nama_provider ?? '-',
-                        $sc->voucher?->jenisVoucher?->nama_jenis ?? '-',
-                        $sc->stok,
-                    ], null, "A{$row}");
-                    $sheet->getStyle("A{$row}:F{$row}")->applyFromArray($dataBorderStyle);
-                    $sheet->getStyle("F{$row}")->getNumberFormat()->setFormatCode('#,##0');
+
+                    $headersCabang = ['No.', 'Lokasi Cabang', 'Nama Voucher', 'Provider', 'Kategori Voucher', 'Sisa Stok Cabang (Unit)'];
+                    $sheet->fromArray($headersCabang, null, "A{$row}");
+                    $sheet->getStyle("A{$row}:F{$row}")->applyFromArray($headerStyle);
+
+                    foreach ($data['dataLaporan']['cabangs'] as $idx => $sc) {
+                        $row++;
+                        $sheet->fromArray([
+                            $idx + 1,
+                            $sc->cabang?->nama_cabang ?? '-',
+                            $sc->voucher?->nama_voucher ?? '-',
+                            $sc->voucher?->nama_provider ?? '-',
+                            $sc->voucher?->jenisVoucher?->nama_jenis ?? '-',
+                            $sc->stok,
+                        ], null, "A{$row}");
+                        $sheet->getStyle("A{$row}:F{$row}")->applyFromArray($dataBorderStyle);
+                        $sheet->getStyle("F{$row}")->getNumberFormat()->setFormatCode('#,##0');
+                    }
                 }
                 break;
         }
@@ -412,45 +417,50 @@ class LaporanController extends Controller
                 break;
 
             case 'stok':
-                $section->addText('1. Persediaan Gudang Pusat', ['bold' => true, 'size' => 11, 'color' => '172B4D']);
-                $tablePusat = $section->addTable('ReportTable');
-                $tablePusat->addRow(400, ['tblHeader' => true, 'cantSplit' => true]);
-                $tablePusat->addCell(800, $headerCellStyle)->addText('No.', $headerTextStyle, ['alignment' => Jc::CENTER]);
-                $tablePusat->addCell(3800, $headerCellStyle)->addText('Nama Voucher', $headerTextStyle);
-                $tablePusat->addCell(2600, $headerCellStyle)->addText('Provider', $headerTextStyle);
-                $tablePusat->addCell(2700, $headerCellStyle)->addText('Sisa Stok Pusat', $headerTextStyle, ['alignment' => Jc::CENTER]);
+                if ($data['dataLaporan']['pusat']->isNotEmpty()) {
+                    $section->addText('1. Persediaan Gudang Pusat', ['bold' => true, 'size' => 11, 'color' => '172B4D']);
+                    $tablePusat = $section->addTable('ReportTable');
+                    $tablePusat->addRow(400, ['tblHeader' => true, 'cantSplit' => true]);
+                    $tablePusat->addCell(800, $headerCellStyle)->addText('No.', $headerTextStyle, ['alignment' => Jc::CENTER]);
+                    $tablePusat->addCell(3800, $headerCellStyle)->addText('Nama Voucher', $headerTextStyle);
+                    $tablePusat->addCell(2600, $headerCellStyle)->addText('Provider', $headerTextStyle);
+                    $tablePusat->addCell(2700, $headerCellStyle)->addText('Sisa Stok Pusat', $headerTextStyle, ['alignment' => Jc::CENTER]);
 
-                foreach ($data['dataLaporan']['pusat'] as $idx => $sp) {
-                    $tablePusat->addRow(null, ['cantSplit' => true]);
-                    $rowBg = ($idx % 2 === 0) ? 'FFFFFF' : 'F8FAFC';
-                    $dataCellStyle = ['bgColor' => $rowBg, 'valign' => 'center'];
+                    foreach ($data['dataLaporan']['pusat'] as $idx => $sp) {
+                        $tablePusat->addRow(null, ['cantSplit' => true]);
+                        $rowBg = ($idx % 2 === 0) ? 'FFFFFF' : 'F8FAFC';
+                        $dataCellStyle = ['bgColor' => $rowBg, 'valign' => 'center'];
 
-                    $tablePusat->addCell(800, $dataCellStyle)->addText($idx + 1, $cellTextStyle, ['alignment' => Jc::CENTER]);
-                    $tablePusat->addCell(3800, $dataCellStyle)->addText($sp->voucher?->nama_voucher ?? '-', $boldTextStyle);
-                    $tablePusat->addCell(2600, $dataCellStyle)->addText($sp->voucher?->nama_provider ?? '-', $cellTextStyle);
-                    $tablePusat->addCell(2700, $dataCellStyle)->addText(number_format($sp->stok).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
+                        $tablePusat->addCell(800, $dataCellStyle)->addText($idx + 1, $cellTextStyle, ['alignment' => Jc::CENTER]);
+                        $tablePusat->addCell(3800, $dataCellStyle)->addText($sp->voucher?->nama_voucher ?? '-', $boldTextStyle);
+                        $tablePusat->addCell(2600, $dataCellStyle)->addText($sp->voucher?->nama_provider ?? '-', $cellTextStyle);
+                        $tablePusat->addCell(2700, $dataCellStyle)->addText(number_format($sp->stok).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
+                    }
+
+                    $section->addTextBreak(1);
                 }
 
-                $section->addTextBreak(1);
-                $section->addText('2. Persediaan Masing-Masing Cabang', ['bold' => true, 'size' => 11, 'color' => '172B4D']);
-                $tableCabang = $section->addTable('ReportTable');
-                $tableCabang->addRow(400, ['tblHeader' => true, 'cantSplit' => true]);
-                $tableCabang->addCell(800, $headerCellStyle)->addText('No.', $headerTextStyle, ['alignment' => Jc::CENTER]);
-                $tableCabang->addCell(2500, $headerCellStyle)->addText('Cabang', $headerTextStyle);
-                $tableCabang->addCell(3000, $headerCellStyle)->addText('Nama Voucher', $headerTextStyle);
-                $tableCabang->addCell(1800, $headerCellStyle)->addText('Provider', $headerTextStyle);
-                $tableCabang->addCell(1800, $headerCellStyle)->addText('Sisa Stok', $headerTextStyle, ['alignment' => Jc::CENTER]);
+                if ($data['dataLaporan']['cabangs']->isNotEmpty()) {
+                    $section->addText('2. Persediaan Masing-Masing Cabang', ['bold' => true, 'size' => 11, 'color' => '172B4D']);
+                    $tableCabang = $section->addTable('ReportTable');
+                    $tableCabang->addRow(400, ['tblHeader' => true, 'cantSplit' => true]);
+                    $tableCabang->addCell(800, $headerCellStyle)->addText('No.', $headerTextStyle, ['alignment' => Jc::CENTER]);
+                    $tableCabang->addCell(2500, $headerCellStyle)->addText('Cabang', $headerTextStyle);
+                    $tableCabang->addCell(3000, $headerCellStyle)->addText('Nama Voucher', $headerTextStyle);
+                    $tableCabang->addCell(1800, $headerCellStyle)->addText('Provider', $headerTextStyle);
+                    $tableCabang->addCell(1800, $headerCellStyle)->addText('Sisa Stok', $headerTextStyle, ['alignment' => Jc::CENTER]);
 
-                foreach ($data['dataLaporan']['cabangs'] as $idx => $sc) {
-                    $tableCabang->addRow(null, ['cantSplit' => true]);
-                    $rowBg = ($idx % 2 === 0) ? 'FFFFFF' : 'F8FAFC';
-                    $dataCellStyle = ['bgColor' => $rowBg, 'valign' => 'center'];
+                    foreach ($data['dataLaporan']['cabangs'] as $idx => $sc) {
+                        $tableCabang->addRow(null, ['cantSplit' => true]);
+                        $rowBg = ($idx % 2 === 0) ? 'FFFFFF' : 'F8FAFC';
+                        $dataCellStyle = ['bgColor' => $rowBg, 'valign' => 'center'];
 
-                    $tableCabang->addCell(800, $dataCellStyle)->addText($idx + 1, $cellTextStyle, ['alignment' => Jc::CENTER]);
-                    $tableCabang->addCell(2500, $dataCellStyle)->addText($sc->cabang?->nama_cabang ?? '-', $cellTextStyle);
-                    $tableCabang->addCell(3000, $dataCellStyle)->addText($sc->voucher?->nama_voucher ?? '-', $boldTextStyle);
-                    $tableCabang->addCell(1800, $dataCellStyle)->addText($sc->voucher?->nama_provider ?? '-', $cellTextStyle);
-                    $tableCabang->addCell(1800, $dataCellStyle)->addText(number_format($sc->stok).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
+                        $tableCabang->addCell(800, $dataCellStyle)->addText($idx + 1, $cellTextStyle, ['alignment' => Jc::CENTER]);
+                        $tableCabang->addCell(2500, $dataCellStyle)->addText($sc->cabang?->nama_cabang ?? '-', $cellTextStyle);
+                        $tableCabang->addCell(3000, $dataCellStyle)->addText($sc->voucher?->nama_voucher ?? '-', $boldTextStyle);
+                        $tableCabang->addCell(1800, $dataCellStyle)->addText($sc->voucher?->nama_provider ?? '-', $cellTextStyle);
+                        $tableCabang->addCell(1800, $dataCellStyle)->addText(number_format($sc->stok).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
+                    }
                 }
                 break;
         }
@@ -476,11 +486,32 @@ class LaporanController extends Controller
     // Ekstraksi data filter laporan secara terpadu
     private function getReportData(Request $request): array
     {
+        $user = auth()->user();
+        $isKaryawan = $user && method_exists($user, 'hasRole') && $user->hasRole('Karyawan Cabang');
+        $isAdminPusat = $user && method_exists($user, 'hasRole') && $user->hasRole('Admin Pusat');
+        $isOwner = $user && method_exists($user, 'hasRole') && $user->hasRole('Owner');
+
         $jenisLaporan = $request->input('jenis', 'penjualan');
+
+        // Karyawan Cabang dilarang mengakses laporan pembelian
+        if ($isKaryawan && $jenisLaporan === 'pembelian') {
+            $jenisLaporan = 'penjualan';
+        }
+
         $tanggalMulai = $request->input('tanggal_mulai', now()->startOfMonth()->toDateString());
         $tanggalSelesai = $request->input('tanggal_selesai', now()->toDateString());
         $cabangId = $request->input('cabang_id');
         $pemasokId = $request->input('pemasok_id');
+
+        // Penguncian Lokasi/Cabang per Role
+        if ($isKaryawan) {
+            $cabangId = $user->cabang_id;
+        } elseif ($isAdminPusat) {
+            // Admin Pusat: Laporan Penjualan, Pembelian, dan Sisa Stok khusus Kantor Pusat
+            if (in_array($jenisLaporan, ['penjualan', 'pembelian', 'stok'])) {
+                $cabangId = 'pusat';
+            }
+        }
 
         $cabangs = Cabang::all();
         $pemasoks = Pemasok::all();
@@ -542,8 +573,28 @@ class LaporanController extends Controller
                 break;
 
             case 'stok':
-                $stokPusat = StokPusat::with('voucher.provider', 'voucher.jenisVoucher')->get();
-                $stokCabangs = StokCabang::with(['cabang', 'voucher.provider', 'voucher.jenisVoucher'])->get();
+                $stokPusatQuery = StokPusat::with('voucher.provider', 'voucher.jenisVoucher');
+                $stokCabangQuery = StokCabang::with(['cabang', 'voucher.provider', 'voucher.jenisVoucher']);
+
+                if ($isKaryawan) {
+                    $stokPusat = collect();
+                    $stokCabangs = $stokCabangQuery->where('cabang_id', $user->cabang_id)->get();
+                } elseif ($isAdminPusat) {
+                    $stokPusat = $stokPusatQuery->get();
+                    $stokCabangs = collect();
+                } else {
+                    if ($cabangId === 'pusat') {
+                        $stokPusat = $stokPusatQuery->get();
+                        $stokCabangs = collect();
+                    } elseif ($cabangId) {
+                        $stokPusat = collect();
+                        $stokCabangs = $stokCabangQuery->where('cabang_id', $cabangId)->get();
+                    } else {
+                        $stokPusat = $stokPusatQuery->get();
+                        $stokCabangs = $stokCabangQuery->get();
+                    }
+                }
+
                 $dataLaporan = [
                     'pusat' => $stokPusat,
                     'cabangs' => $stokCabangs,

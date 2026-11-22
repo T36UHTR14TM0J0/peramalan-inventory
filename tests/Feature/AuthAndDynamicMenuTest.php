@@ -3,14 +3,56 @@
 use App\Models\ActivityLog;
 use App\Models\User;
 
-test('halaman login dapat diakses dan menampilkan formulir login', function () {
+test('halaman login dapat diakses dan menampilkan formulir login dengan captcha serta tanpa akun uji coba', function () {
     $this->withoutVite();
 
     $response = $this->get('/login');
     $response->assertOk()
         ->assertSee('WIJAYA INVENTORY')
         ->assertSee('Selamat Datang')
-        ->assertSee('Email atau No. Karyawan');
+        ->assertSee('Email atau No. Karyawan')
+        ->assertSee('Kode Keamanan (CAPTCHA)')
+        ->assertDontSee('Akun Uji Coba Cepat');
+});
+
+test('endpoint refresh captcha menghasilkan svg baru', function () {
+    $response = $this->getJson(route('captcha.refresh'));
+
+    $response->assertOk()
+        ->assertJsonStructure(['status', 'svg']);
+
+    expect(session('login_captcha'))->not->toBeNull();
+});
+
+test('login gagal jika kode captcha salah', function () {
+    $this->withoutVite();
+    session(['login_captcha' => 'ABCDE']);
+
+    $response = $this->from('/login')->post('/login', [
+        'login' => 'admin@wijaya.test',
+        'password' => 'admin123',
+        'captcha' => 'WRONG',
+    ]);
+
+    $response->assertRedirect('/login')
+        ->assertSessionHasErrors(['captcha']);
+    $this->assertGuest();
+});
+
+test('login berhasil jika kode captcha cocok', function () {
+    $this->withoutVite();
+    session(['login_captcha' => 'K7X9P']);
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    $response = $this->post('/login', [
+        'login' => 'admin@wijaya.test',
+        'password' => 'admin123',
+        'captcha' => 'k7x9p', // case insensitive
+    ]);
+
+    $response->assertRedirect('/Admin');
+    $this->assertAuthenticatedAs($admin);
 });
 
 test('login berhasil menggunakan email dan mengarahkan sesuai role', function () {

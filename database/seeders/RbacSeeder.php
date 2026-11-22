@@ -48,7 +48,7 @@ class RbacSeeder extends Seeder
                     ['nama_menu' => 'Data Voucher', 'route_name' => 'voucher.index', 'icon' => 'bi-ticket-perforated', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
                     ['nama_menu' => 'Data Cabang', 'route_name' => 'cabang.index', 'icon' => 'bi-shop', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],
                     ['nama_menu' => 'Data Pemasok', 'route_name' => 'pemasok.index', 'icon' => 'bi-truck', 'urutan' => 3, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Provider & Jenis', 'route_name' => 'provider.index', 'icon' => 'bi-tags', 'urutan' => 4, 'roles' => ['Admin Pusat', 'Owner']],
+                    ['nama_menu' => 'Provider & Jenis', 'route_name' => 'provider.index', 'icon' => 'bi-tags', 'urutan' => 4, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
                 ],
             ],
             [
@@ -60,7 +60,7 @@ class RbacSeeder extends Seeder
                 'children' => [
                     ['nama_menu' => 'Stok Gudang Pusat', 'route_name' => 'stok-pusat.index', 'icon' => 'bi-box-seam', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
                     ['nama_menu' => 'Distribusi Stok', 'route_name' => 'distribusi-stok', 'icon' => 'bi-send', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
-                    ['nama_menu' => 'Stok Cabang', 'route_name' => 'karyawan.stok', 'icon' => 'bi-shop-window', 'urutan' => 3, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
+                    ['nama_menu' => 'Stok Cabang', 'route_name' => 'karyawan.stok', 'icon' => 'bi-shop-window', 'urutan' => 3, 'roles' => ['Owner', 'Karyawan Cabang']],
                 ],
             ],
             [
@@ -79,17 +79,17 @@ class RbacSeeder extends Seeder
                 'route_name' => 'peramalan.index',
                 'icon' => 'bi-graph-up-arrow',
                 'urutan' => 5,
-                'roles' => ['Admin Pusat', 'Owner'],
+                'roles' => ['Owner', 'Admin Pusat', 'Karyawan Cabang'],
             ],
             [
                 'nama_menu' => 'Laporan & Audit',
                 'route_name' => null,
                 'icon' => 'bi-file-earmark-bar-graph',
                 'urutan' => 6,
-                'roles' => ['Admin Pusat', 'Owner'],
+                'roles' => ['Owner', 'Admin Pusat', 'Karyawan Cabang'],
                 'children' => [
-                    ['nama_menu' => 'Laporan Terpadu', 'route_name' => 'laporan.index', 'icon' => 'bi-clipboard-data', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Log Aktivitas', 'route_name' => 'logs.index', 'icon' => 'bi-clock-history', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],
+                    ['nama_menu' => 'Laporan Terpadu', 'route_name' => 'laporan.index', 'icon' => 'bi-clipboard-data', 'urutan' => 1, 'roles' => ['Owner', 'Admin Pusat', 'Karyawan Cabang']],
+                    ['nama_menu' => 'Log Aktivitas', 'route_name' => 'logs.index', 'icon' => 'bi-clock-history', 'urutan' => 2, 'roles' => ['Owner']],
                 ],
             ],
             [
@@ -97,12 +97,12 @@ class RbacSeeder extends Seeder
                 'route_name' => null,
                 'icon' => 'bi-gear',
                 'urutan' => 7,
-                'roles' => ['Admin Pusat', 'Owner'],
+                'roles' => ['Owner'],
                 'children' => [
-                    ['nama_menu' => 'Manajemen Pengguna', 'route_name' => 'pengguna.index', 'icon' => 'bi-people', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Role & Hak Akses', 'route_name' => 'roles.index', 'icon' => 'bi-shield-lock', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Manajemen Permission', 'route_name' => 'permissions.index', 'icon' => 'bi-key', 'urutan' => 3, 'roles' => ['Admin Pusat']],
-                    ['nama_menu' => 'Manajemen Menu', 'route_name' => 'menus.index', 'icon' => 'bi-list-ul', 'urutan' => 4, 'roles' => ['Admin Pusat']],
+                    ['nama_menu' => 'Manajemen Pengguna', 'route_name' => 'pengguna.index', 'icon' => 'bi-people', 'urutan' => 1, 'roles' => ['Owner']],
+                    ['nama_menu' => 'Role & Hak Akses', 'route_name' => 'roles.index', 'icon' => 'bi-shield-lock', 'urutan' => 2, 'roles' => ['Owner']],
+                    ['nama_menu' => 'Manajemen Permission', 'route_name' => 'permissions.index', 'icon' => 'bi-key', 'urutan' => 3, 'roles' => ['Owner']],
+                    ['nama_menu' => 'Manajemen Menu', 'route_name' => 'menus.index', 'icon' => 'bi-list-ul', 'urutan' => 4, 'roles' => ['Owner']],
                 ],
             ],
         ];
@@ -248,14 +248,16 @@ class RbacSeeder extends Seeder
         }
 
         // 4. Sync Permissions to Roles
-        // Admin Pusat: Almost all permissions
-        $adminPermissions = array_keys($permissionModels);
-        $roleModels['Admin Pusat']->permissions()->sync(
-            collect($adminPermissions)->map(fn ($p) => $permissionModels[$p]->id)
-        );
-
-        // Owner: Executive views, reports, audit, and monitoring
+        // Owner: Pengaturan Sistem ALL AKSES, Dashboard, Master Data Read Only, Stok Pusat/Cabang Read Only, Distribusi Read Only, Pembelian/Penjualan Read Only, Peramalan, Laporan Terpadu, Log Aktivitas
         $ownerPermissions = [
+            'pengguna.view',
+            'pengguna.create',
+            'pengguna.edit',
+            'pengguna.delete',
+            'role.view',
+            'role.manage',
+            'permission.manage',
+            'menu.manage',
             'dashboard.owner',
             'dashboard.pusat',
             'voucher.view',
@@ -264,30 +266,67 @@ class RbacSeeder extends Seeder
             'provider.view',
             'stok_pusat.view',
             'stok_cabang.view',
-            'pembelian.view',
             'distribusi.view',
+            'pembelian.view',
             'penjualan.view',
             'peramalan.view',
             'laporan.view',
             'laporan.export',
-            'pengguna.view',
-            'role.view',
             'log.view',
         ];
         $roleModels['Owner']->permissions()->sync(
             collect($ownerPermissions)->map(fn ($p) => $permissionModels[$p]->id)
         );
 
-        // Karyawan Cabang: Branch operational permissions
+        // Admin Pusat: Dashboard, Master Data CRUD, Stok Gudang Pusat All Akses, Distribusi Stok (persetujuan, pengiriman, penolakan), Pembelian Pusat All Akses, Penjualan All Akses, Peramalan (Pusat & Cabang), Laporan Terpadu (Pusat Only)
+        $adminPermissions = [
+            'dashboard.pusat',
+            'voucher.view',
+            'voucher.create',
+            'voucher.edit',
+            'voucher.delete',
+            'cabang.view',
+            'cabang.create',
+            'cabang.edit',
+            'cabang.delete',
+            'pemasok.view',
+            'pemasok.create',
+            'pemasok.edit',
+            'pemasok.delete',
+            'provider.view',
+            'provider.manage',
+            'stok_pusat.view',
+            'distribusi.view',
+            'distribusi.konfirmasi',
+            'distribusi.kirim',
+            'pembelian.view',
+            'pembelian.create',
+            'pembelian.delete',
+            'penjualan.view',
+            'penjualan.create',
+            'penjualan.delete',
+            'peramalan.view',
+            'laporan.view',
+            'laporan.export',
+        ];
+        $roleModels['Admin Pusat']->permissions()->sync(
+            collect($adminPermissions)->map(fn ($p) => $permissionModels[$p]->id)
+        );
+
+        // Karyawan Cabang: Dashboard, Master Data Read Only (Voucher, Provider & Jenis), Stok Cabang All Akses, Distribusi Stok (Permohonan & Penerimaan), Penjualan All Akses, Peramalan Cabang Sendiri, Laporan Terpadu Cabang Sendiri
         $karyawanPermissions = [
             'dashboard.cabang',
             'voucher.view',
+            'provider.view',
             'stok_cabang.view',
             'distribusi.view',
             'distribusi.ajukan',
             'distribusi.terima',
             'penjualan.view',
             'penjualan.create',
+            'peramalan.view',
+            'laporan.view',
+            'laporan.export',
         ];
         $roleModels['Karyawan Cabang']->permissions()->sync(
             collect($karyawanPermissions)->map(fn ($p) => $permissionModels[$p]->id)

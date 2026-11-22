@@ -26,8 +26,15 @@ class PeramalanController extends Controller
         $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
         $cabangs = Cabang::all();
 
+        $user = auth()->user();
         $selectedVoucherId = (int) $request->input('voucher_id', $vouchers->first()?->id ?? 0);
-        $selectedCabangId = $request->input('cabang_id'); // null = Semua / Pusat + Cabang
+
+        // Karyawan Cabang hanya dapat melihat analisis peramalan untuk cabang penugasannya sendiri
+        if ($user->hasRole('Karyawan Cabang') && $user->cabang_id) {
+            $selectedCabangId = $user->cabang_id;
+        } else {
+            $selectedCabangId = $request->input('cabang_id'); // null = Semua / Pusat + Cabang
+        }
         $alphaMode = $request->input('alpha_mode', 'auto'); // 'auto' (Grid Search) atau 'manual'
         $alpha = (float) $request->input('alpha', 0.2); // Parameter Alpha SES
         $leadTimeDays = (int) $request->input('lead_time', 3); // Lead Time Pengiriman Supplier (Hari)

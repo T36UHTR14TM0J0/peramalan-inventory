@@ -239,8 +239,9 @@
         </table>
 
     @elseif($jenisLaporan === 'stok')
+        @if(count($dataLaporan['pusat']) > 0)
         <h4 style="margin: 0 0 6px 0; font-size: 11px; color: #172B4D;">1. Persediaan Gudang Pusat</h4>
-        <table class="report-table">
+        <table class="report-table" style="margin-bottom: 14px;">
             <thead>
                 <tr>
                     <th style="width: 30px;" class="text-center">No.</th>
@@ -262,8 +263,10 @@
                 @endforeach
             </tbody>
         </table>
+        @endif
 
-        <h4 style="margin: 15px 0 6px 0; font-size: 11px; color: #172B4D;">2. Persediaan Masing-Masing Cabang</h4>
+        @if(count($dataLaporan['cabangs']) > 0)
+        <h4 style="margin: 10px 0 6px 0; font-size: 11px; color: #172B4D;">{{ count($dataLaporan['pusat']) > 0 ? '2.' : '1.' }} Persediaan Masing-Masing Cabang</h4>
         <table class="report-table">
             <thead>
                 <tr>
@@ -288,6 +291,7 @@
                 @endforeach
             </tbody>
         </table>
+        @endif
     @endif
 
     <!-- TANDA TANGAN DOKUMEN -->

@@ -519,26 +519,36 @@
             <form method="GET" action="{{ route('laporan.index') }}" class="laporan-toolbar-form d-print-none">
                 <!-- Dropdown Jenis Laporan (Select2) -->
                 <div class="filter-select-container">
-                    <select name="jenis" id="filterJenisSelect" class="form-select form-select-sm">
+                    <select name="jenis" id="filterJenisSelect" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="penjualan" {{ $jenisLaporan === 'penjualan' ? 'selected' : '' }}>Laporan Penjualan</option>
-                        <option value="pembelian" {{ $jenisLaporan === 'pembelian' ? 'selected' : '' }}>Laporan Pembelian</option>
+                        @if(!auth()->user()->hasRole('Karyawan Cabang'))
+                            <option value="pembelian" {{ $jenisLaporan === 'pembelian' ? 'selected' : '' }}>Laporan Pembelian</option>
+                        @endif
                         <option value="distribusi" {{ $jenisLaporan === 'distribusi' ? 'selected' : '' }}>Laporan Distribusi</option>
                         <option value="stok" {{ $jenisLaporan === 'stok' ? 'selected' : '' }}>Laporan Sisa Stok</option>
                     </select>
                 </div>
 
-                <!-- Dropdown Cabang (Select2) -->
+                <!-- Dropdown Cabang (Select2 / Readonly per Role) -->
                 @if($jenisLaporan !== 'stok')
                     <div class="filter-select-container">
-                        <select name="cabang_id" id="filterCabangSelect" class="form-select form-select-sm">
-                            <option value="">Semua Lokasi</option>
-                            <option value="pusat" {{ $cabangId === 'pusat' ? 'selected' : '' }}>Kantor Pusat</option>
-                            @foreach($cabangs as $c)
-                                <option value="{{ $c->id }}" {{ $cabangId == $c->id ? 'selected' : '' }}>
-                                    {{ $c->nama_cabang }}
-                                </option>
-                            @endforeach
-                        </select>
+                        @if(auth()->user()->hasRole('Karyawan Cabang'))
+                            <input type="text" class="form-control form-control-sm" value="Cabang {{ auth()->user()->cabang?->nama_cabang ?? 'Cabang Anda' }}" readonly style="background-color: #F8FAFC; font-weight: 600;">
+                            <input type="hidden" name="cabang_id" value="{{ auth()->user()->cabang_id }}">
+                        @elseif(auth()->user()->hasRole('Admin Pusat') && $jenisLaporan !== 'distribusi')
+                            <input type="text" class="form-control form-control-sm" value="Kantor Pusat" readonly style="background-color: #F8FAFC; font-weight: 600;">
+                            <input type="hidden" name="cabang_id" value="pusat">
+                        @else
+                            <select name="cabang_id" id="filterCabangSelect" class="form-select form-select-sm">
+                                <option value="">Semua Lokasi</option>
+                                <option value="pusat" {{ $cabangId === 'pusat' ? 'selected' : '' }}>Kantor Pusat</option>
+                                @foreach($cabangs as $c)
+                                    <option value="{{ $c->id }}" {{ $cabangId == $c->id ? 'selected' : '' }}>
+                                        {{ $c->nama_cabang }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @endif
                     </div>
                 @endif
 
@@ -772,6 +782,7 @@
                 </table>
 
             @elseif($jenisLaporan === 'stok')
+                @if($dataLaporan['pusat']->isNotEmpty())
                 <div class="p-3 bg-light border-bottom">
                     <h6 class="fw-bold mb-0 text-slate-800"><i class="bi bi-building me-1.5 text-primary"></i>1. Persediaan Gudang Pusat</h6>
                 </div>
@@ -809,9 +820,11 @@
                         </tr>
                     </tfoot>
                 </table>
+                @endif
 
+                @if($dataLaporan['cabangs']->isNotEmpty())
                 <div class="p-3 bg-light border-bottom border-top">
-                    <h6 class="fw-bold mb-0 text-slate-800"><i class="bi bi-shop me-1.5 text-success"></i>2. Persediaan Masing-Masing Cabang</h6>
+                    <h6 class="fw-bold mb-0 text-slate-800"><i class="bi bi-shop me-1.5 text-success"></i>{{ $dataLaporan['pusat']->isNotEmpty() ? '2.' : '1.' }} Persediaan Masing-Masing Cabang</h6>
                 </div>
                 <table class="table modern-report-table align-middle mb-0">
                     <thead>
@@ -849,11 +862,12 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="5" class="text-end fw-bold">TOTAL STOK SELURUH CABANG:</th>
+                            <th colspan="5" class="text-end fw-bold">TOTAL STOK CABANG:</th>
                             <th class="text-center fw-bold text-success fs-6">{{ number_format($dataLaporan['cabangs']->sum('stok')) }} Unit</th>
                         </tr>
                     </tfoot>
                 </table>
+                @endif
             @endif
         </div>
     </x-card>

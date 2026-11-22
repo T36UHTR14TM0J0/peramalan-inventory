@@ -35,11 +35,6 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            // Admin Pusat memiliki akses penuh ke seluruh fitur (Super Admin Bypass)
-            if (method_exists($user, 'hasRole') && $user->hasRole('Admin Pusat')) {
-                return true;
-            }
-
             // Evaluasi hak akses permission dinamis dari role user
             if (method_exists($user, 'hasPermission') && $user->hasPermission($ability)) {
                 return true;

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 // 1. Autentikasi Pengguna
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/captcha/refresh', [AuthController::class, 'refreshCaptcha'])->name('captcha.refresh');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman Utama: Arahkan ke /login jika belum masuk sesi, atau ke /dashboard jika sudah login
@@ -124,8 +125,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/export/excel', [LaporanController::class, 'exportExcel'])->name('laporan.export.excel');
     Route::get('/laporan/export/word', [LaporanController::class, 'exportWord'])->name('laporan.export.word');
 
-    // 10. Modul Administrasi Inti & Pengaturan Sistem (Role: Admin Pusat & Owner)
-    Route::middleware('role:Admin Pusat,Owner')->group(function () {
+    // 10. Modul Administrasi Inti & Pengaturan Sistem (Role: Owner Only sesuai matriks RBAC)
+    Route::middleware('role:Owner')->group(function () {
         // Manajemen Pengguna
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
         Route::get('/pengguna/tambah', [PenggunaController::class, 'create'])->name('pengguna.create');

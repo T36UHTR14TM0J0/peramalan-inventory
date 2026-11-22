@@ -522,15 +522,20 @@
 
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label small text-muted fw-bold mb-1">CAKUPAN LOKASI</label>
-                    <select name="cabang_id" id="filterCabangSelect" class="form-select">
-                        <option value="">Semua Lokasi (Pusat & Seluruh Cabang)</option>
-                        <option value="pusat" {{ $selectedCabangId === 'pusat' ? 'selected' : '' }}>Khusus Gudang Pusat</option>
-                        @foreach($cabangs as $c)
-                            <option value="{{ $c->id }}" {{ $selectedCabangId == $c->id ? 'selected' : '' }}>
-                                Cabang {{ $c->nama_cabang }}
-                            </option>
-                        @endforeach
-                    </select>
+                    @if(auth()->user()->hasRole('Karyawan Cabang'))
+                        <input type="text" class="form-control" value="Cabang {{ auth()->user()->cabang?->nama_cabang ?? 'Cabang Anda' }}" readonly style="height: 38px; background-color: #F8FAFC; font-weight: 600; font-size: 12.5px;">
+                        <input type="hidden" name="cabang_id" value="{{ auth()->user()->cabang_id }}">
+                    @else
+                        <select name="cabang_id" id="filterCabangSelect" class="form-select">
+                            <option value="">Semua Lokasi (Pusat & Seluruh Cabang)</option>
+                            <option value="pusat" {{ $selectedCabangId === 'pusat' ? 'selected' : '' }}>Khusus Gudang Pusat</option>
+                            @foreach($cabangs as $c)
+                                <option value="{{ $c->id }}" {{ $selectedCabangId == $c->id ? 'selected' : '' }}>
+                                    Cabang {{ $c->nama_cabang }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
                 </div>
 
                 <!-- Mode & Input Parameter Alpha -->

@@ -364,57 +364,58 @@
             line-height: 1.4;
         }
 
-        /* Quick Account Switcher (Helper Pills for Testing) */
-        .quick-demo-accounts {
-            background: #F8FAFC;
-            border-radius: 10px;
-            padding: clamp(8px, 1.2vh, 11px) clamp(10px, 1.2vw, 13px);
-            margin-bottom: clamp(12px, 1.8vh, 18px);
-            border: 1px dashed #CBD5E1;
-        }
-
-        .quick-demo-title {
-            font-size: 10.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            color: #64748B;
-            margin-bottom: 6px;
+        /* CAPTCHA Security Styling */
+        .captcha-container {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            flex-wrap: nowrap;
         }
 
-        .demo-pills {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .demo-chip {
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-radius: 7px;
-            padding: 4px 9px;
-            font-size: 10.5px;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-            transition: all 0.2s;
+        .captcha-preview {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            background: #F8FAFC;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
 
-        .demo-chip:hover {
-            border-color: var(--brand-blue);
-            color: var(--brand-blue);
-            background: #EFF6FF;
-            transform: translateY(-1px);
+        .btn-refresh-captcha {
+            width: 42px;
+            height: 42px;
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
         }
 
-        .demo-chip i {
-            font-size: 10px;
+        .btn-refresh-captcha:hover {
+            background: #E2E8F0;
+            color: #1E293B;
+            border-color: #94A3B8;
+            transform: scale(1.05);
+        }
+
+        .btn-refresh-captcha:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes spinCaptcha {
+            100% { transform: rotate(360deg); }
+        }
+
+        .spin-animation {
+            animation: spinCaptcha 0.5s linear infinite;
         }
 
         /* Alerts */
@@ -810,27 +811,6 @@
                 <p>Silakan masuk untuk mengakses portal operasional inventori.</p>
             </div>
 
-            <!-- Quick Account Switcher (Helper Demo) -->
-            <div class="quick-demo-accounts">
-                <div class="quick-demo-title">
-                    <i class="bi bi-lightning-charge-fill text-warning"></i> Akun Uji Coba Cepat (Klik untuk isi otomatis)
-                </div>
-                <div class="demo-pills">
-                    <button type="button" class="demo-chip" onclick="fillDemo('owner@wijaya.test', 'owner123', 'Owner')">
-                        <i class="bi bi-person-fill-gear"></i> Owner <small style="opacity: 0.7; font-weight: normal; margin-left: 2px;">(owner123)</small>
-                    </button>
-                    <button type="button" class="demo-chip" onclick="fillDemo('admin@wijaya.test', 'admin123', 'Admin Pusat')">
-                        <i class="bi bi-shield-lock-fill"></i> Admin Pusat <small style="opacity: 0.7; font-weight: normal; margin-left: 2px;">(admin123)</small>
-                    </button>
-                    <button type="button" class="demo-chip" onclick="fillDemo('KRY-001', 'karyawan123', 'Karyawan Cabang')">
-                        <i class="bi bi-shop"></i> Karyawan <small style="opacity: 0.7; font-weight: normal; margin-left: 2px;">(karyawan123)</small>
-                    </button>
-                </div>
-                <div id="demoFeedback" style="display: none; font-size: 11px; color: #16A34A; margin-top: 6px; font-weight: 600;">
-                    <i class="bi bi-check2-circle me-1"></i> <span id="demoFeedbackText"></span>
-                </div>
-            </div>
-
             <!-- Form Login -->
             <form method="POST" action="{{ route('login.post') }}" id="loginForm" novalidate>
                 @csrf
@@ -886,6 +866,41 @@
                     </div>
                 </div>
 
+                <!-- Input CAPTCHA Keamanan -->
+                <div class="form-group">
+                    <label class="form-label" for="captcha">Kode Keamanan (CAPTCHA)</label>
+                    <div class="captcha-container">
+                        <div class="captcha-preview" id="captchaPreview" title="Kode Keamanan">
+                            {!! $captchaSvg ?? '' !!}
+                        </div>
+                        <button
+                            type="button"
+                            class="btn-refresh-captcha"
+                            id="btnRefreshCaptcha"
+                            onclick="refreshCaptchaCode()"
+                            title="Klik untuk memuat ulang kode CAPTCHA baru"
+                        >
+                            <i class="bi bi-arrow-clockwise" id="refreshCaptchaIcon"></i>
+                        </button>
+                        <div class="input-wrapper" style="flex: 1;">
+                            <i class="bi bi-shield-check input-icon-left"></i>
+                            <input
+                                type="text"
+                                name="captcha"
+                                id="captcha"
+                                class="form-input font-monospace text-uppercase @error('captcha') is-invalid @enderror"
+                                placeholder="Ketik kode"
+                                maxlength="6"
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+                    <div class="text-danger input-error-msg" id="captchaError" style="{{ $errors->has('captcha') ? 'display: flex;' : 'display: none;' }}">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        <span id="captchaErrorText">{{ $errors->first('captcha') }}</span>
+                    </div>
+                </div>
+
                 <!-- Opsi Tambahan (Ingat Sesi) -->
                 <div class="form-options">
                     <label class="remember-checkbox">
@@ -935,36 +950,34 @@
         }
     }
 
-    function fillDemo(login, password, roleName = 'Akun') {
-        const loginInput = document.getElementById('login');
-        const passInput = document.getElementById('password');
-        const feedback = document.getElementById('demoFeedback');
-        const feedbackText = document.getElementById('demoFeedbackText');
+    function refreshCaptchaCode() {
+        const icon = document.getElementById('refreshCaptchaIcon');
+        if (icon) icon.classList.add('spin-animation');
 
-        loginInput.value = login;
-        passInput.value = password;
-
-        if (feedback && feedbackText) {
-            feedback.style.display = 'block';
-            feedbackText.textContent = `Akun ${roleName} dipilih! Password: ${password}`;
-        }
-
-        loginInput.focus();
-
-        // Bersihkan pesan error saat tombol demo dipilih
-        loginInput.classList.remove('is-invalid');
-        passInput.classList.remove('is-invalid');
-        const loginErr = document.getElementById('loginError');
-        const passErr = document.getElementById('passwordError');
-        if (loginErr) loginErr.style.display = 'none';
-        if (passErr) passErr.style.display = 'none';
-
-        loginInput.style.borderColor = '#2563EB';
-        passInput.style.borderColor = '#2563EB';
-        setTimeout(() => {
-            loginInput.style.borderColor = '';
-            passInput.style.borderColor = '';
-        }, 600);
+        fetch('{{ route("captcha.refresh") }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.svg) {
+                    const preview = document.getElementById('captchaPreview');
+                    if (preview) preview.innerHTML = data.svg;
+                    const captchaInput = document.getElementById('captcha');
+                    if (captchaInput) {
+                        captchaInput.value = '';
+                        captchaInput.classList.remove('is-invalid');
+                        captchaInput.focus();
+                    }
+                    const captchaErr = document.getElementById('captchaError');
+                    if (captchaErr) captchaErr.style.display = 'none';
+                }
+            })
+            .catch(err => {
+                console.error('Gagal memperbarui CAPTCHA:', err);
+            })
+            .finally(() => {
+                if (icon) {
+                    setTimeout(() => icon.classList.remove('spin-animation'), 450);
+                }
+            });
     }
 
     // Validasi Form Tanpa Popover Browser ("Please fill out this field")
@@ -972,10 +985,13 @@
         const loginForm = document.getElementById('loginForm');
         const loginInput = document.getElementById('login');
         const passInput = document.getElementById('password');
+        const captchaInput = document.getElementById('captcha');
         const loginError = document.getElementById('loginError');
         const loginErrorText = document.getElementById('loginErrorText');
         const passError = document.getElementById('passwordError');
         const passErrorText = document.getElementById('passwordErrorText');
+        const captchaError = document.getElementById('captchaError');
+        const captchaErrorText = document.getElementById('captchaErrorText');
 
         if (loginInput) {
             loginInput.addEventListener('input', function () {
@@ -988,6 +1004,13 @@
             passInput.addEventListener('input', function () {
                 passInput.classList.remove('is-invalid');
                 if (passError) passError.style.display = 'none';
+            });
+        }
+
+        if (captchaInput) {
+            captchaInput.addEventListener('input', function () {
+                captchaInput.classList.remove('is-invalid');
+                if (captchaError) captchaError.style.display = 'none';
             });
         }
 
@@ -1013,10 +1036,19 @@
                     hasError = true;
                 }
 
+                if (captchaInput && !captchaInput.value.trim()) {
+                    captchaInput.classList.add('is-invalid');
+                    if (captchaError && captchaErrorText) {
+                        captchaErrorText.textContent = 'Kode keamanan (CAPTCHA) wajib diisi.';
+                        captchaError.style.display = 'flex';
+                    }
+                    hasError = true;
+                }
+
                 if (hasError) {
                     e.preventDefault();
                     if (window.showToast) {
-                        window.showToast('error', 'Harap isi semua kolom identitas dan password.', 'Validasi Form');
+                        window.showToast('error', 'Harap lengkapi semua kolom termasuk kode keamanan (CAPTCHA).', 'Validasi Form');
                     }
                     return false;
                 }
