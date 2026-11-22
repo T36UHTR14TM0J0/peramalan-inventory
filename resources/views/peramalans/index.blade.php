@@ -905,9 +905,9 @@
                             MAPE = (1 / n) &middot; &sum; ( |A<sub>t</sub> - F<sub>t</sub>| / A<sub>t</sub> ) &times; 100%
                         </div>
                         <ul class="small text-secondary mb-0">
-                            <li class="mb-1">Rata-rata Deviasi Error: <strong>{{ $mapeAverage }}%</strong>.</li>
+                            <li class="mb-1">Rata-rata Deviasi Error (MAPE): <strong>{{ number_format($mapeAverage, 2) }}%</strong>.</li>
                             <li class="mb-1">Tingkat Akurasi Model: <strong>{{ $tingkatAkurasi }}%</strong>.</li>
-                            <li class="mb-1">Kategori Akurasi: <span class="badge bg-success">{{ $kategoriAkurasi }}</span>.</li>
+                            <li class="mb-1">Kategori Akurasi: <span class="badge {{ $mapeAverage <= 10 ? 'bg-success' : ($mapeAverage <= 20 ? 'bg-primary' : 'bg-warning text-dark') }}">{{ $kategoriAkurasi }}</span>.</li>
                         </ul>
                     </div>
                     <div class="col-lg-6">
@@ -1007,9 +1007,19 @@
                                 {{ number_format(collect($peramalanData)->avg('error'), 2) }}
                             </th>
                             <th class="text-center">
-                                <span class="badge-mape-excellent">
-                                    Rata-rata MAPE: {{ number_format($mapeAverage, 2) }}%
-                                </span>
+                                @if($mapeAverage <= 10)
+                                    <span class="badge-mape-excellent">
+                                        {{ number_format($mapeAverage, 2) }}% (Sangat Baik)
+                                    </span>
+                                @elseif($mapeAverage <= 20)
+                                    <span class="badge-mape-good">
+                                        {{ number_format($mapeAverage, 2) }}% (Baik)
+                                    </span>
+                                @else
+                                    <span class="badge-mape-warning">
+                                        {{ number_format($mapeAverage, 2) }}% (Wajar)
+                                    </span>
+                                @endif
                             </th>
                         </tr>
                     </tfoot>
