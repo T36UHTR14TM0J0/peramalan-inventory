@@ -5,8 +5,12 @@ set -e
 chown -R www-data:www-data /app/storage /app/bootstrap/cache 2>/dev/null || true
 chmod -R 775 /app/storage /app/bootstrap/cache 2>/dev/null || true
 
-# Generate APP_KEY otomatis jika masih kosong di .env
+# Generate APP_KEY otomatis jika belum ada di .env
 if [ -f /app/.env ]; then
+    if ! grep -q "^APP_KEY=" /app/.env 2>/dev/null; then
+        echo "Menambahkan baris APP_KEY ke .env..."
+        echo "APP_KEY=" >> /app/.env
+    fi
     if grep -q "^APP_KEY=$" /app/.env 2>/dev/null || grep -q "^APP_KEY=\s*$" /app/.env 2>/dev/null; then
         echo "Generating APP_KEY..."
         php artisan key:generate --force || true
