@@ -7,8 +7,8 @@ COPY resources ./resources
 COPY vite.config.js ./
 RUN npm run build
 
-# Final Stage: PHP 8.2 FPM
-FROM php:8.2-fpm-bookworm
+# Final Stage: PHP 8.3 FPM
+FROM php:8.3-fpm-bookworm
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
