@@ -174,6 +174,18 @@
         padding: 3px 10px;
         border-radius: 6px;
     }
+    .badge-auto-tuned {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #1E3A8A !important;
+        color: #93C5FD !important;
+        border: 1px solid #3B82F6 !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        padding: 3px 10px !important;
+        border-radius: 6px !important;
+    }
     .ai-stat-card {
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -476,18 +488,18 @@
             </div>
         </div>
 
-        <!-- 4. Model Akurasi Tertinggi (Best Model Evaluator) -->
+        <!-- 4. Model Akurasi Tertinggi & Auto-Tuned Alpha -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-purple">
                 <i class="bi bi-check2-circle"></i>
             </div>
             <div class="kpi-body">
-                <div class="kpi-label">Model Akurasi Tertinggi</div>
-                <div class="kpi-value" style="color: #1E293B; font-size: 17px;">
-                    {{ $modelsComparison['best_model']['accuracy'] }}%
+                <div class="kpi-label">Auto-Tuned &alpha; (Grid Search)</div>
+                <div class="kpi-value" style="color: #1E293B; font-size: 16px;">
+                    &alpha; = {{ $optimalAlpha }} <span class="badge bg-primary text-white" style="font-size: 9.5px; font-weight: 700; vertical-align: middle;">Min MAPE {{ $optimalMape }}%</span>
                 </div>
                 <div class="kpi-subtext text-truncate" title="{{ $modelsComparison['best_model']['name'] }}">
-                    <strong>{{ $modelsComparison['best_model']['name'] }}</strong> (MAPE {{ $modelsComparison['best_model']['mape'] }}%)
+                    Model: <strong>{{ $modelsComparison['best_model']['name'] }}</strong> (Akurasi {{ $modelsComparison['best_model']['accuracy'] }}%)
                 </div>
             </div>
         </div>
@@ -527,7 +539,7 @@
                     <div class="d-flex gap-2">
                         <select name="alpha_mode" id="alphaModeSelect" class="form-select" onchange="toggleAlphaInput(this.value)">
                             <option value="auto" {{ $alphaMode === 'auto' ? 'selected' : '' }}>
-                                Auto-Tuning (&alpha; = {{ $optimalAlpha }})
+                                Auto-Tuning (&alpha; = {{ $optimalAlpha }} &middot; Min MAPE: {{ $optimalMape }}%)
                             </option>
                             <option value="manual" {{ $alphaMode === 'manual' ? 'selected' : '' }}>
                                 Manual (&alpha;)
@@ -574,11 +586,9 @@
                 <span class="ai-badge">
                     <i class="bi bi-cpu"></i> Rekomendasi Restock
                 </span>
-                @if($alphaMode === 'auto')
-                    <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-15 fw-semibold px-2 py-1" style="font-size: 11px;">
-                        Auto-Tuned &alpha; = {{ $optimalAlpha }} (Min MAPE: {{ $optimalMape }}%)
-                    </span>
-                @endif
+                <span class="badge-auto-tuned">
+                    <i class="bi bi-sliders"></i> Auto-Tuned &alpha; = {{ $optimalAlpha }} (Min MAPE: {{ $optimalMape }}%)
+                </span>
                 <span class="badge {{ $isReorderNow ? 'bg-danger' : 'bg-success' }} px-2 py-1" style="font-size: 11px;">
                     ROP: {{ $ropStatus }}
                 </span>
