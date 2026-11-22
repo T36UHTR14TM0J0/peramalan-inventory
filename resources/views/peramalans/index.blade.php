@@ -426,12 +426,14 @@
         category="Analitik & Peramalan"
     >
         <div class="d-flex align-items-center gap-2">
-            @if($selectedVoucher && $suggestedOrderQty > 0)
-                <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
-                    <i class="bi bi-cart-plus"></i>
-                    <span>Buat Draft Restock ({{ number_format($suggestedOrderQty) }} Unit)</span>
-                </a>
-            @endif
+            @can('pembelian.create')
+                @if($selectedVoucher && $suggestedOrderQty > 0)
+                    <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
+                        <i class="bi bi-cart-plus"></i>
+                        <span>Buat Draft Restock ({{ number_format($suggestedOrderQty) }} Unit)</span>
+                    </a>
+                @endif
+            @endcan
         </div>
     </x-page-header>
 
@@ -616,16 +618,20 @@
 
                 <!-- ACTIONABLE 1-CLICK RESTOCK PROPOSAL BUTTONS -->
                 <div class="d-flex align-items-center gap-2 flex-wrap pt-1">
-                    <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
-                        <i class="bi bi-cart-plus"></i>
-                        <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
-                    </a>
-                    @if($selectedCabangId && $selectedCabangId !== 'pusat')
-                        <a href="{{ $actionUrls['distribusi'] }}" class="btn-action-distribusi">
-                            <i class="bi bi-truck"></i>
-                            <span>Ajukan Distribusi Cabang</span>
+                    @can('pembelian.create')
+                        <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
+                            <i class="bi bi-cart-plus"></i>
+                            <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
                         </a>
-                    @endif
+                    @endcan
+                    @can('distribusi.ajukan')
+                        @if($selectedCabangId && $selectedCabangId !== 'pusat')
+                            <a href="{{ $actionUrls['distribusi'] }}" class="btn-action-distribusi">
+                                <i class="bi bi-truck"></i>
+                                <span>Ajukan Distribusi Cabang</span>
+                            </a>
+                        @endif
+                    @endcan
                 </div>
             </div>
 

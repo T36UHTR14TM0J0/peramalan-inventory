@@ -378,9 +378,11 @@
                         Terdapat <strong>{{ $stokPusatMenipis->count() }}</strong> jenis voucher di gudang pusat dengan persediaan di bawah batas aman (&le; 20 unit). Segera lakukan restock pengadaan dari pemasok.
                     </span>
                 </div>
+                @can('stok_pusat.view')
                 <a href="{{ route('stok-pusat.index') }}" class="btn btn-sm btn-warning text-dark fw-bold ms-3 text-nowrap">
                     <i class="bi bi-eye me-1"></i> Cek Stok Gudang
                 </a>
+                @endcan
             </div>
         </div>
     @endif
@@ -460,12 +462,16 @@
                     </p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
+                    @can('penjualan.create')
                     <a href="{{ route('penjualan.create') }}" class="btn btn-sm btn-primary">
                         <i class="bi bi-cart-plus me-1"></i> + Catat Penjualan
                     </a>
+                    @endcan
+                    @can('distribusi.ajukan')
                     <a href="{{ route('distribusi.create') }}" class="btn btn-sm btn-outline-primary">
                         <i class="bi bi-send me-1"></i> Minta Stok ke Pusat
                     </a>
+                    @endcan
                 </div>
             </div>
         </div>
