@@ -448,10 +448,12 @@
         icon="bi-boxes"
         category="Inventori & Gudang"
     >
+        @can('pembelian.create')
         <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient" title="Buat pengadaan restock voucher baru dari pemasok">
             <i class="bi bi-cart-plus-fill fs-6"></i>
             <span>+ Restock Pembelian</span>
         </a>
+        @endcan
     </x-page-header>
 
     <!-- KPI STAT CARDS (RINGKASAN OPERASIONAL) -->
@@ -562,7 +564,9 @@
                         <th class="text-center" style="width: 130px; min-width: 130px;">Masa Aktif</th>
                         <th class="text-center" style="width: 150px; min-width: 150px;">Sisa Stok Fisik</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Status Stok</th>
+                        @can('pembelian.create')
                         <th style="width: 105px; min-width: 105px;" class="text-center col-aksi">Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -643,6 +647,7 @@
                                     </span>
                                 @endif
                             </td>
+                            @can('pembelian.create')
                             <td class="text-center col-aksi">
                                 <a href="{{ route('pembelian.create', ['voucher_id' => $stok->voucher_id]) }}"
                                    class="action-btn-pill action-restock"
@@ -650,6 +655,7 @@
                                     <i class="bi bi-cart-plus me-1"></i>Restock
                                 </a>
                             </td>
+                            @endcan
                         </tr>
                     @empty
                         <tr>

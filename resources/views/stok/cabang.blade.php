@@ -9,11 +9,11 @@
     subtitle="Monitoring persediaan stok fisik voucher yang siap dijual di masing-masing cabang operasional."
     icon="bi-shop"
 >
-    @if($user && $user->hasRole('Karyawan Cabang'))
+    @can('distribusi.ajukan')
         <a href="{{ route('distribusi.create') }}" class="btn-primary-gradient">
             <i class="bi bi-send-plus"></i> + Ajukan Stok ke Pusat
         </a>
-    @endif
+    @endcan
 </x-page-header>
 
 <!-- PILIH CABANG & FILTER (Jika Pusat/Owner) -->

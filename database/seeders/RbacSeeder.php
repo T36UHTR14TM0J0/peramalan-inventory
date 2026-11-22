@@ -47,8 +47,8 @@ class RbacSeeder extends Seeder
                 'children' => [
                     ['nama_menu' => 'Data Voucher', 'route_name' => 'voucher.index', 'icon' => 'bi-ticket-perforated', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
                     ['nama_menu' => 'Data Cabang', 'route_name' => 'cabang.index', 'icon' => 'bi-shop', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Data Pemasok', 'route_name' => 'pemasok.index', 'icon' => 'bi-truck', 'urutan' => 3, 'roles' => ['Admin Pusat']],
-                    ['nama_menu' => 'Provider & Jenis', 'route_name' => 'provider.index', 'icon' => 'bi-tags', 'urutan' => 4, 'roles' => ['Admin Pusat']],
+                    ['nama_menu' => 'Data Pemasok', 'route_name' => 'pemasok.index', 'icon' => 'bi-truck', 'urutan' => 3, 'roles' => ['Admin Pusat', 'Owner']],
+                    ['nama_menu' => 'Provider & Jenis', 'route_name' => 'provider.index', 'icon' => 'bi-tags', 'urutan' => 4, 'roles' => ['Admin Pusat', 'Owner']],
                 ],
             ],
             [
@@ -100,7 +100,7 @@ class RbacSeeder extends Seeder
                 'roles' => ['Admin Pusat', 'Owner'],
                 'children' => [
                     ['nama_menu' => 'Manajemen Pengguna', 'route_name' => 'pengguna.index', 'icon' => 'bi-people', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Role & Hak Akses', 'route_name' => 'roles.index', 'icon' => 'bi-shield-lock', 'urutan' => 2, 'roles' => ['Admin Pusat']],
+                    ['nama_menu' => 'Role & Hak Akses', 'route_name' => 'roles.index', 'icon' => 'bi-shield-lock', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner']],
                     ['nama_menu' => 'Manajemen Permission', 'route_name' => 'permissions.index', 'icon' => 'bi-key', 'urutan' => 3, 'roles' => ['Admin Pusat']],
                     ['nama_menu' => 'Manajemen Menu', 'route_name' => 'menus.index', 'icon' => 'bi-list-ul', 'urutan' => 4, 'roles' => ['Admin Pusat']],
                 ],

@@ -111,6 +111,33 @@ test('pembatasan rbac menyeluruh pada rute operasional dan manajerial', function
     $this->actingAs($karyawan)->get(route('penjualan.index'))->assertStatus(200);
 });
 
+test('tombol aksi pada antarmuka blade tersembunyi sesuai hak akses permission', function () {
+    $this->withoutVite();
+
+    $owner = User::where('email', 'owner@wijaya.test')->first();
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    // Owner melihat halaman pengguna tetapi tidak melihat tombol Tambah Pengguna
+    $responsePenggunaOwner = $this->actingAs($owner)->get(route('pengguna.index'));
+    $responsePenggunaOwner->assertOk();
+    $responsePenggunaOwner->assertDontSee('Tambah Pengguna Baru');
+
+    // Admin Pusat melihat tombol Tambah Pengguna
+    $responsePenggunaAdmin = $this->actingAs($admin)->get(route('pengguna.index'));
+    $responsePenggunaAdmin->assertOk();
+    $responsePenggunaAdmin->assertSee('Tambah Pengguna Baru');
+
+    // Owner melihat stok pusat tetapi tidak melihat tombol Restock Pembelian
+    $responseStokOwner = $this->actingAs($owner)->get(route('stok-pusat.index'));
+    $responseStokOwner->assertOk();
+    $responseStokOwner->assertDontSee('+ Restock Pembelian');
+
+    // Owner melihat distribusi tetapi tidak melihat tombol Buat Distribusi Cabang
+    $responseDistribusiOwner = $this->actingAs($owner)->get(route('distribusi.index'));
+    $responseDistribusiOwner->assertOk();
+    $responseDistribusiOwner->assertDontSee('+ Buat Distribusi Cabang');
+});
+
 test('menu tree dapat diambil berdasarkan hierarki dan role', function () {
     $topMenus = Menu::topLevel()->with('children', 'roles')->get();
     expect($topMenus)->not->toBeEmpty();

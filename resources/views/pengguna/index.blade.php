@@ -484,7 +484,9 @@
                         <th class="text-center" style="min-width: 220px;">Kontak  Email</th>
                         <th class="text-center" style="min-width: 170px;">Peran (Role)</th>
                         <th class="text-center" style="min-width: 190px;">Penempatan Cabang</th>
+                        @canany(['pengguna.edit', 'pengguna.delete'])
                         <th style="width: 120px; min-width: 120px;" class="text-center col-aksi">Aksi</th>
+                        @endcanany
                     </tr>
                 </thead>
                 <tbody>
@@ -546,14 +548,18 @@
                                     </span>
                                 @endif
                             </td>
+                            @canany(['pengguna.edit', 'pengguna.delete'])
                             <td class="text-center col-aksi">
                                 <div class="action-btn-group">
+                                    @can('pengguna.edit')
                                     <a href="{{ route('pengguna.edit', $user->id) }}"
                                        class="action-btn-pill action-edit"
                                        title="Edit Data Pengguna">
                                         <i class="bi bi-pencil-fill"></i>
                                     </a>
+                                    @endcan
 
+                                    @can('pengguna.delete')
                                     @if(auth()->id() !== $user->id)
                                         <button type="button"
                                                 class="action-btn-pill action-delete"
@@ -566,8 +572,10 @@
                                             <i class="bi bi-lock-fill"></i>
                                         </span>
                                     @endif
+                                    @endcan
                                 </div>
                             </td>
+                            @endcanany
                         </tr>
                     @empty
                         <tr>

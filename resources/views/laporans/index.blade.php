@@ -397,6 +397,7 @@
         category="Laporan  Rekapitulasi"
     >
         <div class="d-flex align-items-center gap-2">
+            @can('laporan.export')
             <!-- EXPORT DROPDOWN (PDF, EXCEL, WORD, CETAK) -->
             <div class="dropdown">
                 <button class="btn-export-dropdown dropdown-toggle" type="button" id="exportMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -443,6 +444,7 @@
                     </li>
                 </ul>
             </div>
+            @endcan
         </div>
     </x-page-header>
 

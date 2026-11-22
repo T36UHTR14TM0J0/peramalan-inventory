@@ -163,10 +163,12 @@
                 <i class="bi bi-broadcast"></i>
                 <span>Kelola Provider</span>
             </a>
+            @can('provider.manage')
             <a href="{{ route('jenis-voucher.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Tambah Jenis Voucher</span>
             </a>
+            @endcan
         </div>
     </x-page-header>
 
@@ -203,7 +205,9 @@
                         <th class="text-center" style="width: 140px; min-width: 140px;">Masa Aktif</th>
                         <th class="text-start" style="min-width: 220px;">Deskripsi</th>
                         <th class="text-center" style="width: 150px; min-width: 150px;">Jumlah Produk</th>
+                        @can('provider.manage')
                         <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -239,6 +243,7 @@
                                     <i class="bi bi-ticket-perforated-fill me-1.5 text-primary"></i>{{ $jenis->vouchers_count }} Produk
                                 </span>
                             </td>
+                            @can('provider.manage')
                             <td class="text-center col-aksi">
                                 <div class="action-btn-group">
                                     <a href="{{ route('jenis-voucher.edit', $jenis->id) }}"
@@ -254,6 +259,7 @@
                                     </button>
                                 </div>
                             </td>
+                            @endcan
                         </tr>
                     @empty
                         <tr>
