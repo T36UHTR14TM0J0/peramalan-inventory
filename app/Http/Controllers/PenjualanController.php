@@ -18,6 +18,8 @@ class PenjualanController extends Controller
     // Menampilkan riwayat transaksi penjualan (Pusat & Cabang)
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('penjualan.view'), 403, 'Anda tidak memiliki hak akses untuk melihat transaksi penjualan.');
+
         $user = auth()->user();
         $query = Penjualan::with(['cabang', 'kasir', 'details.voucher'])->latest('tanggal_penjualan');
 
@@ -68,6 +70,8 @@ class PenjualanController extends Controller
     // Formulir kasir transaksi penjualan baru
     public function create()
     {
+        abort_if(! auth()->user()->can('penjualan.create'), 403, 'Anda tidak memiliki hak akses untuk mencatat transaksi penjualan.');
+
         $user = auth()->user();
         $isPusat = ! ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id);
         $cabang = $isPusat ? null : $user->cabang;
@@ -79,6 +83,8 @@ class PenjualanController extends Controller
     // Menyimpan transaksi penjualan dan memotong stok otomatis (Pusat / Cabang)
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('penjualan.create'), 403, 'Anda tidak memiliki hak akses untuk mencatat transaksi penjualan.');
+
         $user = auth()->user();
         $isPusat = ! ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id);
 
@@ -172,8 +178,14 @@ class PenjualanController extends Controller
     // Menampilkan detail transaksi penjualan
     public function show($id)
     {
+        abort_if(! auth()->user()->can('penjualan.view'), 403, 'Anda tidak memiliki hak akses untuk melihat detail transaksi penjualan.');
+
         $penjualan = Penjualan::with(['cabang', 'kasir', 'details.voucher.provider'])->findOrFail($id);
         $user = auth()->user();
+
+        if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id && $penjualan->cabang_id !== $user->cabang_id) {
+            abort(403, 'Anda hanya dapat melihat transaksi penjualan cabang Anda.');
+        }
 
         return view('penjualans.show', compact('penjualan', 'user'));
     }

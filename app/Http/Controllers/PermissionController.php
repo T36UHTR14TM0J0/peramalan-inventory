@@ -13,6 +13,8 @@ class PermissionController extends Controller
     // Menampilkan daftar master permission dengan pencarian dan filter grup/menu
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $query = Permission::with(['roles', 'menu.parent'])->withCount('roles');
 
         if ($request->filled('q')) {
@@ -44,6 +46,8 @@ class PermissionController extends Controller
     // Formulir tambah permission baru
     public function create()
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $menus = Menu::with('parent')->orderBy('parent_id')->orderBy('urutan')->get();
         $groups = Permission::select('grup')->distinct()->orderBy('grup')->pluck('grup');
 
@@ -53,6 +57,8 @@ class PermissionController extends Controller
     // Menyimpan permission baru
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $validated = $request->validate([
             'nama_permission' => 'required|string|max:100|unique:permissions,nama_permission',
             'menu_id' => 'nullable|exists:menus,id',
@@ -87,6 +93,8 @@ class PermissionController extends Controller
     // Formulir edit permission
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $permission = Permission::findOrFail($id);
         $menus = Menu::with('parent')->orderBy('parent_id')->orderBy('urutan')->get();
         $groups = Permission::select('grup')->distinct()->orderBy('grup')->pluck('grup');
@@ -97,6 +105,8 @@ class PermissionController extends Controller
     // Memperbarui permission
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $permission = Permission::findOrFail($id);
 
         $validated = $request->validate([
@@ -133,6 +143,8 @@ class PermissionController extends Controller
     // Menghapus permission
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('permission.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola master permission.');
+
         $permission = Permission::withCount('roles')->findOrFail($id);
         $nama = $permission->nama_permission;
 

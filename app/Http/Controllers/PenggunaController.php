@@ -15,6 +15,8 @@ class PenggunaController extends Controller
     // Menampilkan daftar pengguna / karyawan
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('pengguna.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data pengguna.');
+
         $query = User::with(['role', 'cabang'])->latest();
 
         if ($search = ($request->input('search') ?: $request->input('q'))) {
@@ -45,6 +47,8 @@ class PenggunaController extends Controller
     // Formulir tambah pengguna baru
     public function create()
     {
+        abort_if(! auth()->user()->can('pengguna.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+
         $roles = Role::all();
         $cabangs = Cabang::all();
 
@@ -54,6 +58,8 @@ class PenggunaController extends Controller
     // Menyimpan data pengguna baru
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('pengguna.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+
         $validated = $request->validate([
             'no_karyawan' => 'nullable|string|max:50|unique:users,no_karyawan',
             'name' => 'required|string|max:255',
@@ -99,6 +105,8 @@ class PenggunaController extends Controller
     // Formulir edit data pengguna
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('pengguna.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+
         $pengguna = User::findOrFail($id);
         $roles = Role::all();
         $cabangs = Cabang::all();
@@ -109,6 +117,8 @@ class PenggunaController extends Controller
     // Memperbarui data pengguna
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('pengguna.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+
         $pengguna = User::findOrFail($id);
 
         $validated = $request->validate([
@@ -159,6 +169,8 @@ class PenggunaController extends Controller
     // Menghapus data pengguna
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('pengguna.delete'), 403, 'Anda tidak memiliki hak akses untuk menghapus data pengguna.');
+
         $pengguna = User::findOrFail($id);
 
         if (auth()->id() === $pengguna->id) {

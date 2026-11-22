@@ -11,6 +11,8 @@ class CabangController extends Controller
     // Menampilkan daftar cabang
     public function index()
     {
+        abort_if(! auth()->user()->can('cabang.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data cabang.');
+
         $cabangs = Cabang::withCount('users')->latest()->get();
         $totalCount = $cabangs->count();
 
@@ -20,12 +22,16 @@ class CabangController extends Controller
     // Menampilkan formulir tambah cabang
     public function create()
     {
+        abort_if(! auth()->user()->can('cabang.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data cabang.');
+
         return view('cabangs.create');
     }
 
     // Menyimpan data cabang baru
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('cabang.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data cabang.');
+
         $this->rapikanNamaCabang($request);
 
         $validated = $request->validate([
@@ -59,6 +65,8 @@ class CabangController extends Controller
     // Menampilkan formulir edit cabang
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('cabang.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data cabang.');
+
         $cabang = Cabang::findOrFail($id);
 
         return view('cabangs.edit', compact('cabang'));
@@ -67,6 +75,8 @@ class CabangController extends Controller
     // Memperbarui data cabang
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('cabang.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data cabang.');
+
         $cabang = Cabang::findOrFail($id);
         $this->rapikanNamaCabang($request);
 
@@ -103,6 +113,8 @@ class CabangController extends Controller
     // Menghapus data cabang
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('cabang.delete'), 403, 'Anda tidak memiliki hak akses untuk menghapus data cabang.');
+
         $cabang = Cabang::withCount('users')->findOrFail($id);
 
         if ($cabang->users_count > 0) {

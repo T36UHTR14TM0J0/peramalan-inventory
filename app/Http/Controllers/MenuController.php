@@ -13,6 +13,8 @@ class MenuController extends Controller
     // Menampilkan pohon hierarki menu navigasi
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $menus = Menu::with(['children.roles', 'roles'])
             ->topLevel()
             ->paginate(10)
@@ -26,6 +28,8 @@ class MenuController extends Controller
     // Formulir tambah menu baru
     public function create()
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $parentMenus = Menu::whereNull('parent_id')->orderBy('urutan')->get();
         $roles = Role::all();
 
@@ -35,6 +39,8 @@ class MenuController extends Controller
     // Menyimpan menu baru
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $validated = $request->validate([
             'nama_menu' => 'required|string|max:100',
             'parent_id' => 'nullable|exists:menus,id',
@@ -118,6 +124,8 @@ class MenuController extends Controller
     // Formulir edit menu
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $menu = Menu::with('roles')->findOrFail($id);
         $parentMenus = Menu::whereNull('parent_id')
             ->where('id', '!=', $menu->id)
@@ -132,6 +140,8 @@ class MenuController extends Controller
     // Memperbarui data menu
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $menu = Menu::findOrFail($id);
 
         $validated = $request->validate([
@@ -172,6 +182,8 @@ class MenuController extends Controller
     // Menghapus menu
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('menu.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola struktur menu.');
+
         $menu = Menu::withCount('children')->findOrFail($id);
         $nama = $menu->nama_menu;
 

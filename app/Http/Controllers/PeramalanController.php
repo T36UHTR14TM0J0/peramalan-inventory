@@ -21,6 +21,8 @@ class PeramalanController extends Controller
      */
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('peramalan.view'), 403, 'Anda tidak memiliki hak akses untuk melihat modul peramalan.');
+
         $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
         $cabangs = Cabang::all();
 

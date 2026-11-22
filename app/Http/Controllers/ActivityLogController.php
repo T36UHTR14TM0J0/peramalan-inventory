@@ -12,6 +12,8 @@ class ActivityLogController extends Controller
     // Menampilkan halaman audit trail / log aktivitas
     public function index(Request $request)
     {
+        abort_if(! auth()->user()->can('log.view'), 403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+
         $query = ActivityLog::with(['user.role', 'cabang'])->latest('created_at');
 
         if ($modul = $request->input('modul')) {
@@ -63,6 +65,8 @@ class ActivityLogController extends Controller
     // Menampilkan detail payload perubahan log dalam format JSON
     public function show($id)
     {
+        abort_if(! auth()->user()->can('log.view'), 403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+
         $log = ActivityLog::with(['user.role', 'cabang'])->findOrFail($id);
 
         return response()->json([

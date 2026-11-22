@@ -90,6 +90,27 @@ test('karyawan cabang dilarang mengakses pembuatan voucher', function () {
     $response->assertStatus(403);
 });
 
+test('pembatasan rbac menyeluruh pada rute operasional dan manajerial', function () {
+    $this->withoutVite();
+
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+
+    // Rute yang dilarang bagi Karyawan Cabang
+    $this->actingAs($karyawan)->get(route('cabang.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('pemasok.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('provider.create'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('stok-pusat.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('pembelian.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('peramalan.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('laporan.index'))->assertStatus(403);
+
+    // Rute yang diizinkan bagi Karyawan Cabang
+    $this->actingAs($karyawan)->get(route('voucher.index'))->assertStatus(200);
+    $this->actingAs($karyawan)->get(route('stok-cabang.index'))->assertStatus(200);
+    $this->actingAs($karyawan)->get(route('distribusi.index'))->assertStatus(200);
+    $this->actingAs($karyawan)->get(route('penjualan.index'))->assertStatus(200);
+});
+
 test('menu tree dapat diambil berdasarkan hierarki dan role', function () {
     $topMenus = Menu::topLevel()->with('children', 'roles')->get();
     expect($topMenus)->not->toBeEmpty();

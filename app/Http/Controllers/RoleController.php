@@ -14,7 +14,10 @@ class RoleController extends Controller
     // Menampilkan daftar peran dan hak akses
     public function index()
     {
+        abort_if(! auth()->user()->can('role.view') && ! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk melihat data peran.');
+
         $roles = Role::withCount(['users', 'permissions'])->get();
+        $totalCount = $roles->count();
 
         return view('roles.index', compact('roles'));
     }
@@ -22,6 +25,8 @@ class RoleController extends Controller
     // Formulir tambah peran baru
     public function create()
     {
+        abort_if(! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola peran.');
+
         $menus = Menu::topLevel()
             ->with([
                 'permissions',
@@ -39,6 +44,8 @@ class RoleController extends Controller
     // Menyimpan peran baru beserta permission
     public function store(Request $request)
     {
+        abort_if(! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola peran.');
+
         $validated = $request->validate([
             'nama_role' => 'required|string|max:100|unique:roles,nama_role',
             'deskripsi' => 'nullable|string',
@@ -83,6 +90,8 @@ class RoleController extends Controller
     // Formulir edit peran & matriks checklist permission
     public function edit($id)
     {
+        abort_if(! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola peran.');
+
         $role = Role::with('permissions')->findOrFail($id);
         $menus = Menu::topLevel()
             ->with([
@@ -102,6 +111,8 @@ class RoleController extends Controller
     // Memperbarui hak akses peran
     public function update(Request $request, $id)
     {
+        abort_if(! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola peran.');
+
         $role = Role::findOrFail($id);
 
         $validated = $request->validate([
@@ -145,6 +156,8 @@ class RoleController extends Controller
     // Menghapus peran (melindungi peran sistem bawaan)
     public function destroy($id)
     {
+        abort_if(! auth()->user()->can('role.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola peran.');
+
         $role = Role::withCount('users')->findOrFail($id);
 
         $systemRoles = ['Owner', 'Admin Pusat', 'Karyawan Cabang'];
