@@ -38,9 +38,8 @@ test('peramalan mendukung auto-tuning alpha grid search, kalkulasi rop, dan mult
 
     $response->assertOk()
         ->assertSee('Titik Pesan Ulang (ROP)')
-        ->assertSee('Evaluasi & Perbandingan Multi-Model')
-        ->assertSee("Double Exponential Smoothing (Holt's Trend)")
-        ->assertSee('Simple Moving Average (SMA-3 Minggu)')
+        ->assertSee('Cara Kerja & Transparansi Logika Peramalan AI')
+        ->assertSee('Safety Stock (Buffer)')
         ->assertSee('Buat Draft Pembelian Supplier');
 });
 
