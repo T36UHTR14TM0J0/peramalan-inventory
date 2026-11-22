@@ -17,7 +17,7 @@ class PeramalanController extends Controller
     }
 
     /**
-     * Halaman utama peramalan kebutuhan stok voucher terintegrasi AI & SES.
+     * Halaman utama peramalan kebutuhan stok voucher terintegrasi Multi-Model AI, ROP & Lead Time.
      */
     public function index(Request $request)
     {
@@ -26,14 +26,25 @@ class PeramalanController extends Controller
 
         $selectedVoucherId = (int) $request->input('voucher_id', $vouchers->first()?->id ?? 0);
         $selectedCabangId = $request->input('cabang_id'); // null = Semua / Pusat + Cabang
-        $alpha = (float) $request->input('alpha', 0.2); // Parameter Alpha SES (0.05 - 0.95)
-        if ($alpha <= 0 || $alpha >= 1) {
-            $alpha = 0.2;
-        }
+        $alphaMode = $request->input('alpha_mode', 'auto'); // 'auto' (Grid Search) atau 'manual'
+        $alpha = (float) $request->input('alpha', 0.2); // Parameter Alpha SES
+        $leadTimeDays = (int) $request->input('lead_time', 3); // Lead Time Pengiriman Supplier (Hari)
 
-        $analysis = $this->forecastingService->analyze($selectedVoucherId, $selectedCabangId, $alpha);
+        $analysis = $this->forecastingService->analyze(
+            $selectedVoucherId,
+            $selectedCabangId,
+            $alpha,
+            $alphaMode,
+            $leadTimeDays
+        );
 
         $selectedVoucher = $analysis['voucher'];
+        $alpha = $analysis['alpha'];
+        $alphaMode = $analysis['alpha_mode'];
+        $optimalAlpha = $analysis['optimal_alpha'];
+        $optimalMape = $analysis['optimal_mape'];
+        $gridSearch = $analysis['grid_search'];
+        $leadTimeDays = $analysis['lead_time_days'];
         $peramalanData = $analysis['peramalan_data'];
         $nextPeriodForecast = $analysis['ses_next_forecast'];
         $mapeAverage = $analysis['mape_average'];
@@ -42,9 +53,17 @@ class PeramalanController extends Controller
         $currentStock = $analysis['current_stock'];
         $finalPredictedDemand = $analysis['final_predicted_demand'];
         $safetyStock = $analysis['safety_stock'];
+        $reorderPoint = $analysis['reorder_point'];
+        $dailyBurnRate = $analysis['daily_burn_rate'];
+        $isReorderNow = $analysis['is_reorder_now'];
+        $ropStatus = $analysis['rop_status'];
+        $ropStatusBadge = $analysis['rop_status_badge'];
+        $daysUntilRop = $analysis['days_until_rop'];
         $suggestedOrderQty = $analysis['suggested_order_qty'];
         $daysUntilStockout = $analysis['days_until_stockout'];
         $statusStok = $analysis['status_stok'];
+        $modelsComparison = $analysis['models_comparison'];
+        $actionUrls = $analysis['action_urls'];
         $aiResult = $analysis['ai_result'];
         $formulaBreakdown = $analysis['formula_breakdown'];
         $chartData = $analysis['chart_data'];
@@ -75,6 +94,11 @@ class PeramalanController extends Controller
             'selectedCabangId',
             'namaLokasiFilter',
             'alpha',
+            'alphaMode',
+            'optimalAlpha',
+            'optimalMape',
+            'gridSearch',
+            'leadTimeDays',
             'peramalanData',
             'nextPeriodForecast',
             'mapeAverage',
@@ -83,9 +107,17 @@ class PeramalanController extends Controller
             'currentStock',
             'finalPredictedDemand',
             'safetyStock',
+            'reorderPoint',
+            'dailyBurnRate',
+            'isReorderNow',
+            'ropStatus',
+            'ropStatusBadge',
+            'daysUntilRop',
             'suggestedOrderQty',
             'daysUntilStockout',
             'statusStok',
+            'modelsComparison',
+            'actionUrls',
             'aiResult',
             'formulaBreakdown',
             'chartData',

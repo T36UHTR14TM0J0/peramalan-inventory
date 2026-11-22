@@ -7,7 +7,7 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     /* ========================================================
-       SUMMARY KPI METRIC CARDS (BERSIH, LEGA, TANPA TEKS TERPOTONG)
+       SUMMARY KPI METRIC CARDS
        ======================================================== */
     .report-kpi-grid {
         display: grid;
@@ -51,30 +51,13 @@
         font-size: 22px;
         flex-shrink: 0;
     }
-    .kpi-icon-primary {
-        background: #EFF6FF;
-        color: #2563EB;
-        border: 1px solid #BFDBFE;
-    }
-    .kpi-icon-success {
-        background: #ECFDF5;
-        color: #047857;
-        border: 1px solid #A7F3D0;
-    }
-    .kpi-icon-warning {
-        background: #FFFBEB;
-        color: #B45309;
-        border: 1px solid #FDE68A;
-    }
-    .kpi-icon-purple {
-        background: #FAF5FF;
-        color: #7E22CE;
-        border: 1px solid #E9D5FF;
-    }
-    .kpi-body {
-        flex: 1;
-        min-width: 0;
-    }
+    .kpi-icon-primary { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+    .kpi-icon-success { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .kpi-icon-warning { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .kpi-icon-danger  { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+    .kpi-icon-purple  { background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF; }
+
+    .kpi-body { flex: 1; min-width: 0; }
     .kpi-label {
         font-size: 11px;
         font-weight: 700;
@@ -98,7 +81,7 @@
     }
 
     /* ========================================================
-       FORM FILTER PARAMETER (PENATAAN LEGA & RAPI)
+       FORM FILTER PARAMETER
        ======================================================== */
     .filter-card-wrapper {
         background: #FFFFFF;
@@ -167,7 +150,7 @@
     }
 
     /* ========================================================
-       KOTAK REKOMENDASI CERDAS AI (FULL WIDTH, LEGA & ELEGAN)
+       KOTAK REKOMENDASI CERDAS AI & ACTION BUTTONS
        ======================================================== */
     .ai-executive-banner {
         background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
@@ -209,7 +192,7 @@
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 10px;
-        padding: 14px 16px;
+        padding: 12px 14px;
         text-align: center;
         height: 100%;
         display: flex;
@@ -217,13 +200,15 @@
         justify-content: center;
     }
     .ai-stat-label {
-        font-size: 11px;
+        font-size: 10.5px;
         color: #94A3B8;
         font-weight: 600;
         margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
     }
     .ai-stat-val {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 700;
         color: #FFFFFF;
     }
@@ -235,23 +220,97 @@
         margin-top: 18px;
     }
 
-    /* ========================================================
-       SEBARAN STOK PER LOKASI (GRID BERSIH & RAPI)
-       ======================================================== */
-    .stock-location-badge {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 12px 16px;
-        display: flex;
+    /* Action Buttons in Proposal */
+    .btn-action-pembelian {
+        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 12px;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 16px;
+        display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        gap: 8px;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-action-pembelian:hover {
+        background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+        transform: translateY(-1.5px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+    }
+    .btn-action-distribusi {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 12px;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-action-distribusi:hover {
+        background: linear-gradient(135deg, #047857 0%, #065F46 100%);
+        transform: translateY(-1.5px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.45);
     }
 
     /* ========================================================
-       HEADER TABEL: DEEP NAVY (#172B4D) SESUAI LAPORAN TERPADU
+       MULTI-MODEL EVALUATION CARD & COMPARISON TABLE
        ======================================================== */
+    .model-eval-card {
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        padding: 16px 18px;
+        transition: all 0.15s ease;
+        position: relative;
+    }
+    .model-eval-card.best-model-highlight {
+        border: 2px solid #2563EB;
+        background: #F8FAFC;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+    .best-badge-ribbon {
+        position: absolute;
+        top: -10px;
+        right: 14px;
+        background: #2563EB;
+        color: #FFFFFF;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 20px;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    /* ROP Card Styling */
+    .rop-card-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 16px 20px;
+    }
+    .rop-indicator-badge {
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Table Styling */
     .modern-report-table {
         border-collapse: separate;
         border-spacing: 0;
@@ -259,45 +318,27 @@
     }
     .modern-report-table thead th {
         background: #172B4D !important;
-        background-color: #172B4D !important;
         color: #FFFFFF !important;
         font-size: 11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 0.6px;
-        padding: 12px 16px;
+        padding: 12px 14px;
         border: none !important;
-        border-top: 1px solid #172B4D !important;
-        border-bottom: 2px solid #0F1D33 !important;
         border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
         vertical-align: middle;
-        white-space: nowrap;
-    }
-    .modern-report-table thead th:first-child {
-        border-top-left-radius: 8px;
     }
     .modern-report-table thead th:last-child {
-        border-top-right-radius: 8px;
         border-right: none !important;
     }
-    .modern-report-table tbody tr {
-        background: #FFFFFF;
-        transition: background-color 0.15s ease;
-    }
     .modern-report-table tbody td {
-        padding: 11px 16px;
-        font-size: 12.5px;
+        padding: 11px 14px;
+        font-size: 12px;
         color: #1E293B;
         border-top: none;
         border-bottom: 1px solid #EDF2F7;
         border-right: 1px solid #EDF2F7;
         vertical-align: middle;
-    }
-    .modern-report-table tbody td:first-child {
-        border-left: 1px solid #EDF2F7;
-    }
-    .modern-report-table tbody td:last-child {
-        border-right: 1px solid #EDF2F7;
     }
     .modern-report-table tbody tr:hover td {
         background-color: #F8FAFC !important;
@@ -308,12 +349,8 @@
         border-bottom: 1px solid #CBD5E1 !important;
         border-right: 1px solid #EDF2F7 !important;
         padding: 12px 16px;
-        font-size: 12.5px;
+        font-size: 12px;
         color: #0F172A;
-        vertical-align: middle;
-    }
-    .modern-report-table tfoot th:first-child {
-        border-left: 1px solid #EDF2F7 !important;
     }
 
     .order-pill {
@@ -342,60 +379,48 @@
         display: inline-block;
     }
 
-    /* ========================================================
-       BADGE MAPE & STOK LOKASI (KONTRAS TINGGI & TEKS JELAS)
-       ======================================================== */
     .badge-stock-unit {
         background-color: #059669 !important;
         color: #FFFFFF !important;
-        font-size: 14px !important;
+        font-size: 13.5px !important;
         font-weight: 700 !important;
-        padding: 8px 14px !important;
+        padding: 6px 12px !important;
         border-radius: 8px !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        flex-shrink: 0;
-        white-space: nowrap;
     }
     .badge-stock-pusat {
         background-color: #2563EB !important;
         color: #FFFFFF !important;
-        font-size: 14px !important;
+        font-size: 13.5px !important;
         font-weight: 700 !important;
-        padding: 8px 14px !important;
+        padding: 6px 12px !important;
         border-radius: 8px !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        flex-shrink: 0;
-        white-space: nowrap;
     }
     .badge-mape-excellent {
         background-color: #ECFDF5 !important;
         color: #065F46 !important;
         border: 1px solid #10B981 !important;
-        font-size: 11.5px !important;
+        font-size: 11px !important;
         font-weight: 700 !important;
         padding: 4px 10px !important;
         border-radius: 6px !important;
-        display: inline-block;
     }
     .badge-mape-good {
         background-color: #EFF6FF !important;
         color: #1E40AF !important;
         border: 1px solid #3B82F6 !important;
-        font-size: 11.5px !important;
+        font-size: 11px !important;
         font-weight: 700 !important;
         padding: 4px 10px !important;
         border-radius: 6px !important;
-        display: inline-block;
     }
     .badge-mape-warning {
         background-color: #FFFBEB !important;
         color: #92400E !important;
         border: 1px solid #F59E0B !important;
-        font-size: 11.5px !important;
+        font-size: 11px !important;
         font-weight: 700 !important;
         padding: 4px 10px !important;
         border-radius: 6px !important;
-        display: inline-block;
     }
 
     /* Tabs rumus */
@@ -405,7 +430,7 @@
         font-size: 12.5px;
         border: none;
         border-bottom: 2px solid transparent;
-        padding: 12px 20px;
+        padding: 12px 18px;
     }
     .formula-nav-tabs .nav-link.active {
         color: #1E3A8A;
@@ -428,18 +453,18 @@
 @section('content')
 <div class="peramalan-index-wrapper">
 
-    <!-- 1. PAGE HEADER REUSABLE (SESUAI LAPORAN TERPADU) -->
+    <!-- 1. PAGE HEADER REUSABLE -->
     <x-page-header
-        title="Peramalan Kebutuhan Stok (AI & SES)"
-        subtitle="Analisis proyeksi kuantitas restock cerdas, estimasi anggaran modal pengadaan, dan evaluasi akurasi data historis penjualan."
+        title="Peramalan Kebutuhan Stok (AI & Multi-Model)"
+        subtitle="Analisis proyeksi kuantitas restock cerdas, auto-tuning alpha, kalkulasi Lead Time & ROP, serta rekomendasi actionable."
         icon="bi-graph-up-arrow"
-        category="Analitik  Peramalan"
+        category="Analitik & Peramalan"
     >
         <div class="d-flex align-items-center gap-2">
-            @if($selectedVoucher && auth()->user()?->role?->nama_role === 'Admin Pusat')
-                <a href="{{ route('pembelian.create', ['voucher_id' => $selectedVoucher->id, 'jumlah' => $suggestedOrderQty]) }}" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 shadow-sm px-3 py-2 fw-semibold" style="border-radius: 8px; background: linear-gradient(135deg, #172B4D 0%, #1E3A8A 100%); border: none;">
-                    <i class="bi bi-cart-plus-fill fs-6"></i>
-                    <span>Pesan Restock AI ({{ number_format($suggestedOrderQty) }} Unit)</span>
+            @if($selectedVoucher && $suggestedOrderQty > 0)
+                <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
+                    <i class="bi bi-cart-plus-fill"></i>
+                    <span>Buat Draft Restock ({{ number_format($suggestedOrderQty) }} Unit)</span>
                 </a>
             @endif
         </div>
@@ -447,7 +472,7 @@
 
     <!-- 2. SUMMARY KPI METRIC CARDS (4 GRID EXECUTIVE & OPERATIONAL) -->
     <div class="report-kpi-grid">
-        <!-- 1. Estimasi Biaya Modal Restock (Owner & Admin View) -->
+        <!-- 1. Estimasi Biaya Modal Restock -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-primary">
                 <i class="bi bi-cash-stack"></i>
@@ -458,28 +483,31 @@
                     Rp {{ number_format($estimasiBiayaModal, 0, ',', '.') }}
                 </div>
                 <div class="kpi-subtext">
-                    Kebutuhan: <strong>{{ number_format($suggestedOrderQty) }} Unit</strong> &middot; Modal: Rp {{ number_format($hargaModal, 0, ',', '.') }}/unit
+                    Saran Order: <strong>{{ number_format($suggestedOrderQty) }} Unit</strong> &middot; Modal: Rp {{ number_format($hargaModal, 0, ',', '.') }}/unit
                 </div>
             </div>
         </div>
 
-        <!-- 2. Proyeksi Omset & Potensi Margin Keuntungan -->
+        <!-- 2. Reorder Point (ROP) & Status Peringatan -->
         <div class="kpi-card">
-            <div class="kpi-icon-box kpi-icon-success">
-                <i class="bi bi-graph-up"></i>
+            <div class="kpi-icon-box {{ $isReorderNow ? 'kpi-icon-danger' : 'kpi-icon-success' }}">
+                <i class="bi {{ $ropStatusBadge['icon'] }}"></i>
             </div>
             <div class="kpi-body">
-                <div class="kpi-label">Proyeksi Omset Penjualan</div>
-                <div class="kpi-value text-success">
-                    Rp {{ number_format($estimasiOmset, 0, ',', '.') }}
+                <div class="kpi-label">Titik Pesan Ulang (ROP)</div>
+                <div class="kpi-value {{ $isReorderNow ? 'text-danger' : 'text-dark' }}">
+                    {{ number_format($reorderPoint) }} Unit
                 </div>
                 <div class="kpi-subtext">
-                    Margin: <span class="text-success fw-bold">+Rp {{ number_format($estimasiMargin, 0, ',', '.') }}</span> ({{ $marginPercent }}% profit)
+                    <span class="badge {{ $ropStatusBadge['class'] }} px-2 py-0.5" style="font-size: 10px;">
+                        {{ $ropStatus }}
+                    </span>
+                    &middot; Lead Time: <strong>{{ $leadTimeDays }} Hari</strong>
                 </div>
             </div>
         </div>
 
-        <!-- 3. Total Stok Fisik & Posisi Lokasi -->
+        <!-- 3. Total Stok Fisik & Ketahanan -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-warning">
                 <i class="bi bi-boxes"></i>
@@ -490,34 +518,34 @@
                     {{ number_format($currentStock) }} Unit
                 </div>
                 <div class="kpi-subtext">
-                    Pusat: <strong>{{ $stokPusatQty }}</strong> &middot; Cabang: <strong>{{ $totalStokCabang }}</strong> ({{ $statusStok }})
+                    Laju Keluar: <strong>{{ $dailyBurnRate }} Unit/Hari</strong> &middot; Tahan: &plusmn; <strong>{{ $daysUntilStockout >= 900 ? '∞' : $daysUntilStockout }} Hari</strong>
                 </div>
             </div>
         </div>
 
-        <!-- 4. Akurasi Model & Tingkat Keyakinan -->
+        <!-- 4. Model Akurasi Tertinggi (Best Model Evaluator) -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-purple">
-                <i class="bi bi-shield-check"></i>
+                <i class="bi bi-trophy-fill"></i>
             </div>
             <div class="kpi-body">
-                <div class="kpi-label">Akurasi Model (100 - MAPE)</div>
-                <div class="kpi-value" style="color: #7E22CE;">
-                    {{ $tingkatAkurasi }}%
+                <div class="kpi-label">Model Terbaik (Lowest MAPE)</div>
+                <div class="kpi-value" style="color: #7E22CE; font-size: 17px;">
+                    {{ $modelsComparison['best_model']['accuracy'] }}%
                 </div>
-                <div class="kpi-subtext">
-                    MAPE: <strong>{{ $mapeAverage }}%</strong> &middot; {{ $kategoriAkurasi }}
+                <div class="kpi-subtext text-truncate" title="{{ $modelsComparison['best_model']['name'] }}">
+                    <strong>{{ $modelsComparison['best_model']['name'] }}</strong> (MAPE {{ $modelsComparison['best_model']['mape'] }}%)
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 3. PARAMETER FILTER (CARD TERPISAH, LEGA, RAPI & MUDAH DIGUNAKAN) -->
+    <!-- 3. PARAMETER FILTER (DENGAN TOGGLE AUTO-TUNING ALPHA & LEAD TIME) -->
     <div class="filter-card-wrapper">
-        <form method="GET" action="{{ route('peramalan.index') }}">
+        <form method="GET" action="{{ route('peramalan.index') }}" id="filterPeramalanForm">
             <div class="row g-3 align-items-end">
-                <div class="col-lg-5 col-md-4">
-                    <label class="form-label small text-muted fw-bold mb-1">PILIH VOUCHER YANG DIANALISIS</label>
+                <div class="col-lg-4 col-md-4">
+                    <label class="form-label small text-muted fw-bold mb-1">PRODUK VOUCHER YANG DIANALISIS</label>
                     <select name="voucher_id" id="filterVoucherSelect" class="form-select">
                         @foreach($vouchers as $v)
                             <option value="{{ $v->id }}" {{ $selectedVoucherId == $v->id ? 'selected' : '' }}>
@@ -527,10 +555,10 @@
                     </select>
                 </div>
 
-                <div class="col-lg-4 col-md-4">
+                <div class="col-lg-3 col-md-3">
                     <label class="form-label small text-muted fw-bold mb-1">CAKUPAN LOKASI TRANSAKSI</label>
                     <select name="cabang_id" id="filterCabangSelect" class="form-select">
-                        <option value="">Semua Lokasi (Pusat  Seluruh Cabang)</option>
+                        <option value="">Semua Lokasi (Pusat & Seluruh Cabang)</option>
                         <option value="pusat" {{ $selectedCabangId === 'pusat' ? 'selected' : '' }}>Khusus Gudang Pusat</option>
                         @foreach($cabangs as $c)
                             <option value="{{ $c->id }}" {{ $selectedCabangId == $c->id ? 'selected' : '' }}>
@@ -540,18 +568,44 @@
                     </select>
                 </div>
 
-                <div class="col-lg-1 col-md-2">
-                    <label class="form-label small text-muted fw-bold mb-1">ALPHA (&alpha;)</label>
-                    <input type="number" step="0.05" min="0.05" max="0.95" name="alpha" value="{{ $alpha }}" class="form-control" style="height: 38px; font-weight: 700;">
+                <!-- Mode Alpha Auto Tuning vs Manual -->
+                <div class="col-lg-2 col-md-3">
+                    <label class="form-label small text-muted fw-bold mb-1">
+                        MODE PARAMETER &alpha;
+                    </label>
+                    <select name="alpha_mode" id="alphaModeSelect" class="form-select" onchange="toggleAlphaInput(this.value)">
+                        <option value="auto" {{ $alphaMode === 'auto' ? 'selected' : '' }}>
+                            ⭐ Auto-Tuning (Opt: {{ $optimalAlpha }})
+                        </option>
+                        <option value="manual" {{ $alphaMode === 'manual' ? 'selected' : '' }}>
+                            Manual Slider (&alpha;)
+                        </option>
+                    </select>
                 </div>
 
-                <div class="col-lg-2 col-md-2">
+                <!-- Input Alpha (Muncul saat mode manual) -->
+                <div class="col-lg-1 col-md-2" id="alphaInputCol" style="{{ $alphaMode === 'manual' ? '' : 'display: none;' }}">
+                    <label class="form-label small text-muted fw-bold mb-1">ALPHA (&alpha;)</label>
+                    <input type="number" step="0.05" min="0.05" max="0.95" name="alpha" value="{{ $alpha }}" class="form-control text-center" style="height: 38px; font-weight: 700;">
+                </div>
+
+                <!-- Input Lead Time Supplier -->
+                <div class="col-lg-1 col-md-2">
+                    <label class="form-label small text-muted fw-bold mb-1" title="Estimasi hari tunggu kirim supplier">
+                        LEAD TIME
+                    </label>
+                    <div class="input-group">
+                        <input type="number" min="1" max="30" name="lead_time" value="{{ $leadTimeDays }}" class="form-control text-center fw-bold" style="height: 38px;">
+                        <span class="input-group-text bg-light text-muted" style="font-size: 11px; padding: 0 6px;">Hari</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-1 col-md-2">
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn-action-primary flex-grow-1">
+                        <button type="submit" class="btn-action-primary w-100" title="Jalankan analisis">
                             <i class="bi bi-funnel-fill"></i>
-                            <span>Terapkan</span>
                         </button>
-                        @if(request()->hasAny(['voucher_id', 'cabang_id', 'alpha']))
+                        @if(request()->hasAny(['voucher_id', 'cabang_id', 'alpha', 'lead_time', 'alpha_mode']))
                             <a href="{{ route('peramalan.index') }}" class="btn-action-reset" title="Reset filter">
                                 <i class="bi bi-x-lg"></i>
                             </a>
@@ -562,18 +616,20 @@
         </form>
     </div>
 
-    <!-- 4. KOTAK REKOMENDASI CERDAS AI (FULL WIDTH, LEGA, STRATEGIS) -->
+    <!-- 4. KOTAK REKOMENDASI CERDAS AI & 1-CLICK ACTIONABLE RESTOCK -->
     <div class="ai-executive-banner">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="ai-badge">
                     <i class="bi bi-stars"></i> {{ $aiResult['source'] ?? 'AI Intelligence' }}
                 </span>
-                <span class="badge bg-secondary bg-opacity-25 text-light fw-normal px-2 py-1" style="font-size: 11px;">
-                    Keyakinan: <strong>{{ $aiResult['confidence'] ?? 'Tinggi' }}</strong>
-                </span>
-                <span class="badge {{ $currentStock <= $safetyStock ? 'bg-danger' : 'bg-success' }} px-2 py-1" style="font-size: 11px;">
-                    Status: {{ $statusStok }} &middot; Ketahanan: &plusmn; {{ $daysUntilStockout >= 900 ? '∞' : $daysUntilStockout }} Hari
+                @if($alphaMode === 'auto')
+                    <span class="badge bg-primary bg-opacity-50 text-white border border-primary border-opacity-50 fw-semibold px-2 py-1" style="font-size: 11px;">
+                        <i class="bi bi-magic me-1"></i> Auto-Tuned &alpha; = {{ $optimalAlpha }} (Min MAPE: {{ $optimalMape }}%)
+                    </span>
+                @endif
+                <span class="badge {{ $isReorderNow ? 'bg-danger' : 'bg-success' }} px-2 py-1" style="font-size: 11px;">
+                    ROP Status: {{ $ropStatus }}
                 </span>
             </div>
             <div class="text-white-50 small">
@@ -583,18 +639,32 @@
 
         <div class="row g-4 align-items-center mb-2">
             <!-- Sisi Kiri: Rekomendasi Manajerial & Narasi Tren -->
-            <div class="col-lg-7">
-                <h5 class="fw-bold text-white mb-2">Rekomendasi Restock AI  Manajerial</h5>
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-white mb-2">Rekomendasi Restock AI & Manajerial</h5>
                 <p class="text-light text-opacity-90 mb-2" style="font-size: 13.5px; line-height: 1.6;">
                     {{ $aiResult['recommendation_narrative'] }}
                 </p>
-                <div class="small text-white-50">
+                <div class="small text-white-50 mb-3">
                     <i class="bi bi-info-circle me-1 text-info"></i> {{ $aiResult['trend_reason'] }}
+                </div>
+
+                <!-- ACTIONABLE 1-CLICK RESTOCK PROPOSAL BUTTONS -->
+                <div class="d-flex align-items-center gap-2 flex-wrap pt-1">
+                    <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
+                        <i class="bi bi-cart-plus-fill fs-6"></i>
+                        <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
+                    </a>
+                    @if($selectedCabangId && $selectedCabangId !== 'pusat')
+                        <a href="{{ $actionUrls['distribusi'] }}" class="btn-action-distribusi">
+                            <i class="bi bi-truck fs-6"></i>
+                            <span>Ajukan Distribusi ke Cabang Ini</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Sisi Kanan: 4 Kotak Metrik Angka -->
-            <div class="col-lg-5">
+            <!-- Sisi Kanan: 4 Kotak Metrik Angka Lengkap dengan ROP -->
+            <div class="col-lg-6">
                 <div class="row g-2">
                     <div class="col-6">
                         <div class="ai-stat-card">
@@ -609,14 +679,14 @@
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="ai-stat-card">
-                            <div class="ai-stat-label">Sisa Stok Sekarang</div>
-                            <div class="ai-stat-val text-light">{{ number_format($currentStock) }} <small style="font-size: 11px;">Unit</small></div>
+                        <div class="ai-stat-card" style="border-color: rgba(220, 38, 38, 0.4); background: rgba(220, 38, 38, 0.15);">
+                            <div class="ai-stat-label text-red-200">Reorder Point (ROP)</div>
+                            <div class="ai-stat-val text-white">{{ number_format($reorderPoint) }} <small style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="ai-stat-card" style="border-color: rgba(59, 130, 246, 0.4); background: rgba(59, 130, 246, 0.15);">
-                            <div class="ai-stat-label text-blue-200">Saran Pembelian</div>
+                            <div class="ai-stat-label text-blue-200">Saran Order Restock</div>
                             <div class="ai-stat-val text-white">{{ number_format($suggestedOrderQty) }} <small style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
@@ -624,7 +694,7 @@
             </div>
         </div>
 
-        <!-- Strip Ringkasan Finansial Restock (Owner & Admin View) -->
+        <!-- Strip Ringkasan Finansial Restock -->
         <div class="ai-financial-strip">
             <div class="row g-3 align-items-center">
                 <div class="col-md-3">
@@ -640,18 +710,63 @@
                     <div class="fs-6 fw-bold text-success">+Rp {{ number_format($estimasiMargin, 0, ',', '.') }} ({{ $marginPercent }}%)</div>
                 </div>
                 <div class="col-md-3 text-md-end">
-                    @if($suggestedOrderQty > 0 && auth()->user()?->role?->nama_role === 'Admin Pusat')
-                        <a href="{{ route('pembelian.create', ['voucher_id' => $selectedVoucher?->id, 'jumlah' => $suggestedOrderQty]) }}" class="btn btn-sm btn-light fw-bold text-dark d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm">
-                            <i class="bi bi-cart-plus-fill text-primary"></i>
-                            <span>Buat Pembelian Sekarang &rarr;</span>
-                        </a>
-                    @endif
+                    <span class="badge {{ $isReorderNow ? 'bg-danger text-white' : 'bg-success text-white' }} px-3 py-2 fw-semibold">
+                        <i class="bi {{ $isReorderNow ? 'bi-bell-fill' : 'bi-shield-check' }} me-1"></i>
+                        {{ $isReorderNow ? 'Status: Waktu Reorder' : 'Status: Stok Aman' }}
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 5. POSISI SEBARAN STOK RIIL PER LOKASI (PUSAT & CABANG) -->
+    <!-- 5. EVALUASI & PERBANDINGAN MULTI-MODEL PERAMALAN (SES vs HOLT'S TREND vs MOVING AVERAGE) -->
+    <x-card
+        title="Evaluasi & Perbandingan Multi-Model Peramalan"
+        subtitle="Analisis perbandingan akurasi Single Exponential Smoothing (SES), Double Exponential Smoothing (Holt's Linear Trend), dan Simple Moving Average (SMA)."
+        icon="bi-diagram-3-fill"
+        noPadding="false"
+        class="mb-4"
+    >
+        <div class="alert alert-info border-info border-opacity-25 bg-info bg-opacity-10 mb-3 py-2 px-3 small d-flex align-items-center gap-2">
+            <i class="bi bi-lightbulb-fill text-primary fs-5"></i>
+            <div>
+                <strong>Insight AI Pemilihan Model:</strong> {{ $modelsComparison['ai_reason'] }}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            @foreach($modelsComparison['models'] as $mKey => $m)
+                <div class="col-md-4">
+                    <div class="model-eval-card {{ $m['is_best'] ? 'best-model-highlight' : '' }}">
+                        @if($m['is_best'])
+                            <span class="best-badge-ribbon">⭐ Rekomendasi AI</span>
+                        @endif
+
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-light text-dark border fw-bold" style="font-size: 11px;">
+                                {{ $m['badge'] }}
+                            </span>
+                            <span class="fw-bold {{ $m['mape'] <= 10 ? 'text-success' : ($m['mape'] <= 20 ? 'text-primary' : 'text-warning') }}" style="font-size: 13px;">
+                                MAPE: {{ $m['mape'] }}%
+                            </span>
+                        </div>
+
+                        <h6 class="fw-bold text-dark mb-1" style="font-size: 13.5px;">{{ $m['name'] }}</h6>
+                        <p class="small text-muted mb-3" style="font-size: 11.5px; line-height: 1.4; min-height: 32px;">
+                            {{ $m['description'] }}
+                        </p>
+
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                            <span class="small text-secondary">Prediksi Minggu Depan:</span>
+                            <span class="fw-extrabold text-primary fs-6">{{ number_format($m['next_forecast']) }} Unit</span>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </x-card>
+
+    <!-- 6. POSISI SEBARAN STOK RIIL PER LOKASI -->
     <x-card
         title="Posisi Sebaran Stok Fisik per Lokasi"
         subtitle="Rincian kuantitas fisik voucher yang saat ini tersedia di gudang kantor pusat dan cabang-cabang."
@@ -661,7 +776,7 @@
     >
         <div class="row g-3">
             <div class="col-md-4">
-                <div class="stock-location-badge border-primary border-opacity-25 bg-primary bg-opacity-10">
+                <div class="stock-location-badge border-primary border-opacity-25 bg-primary bg-opacity-10 d-flex align-items-center justify-content-between p-3 rounded border">
                     <div class="d-flex align-items-center gap-3">
                         <i class="bi bi-building fs-4 text-primary"></i>
                         <div>
@@ -674,7 +789,7 @@
             </div>
             @foreach($stokCabangList as $sc)
                 <div class="col-md-4">
-                    <div class="stock-location-badge">
+                    <div class="stock-location-badge d-flex align-items-center justify-content-between p-3 rounded border bg-light">
                         <div class="d-flex align-items-center gap-3">
                             <i class="bi bi-shop fs-4 text-success"></i>
                             <div>
@@ -682,32 +797,30 @@
                                 <div class="small text-muted">Etalase operasional cabang</div>
                             </div>
                         </div>
-                        <span class="badge-stock-unit">
-                            {{ number_format($sc['stok']) }} Unit
-                        </span>
+                        <span class="badge-stock-unit">{{ number_format($sc['stok']) }} Unit</span>
                     </div>
                 </div>
             @endforeach
         </div>
     </x-card>
 
-    <!-- 6. VISUALISASI GRAFIK TREN & EVALUASI PREDIKSI (FULL WIDTH CARD) -->
+    <!-- 7. VISUALISASI GRAFIK TREN & EVALUASI PREDIKSI (MULTI-GARIS) -->
     <x-card
-        title="Grafik Tren Penjualan Aktual vs Ramalan Model"
-        subtitle="Visualisasi data deret waktu mingguan dengan titik proyeksi masa depan dan garis batas stok aman."
+        title="Grafik Tren Penjualan Aktual vs Ramalan Model & Reorder Point"
+        subtitle="Visualisasi data deret waktu mingguan membandingkan penjualan aktual, estimasi model SES, model Holt's Trend, batas ROP, dan safety stock."
         icon="bi-bar-chart-line-fill"
         noPadding="false"
         class="mb-4"
     >
-        <div style="position: relative; height: 320px; width: 100%;">
+        <div style="position: relative; height: 340px; width: 100%;">
             <canvas id="peramalanChart"></canvas>
         </div>
     </x-card>
 
-    <!-- 7. METODOLOGI & TRANSPARANSI FORMULA PERHITUNGAN (TABULASI RAPI & INFORMATIF) -->
+    <!-- 8. METODOLOGI & TRANSPARANSI FORMULA PERHITUNGAN -->
     <x-card
-        title="Metodologi  Formula Perhitungan"
-        subtitle="Pembuktian matematis kalkulasi Single Exponential Smoothing (SES), evaluasi akurasi MAPE, dan penyesuaian model AI."
+        title="Metodologi & Formula Perhitungan"
+        subtitle="Pembuktian matematis kalkulasi Single Exponential Smoothing (SES), Reorder Point (ROP), Lead Time, dan evaluasi akurasi MAPE."
         icon="bi-calculator-fill"
         noPadding="false"
         class="mb-4"
@@ -715,23 +828,28 @@
         <ul class="nav nav-tabs formula-nav-tabs mb-3" id="formulaTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="ses-tab" data-bs-toggle="tab" data-bs-target="#sesContent" type="button" role="tab">
-                    <i class="bi bi-cpu me-1"></i> 1. Rumus SES (Exponential Smoothing)
+                    <i class="bi bi-cpu me-1"></i> 1. Rumus SES & Auto-Tuning &alpha;
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="rop-tab" data-bs-toggle="tab" data-bs-target="#ropContent" type="button" role="tab">
+                    <i class="bi bi-clock-history me-1"></i> 2. Reorder Point (ROP) & Lead Time
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#aiContent" type="button" role="tab">
-                    <i class="bi bi-stars me-1"></i> 2. Penyesuaian AI  Safety Stock
+                    <i class="bi bi-stars me-1"></i> 3. Penyesuaian AI & Safety Stock
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="mape-tab" data-bs-toggle="tab" data-bs-target="#mapeContent" type="button" role="tab">
-                    <i class="bi bi-check2-circle me-1"></i> 3. Evaluasi Akurasi (MAPE)
+                    <i class="bi bi-check2-circle me-1"></i> 4. Evaluasi Akurasi (MAPE)
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="formulaTabContent">
-            <!-- TAB 1: RUMUS SES -->
+            <!-- TAB 1: RUMUS SES & GRID SEARCH ALPHA -->
             <div class="tab-pane fade show active" id="sesContent" role="tabpanel">
                 <div class="row g-4">
                     <div class="col-lg-6">
@@ -743,7 +861,7 @@
                             <li class="mb-1"><strong>F<sub>(t+1)</sub></strong> : Nilai ramalan untuk periode berikutnya (Target Prediksi).</li>
                             <li class="mb-1"><strong>A<sub>t</sub></strong> : Penjualan riil aktual pada periode terakhir = <strong>{{ $formulaBreakdown['ses']['last_actual'] }} Unit</strong>.</li>
                             <li class="mb-1"><strong>F<sub>t</sub></strong> : Nilai ramalan pada periode terakhir = <strong>{{ $formulaBreakdown['ses']['last_forecast'] }} Unit</strong>.</li>
-                            <li class="mb-1"><strong>&alpha; (Alpha)</strong> : Bobot pemulusan (Smoothing Factor) = <strong>{{ $alpha }}</strong>.</li>
+                            <li class="mb-1"><strong>&alpha; (Alpha) Terpilih</strong> : <strong>{{ $alpha }}</strong> (Mode: {{ strtoupper($alphaMode) }}).</li>
                         </ul>
                     </div>
                     <div class="col-lg-6">
@@ -754,28 +872,58 @@
                                 &rArr; F<sub>target</sub> = {{ $formulaBreakdown['ses']['term1'] }} + {{ $formulaBreakdown['ses']['term2'] }}<br>
                                 &rArr; F<sub>target</sub> = {{ $formulaBreakdown['ses']['result'] }} Unit (Baseline SES)
                             </div>
+                            @if($alphaMode === 'auto')
+                                <div class="small text-success fw-semibold">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Nilai &alpha; = {{ $optimalAlpha }} dipilih otomatis melalui evaluasi Grid Search karena menghasilkan MAPE terkecil ({{ $optimalMape }}%).
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: REORDER POINT (ROP) & LEAD TIME -->
+            <div class="tab-pane fade" id="ropContent" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="math-formula-box mb-3">
+                            <strong>Formula Baku Reorder Point (ROP):</strong><br>
+                            ROP = (Daily Demand &times; Lead Time) + Safety Stock
+                        </div>
+                        <ul class="small text-secondary mb-0">
+                            <li class="mb-1"><strong>Daily Demand (d)</strong> : Laju penjualan per hari = <strong>{{ $formulaBreakdown['rop']['daily_demand'] }} Unit/Hari</strong>.</li>
+                            <li class="mb-1"><strong>Lead Time (L)</strong> : Waktu tunggu kirim supplier = <strong>{{ $formulaBreakdown['rop']['lead_time'] }} Hari</strong>.</li>
+                            <li class="mb-1"><strong>Safety Stock (SS)</strong> : Cadangan penyangga = <strong>{{ $formulaBreakdown['rop']['safety_stock'] }} Unit</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded border">
+                            <div class="small fw-bold text-dark mb-2">Perhitungan Titik Pesan Ulang (ROP):</div>
+                            <div class="font-monospace small text-danger fw-bold mb-2">
+                                &rArr; ROP = {{ $formulaBreakdown['rop']['substitution'] }}
+                            </div>
                             <p class="small text-muted mb-0">
-                                Angka ini merupakan estimasi dasar statistik sebelum ditambahkan faktor tren musiman dan penyangga safety stock.
+                                <strong>Ketentuan Aksi:</strong> Apabila sisa stok fisik di gudang menyentuh atau berada di bawah <strong>{{ $reorderPoint }} Unit</strong>, sistem menandai waktu restock wajib dimulai agar stok baru tiba sebelum persediaan habis total.
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 2: AI & SAFETY STOCK -->
+            <!-- TAB 3: AI & SAFETY STOCK -->
             <div class="tab-pane fade" id="aiContent" role="tabpanel">
                 <div class="row g-4">
                     <div class="col-lg-6">
                         <div class="math-formula-box mb-3">
-                            <strong>Formula Penyesuaian AI  Safety Stock:</strong><br>
+                            <strong>Formula Penyesuaian AI & Safety Stock:</strong><br>
                             Prediksi AI = Baseline SES &times; (1 + Adjustment %)<br>
-                            Safety Stock = 20% &times; Prediksi Permintaan<br>
+                            Safety Stock = Max(Buffer Minimum, Z &middot; &sigma;<sub>d</sub> &middot; &radic;L)<br>
                             Kuantitas Order = (Prediksi + Safety Stock) - Sisa Stok
                         </div>
                         <ul class="small text-secondary mb-0">
                             <li class="mb-1">Baseline SES: <strong>{{ $formulaBreakdown['ai']['baseline_ses'] }} Unit</strong>.</li>
                             <li class="mb-1">Penyesuaian AI: <strong>{{ $formulaBreakdown['ai']['adjustment_pct'] > 0 ? '+' : '' }}{{ $formulaBreakdown['ai']['adjustment_pct'] }}%</strong> ({{ $formulaBreakdown['ai']['reason'] }}).</li>
-                            <li class="mb-1">Safety Stock Buffer: <strong>{{ $safetyStock }} Unit</strong> (Perlindungan keterlambatan pasokan).</li>
+                            <li class="mb-1">Safety Stock Buffer: <strong>{{ $safetyStock }} Unit</strong>.</li>
                         </ul>
                     </div>
                     <div class="col-lg-6">
@@ -793,7 +941,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: MAPE -->
+            <!-- TAB 4: MAPE -->
             <div class="tab-pane fade" id="mapeContent" role="tabpanel">
                 <div class="row g-4">
                     <div class="col-lg-6">
@@ -823,9 +971,9 @@
         </div>
     </x-card>
 
-    <!-- 8. TABEL HASIL ITERASI PERAMALAN SESUAI FORMAT LAPORAN TERPADU (DEEP NAVY) -->
+    <!-- 9. TABEL HASIL ITERASI PERAMALAN SESUAI FORMAT LAPORAN TERPADU (DEEP NAVY) -->
     <x-card
-        title="Rincian Data Deret Waktu  Evaluasi Deviasi Error"
+        title="Rincian Data Deret Waktu & Evaluasi Deviasi Error"
         subtitle="Daftar transaksi aktual mingguan beserta nilai ramalan model dan perhitungan persentase error MAPE."
         icon="bi-table"
         :badge="count($peramalanData) . ' PERIODE HISTORIS'"
@@ -924,6 +1072,13 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
+    function toggleAlphaInput(mode) {
+        const col = document.getElementById('alphaInputCol');
+        if (col) {
+            col.style.display = (mode === 'manual') ? '' : 'none';
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         // Inisialisasi Select2
         if (typeof $ !== 'undefined' && $.fn.select2) {
@@ -960,24 +1115,44 @@
                             fill: false
                         },
                         {
-                            label: 'Prediksi Model / AI (Unit)',
-                            data: chartData.forecast,
+                            label: 'Model SES (Exponential Smoothing)',
+                            data: chartData.ses,
                             borderColor: '#059669',
-                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
-                            borderWidth: 2.5,
-                            borderDash: [6, 6],
+                            backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
                             tension: 0.25,
                             pointBackgroundColor: '#059669',
-                            pointRadius: 5,
-                            pointHoverRadius: 7,
+                            pointRadius: 4,
                             fill: false
                         },
                         {
-                            label: 'Batas Stok Aman (Safety Stock)',
+                            label: "Model Holt's Linear Trend",
+                            data: chartData.holt,
+                            borderColor: '#7E22CE',
+                            backgroundColor: 'rgba(126, 34, 206, 0.08)',
+                            borderWidth: 2,
+                            borderDash: [3, 3],
+                            tension: 0.25,
+                            pointBackgroundColor: '#7E22CE',
+                            pointRadius: 4,
+                            fill: false
+                        },
+                        {
+                            label: 'Titik Pesan Ulang (ROP)',
+                            data: chartData.reorder_point,
+                            borderColor: '#F59E0B',
+                            borderWidth: 1.8,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Safety Stock (Buffer)',
                             data: chartData.safety_stock,
                             borderColor: '#DC2626',
                             borderWidth: 1.5,
-                            borderDash: [3, 3],
+                            borderDash: [2, 2],
                             pointRadius: 0,
                             fill: false
                         }
@@ -992,11 +1167,11 @@
                             labels: {
                                 boxWidth: 14,
                                 font: {
-                                    size: 12,
+                                    size: 11.5,
                                     weight: '600'
                                 },
                                 color: '#1E293B',
-                                padding: 14
+                                padding: 12
                             }
                         },
                         tooltip: {

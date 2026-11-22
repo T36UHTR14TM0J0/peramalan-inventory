@@ -164,7 +164,7 @@
                             <select name="cabang_id" id="cabangSelect" class="form-select @error('cabang_id') is-invalid @enderror" required>
                                 <option value="">-- Pilih Cabang Tujuan --</option>
                                 @foreach($cabangs as $c)
-                                    <option value="{{ $c->id }}" {{ old('cabang_id', $cabang?->id) == $c->id ? 'selected' : '' }}>
+                                    <option value="{{ $c->id }}" {{ old('cabang_id', request('cabang_id', $cabang?->id)) == $c->id ? 'selected' : '' }}>
                                         {{ $c->nama_cabang }}
                                     </option>
                                 @endforeach
@@ -229,7 +229,7 @@
                                 <select name="items[0][voucher_id]" class="form-select voucher-select" required>
                                     <option value="">-- Pilih Produk Voucher --</option>
                                     @foreach($vouchers as $v)
-                                        <option value="{{ $v->id }}">
+                                        <option value="{{ $v->id }}" {{ old('items.0.voucher_id', request('voucher_id')) == $v->id ? 'selected' : '' }}>
                                             {{ $v->nama_voucher }} ({{ $v->nama_provider }}{{ $v->jenisVoucher ? ' - ' . $v->jenisVoucher->nama_jenis : '' }})
                                         </option>
                                     @endforeach
@@ -237,7 +237,7 @@
                             </td>
                             <td>
                                 <div class="input-group">
-                                    <input type="number" name="items[0][jumlah_diminta]" class="form-control text-center fw-bold" value="20" min="1" required style="height: 38px; border-color: #CBD5E1; font-size: 13px;">
+                                    <input type="number" name="items[0][jumlah_diminta]" class="form-control text-center fw-bold" value="{{ old('items.0.jumlah_diminta', request('jumlah', 20)) }}" min="1" required style="height: 38px; border-color: #CBD5E1; font-size: 13px;">
                                     <span class="input-group-text bg-light text-muted fw-semibold" style="height: 38px; border-color: #CBD5E1; font-size: 12px;">Unit</span>
                                 </div>
                             </td>

@@ -405,6 +405,14 @@
         }
     }
 
+    // Auto set harga modal dan subtotal saat pertama kali dimuat jika ada query parameter
+    document.addEventListener('DOMContentLoaded', function () {
+        const firstSelect = document.querySelector('.voucher-select');
+        if (firstSelect && firstSelect.value) {
+            setHargaModal(firstSelect, 0);
+        }
+    });
+
     document.getElementById('pembelianCreateForm')?.addEventListener('submit', function (e) {
         if (!this.checkValidity()) {
             return;

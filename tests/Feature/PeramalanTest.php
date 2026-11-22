@@ -24,6 +24,26 @@ test('admin dan owner dapat mengakses halaman peramalan berbasis ai', function (
         ->assertSee('peramalanChart');
 });
 
+test('peramalan mendukung auto-tuning alpha grid search, kalkulasi rop, dan multi-model', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $voucher = Voucher::first();
+
+    $response = $this->actingAs($admin)->get(route('peramalan.index', [
+        'voucher_id' => $voucher->id,
+        'alpha_mode' => 'auto',
+        'lead_time' => 4,
+    ]));
+
+    $response->assertOk()
+        ->assertSee('Titik Pesan Ulang (ROP)')
+        ->assertSee('Evaluasi & Perbandingan Multi-Model')
+        ->assertSee("Double Exponential Smoothing (Holt's Trend)")
+        ->assertSee('Simple Moving Average (SMA-3 Minggu)')
+        ->assertSee('Buat Draft Pembelian Supplier');
+});
+
 test('peramalan menangani kalkulasi dengan fallback aman saat data kosong', function () {
     $this->withoutVite();
 
