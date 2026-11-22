@@ -1,0 +1,216 @@
+<?php
+
+use App\Models\Cabang;
+use App\Models\Distribusi;
+use App\Models\Pemasok;
+use App\Models\Pembelian;
+use App\Models\Penjualan;
+use App\Models\StokCabang;
+use App\Models\StokPusat;
+use App\Models\User;
+use App\Models\Voucher;
+
+test('transaksi pembelian dari pemasok menambah persediaan stok pusat otomatis', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    // Verifikasi tombol tambah pembelian dan footer pagination tersedia di halaman index
+    $indexResponse = $this->actingAs($admin)->get(route('pembelian.index'));
+    $indexResponse->assertOk();
+    $indexResponse->assertSee('Input Pembelian Baru');
+    $indexResponse->assertSee(route('pembelian.create'));
+    $indexResponse->assertSee('pagination-wrapper');
+    $indexResponse->assertSee('transaksi pembelian');
+
+    $pemasok = Pemasok::first();
+    $voucher = Voucher::first();
+
+    $stokAwal = StokPusat::firstOrCreate(['voucher_id' => $voucher->id], ['stok' => 0])->stok;
+
+    $response = $this->actingAs($admin)->post(route('pembelian.store'), [
+        'pemasok_id' => $pemasok->id,
+        'tanggal_pembelian' => now()->toDateString(),
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 100,
+                'harga_beli' => 45000,
+            ],
+        ],
+    ]);
+
+    $response->assertRedirect(route('pembelian.index'));
+
+    $stokAkhir = StokPusat::where('voucher_id', $voucher->id)->first()->stok;
+    expect($stokAkhir)->toBe($stokAwal + 100);
+
+    expect(Pembelian::where('pemasok_id', $pemasok->id)->latest('id')->first()->total_pembelian)->toBe(4500000);
+});
+
+test('siklus lengkap distribusi: pengajuan cabang -> persetujuan pusat -> kirim -> terima fisik', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $cabang = $karyawan->cabang;
+    $voucher = Voucher::first();
+
+    // 1. Pastikan pusat punya stok
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 200]);
+    $stokCabangAwal = StokCabang::firstOrCreate(['cabang_id' => $cabang->id, 'voucher_id' => $voucher->id], ['stok' => 0])->stok;
+
+    // 2. Karyawan Cabang mengajukan permohonan stok
+    $pengajuan = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+        'cabang_id' => $cabang->id,
+        'catatan' => 'Kebutuhan weekend',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah_diminta' => 50,
+            ],
+        ],
+    ]);
+    $pengajuan->assertRedirect(route('distribusi.index'));
+
+    $distribusi = Distribusi::where('cabang_id', $cabang->id)->latest('id')->first();
+    expect($distribusi->status_pengajuan)->toBe('Menunggu Konfirmasi');
+
+    // 3. Admin Pusat membuka halaman detail dan menyetujui (konfirmasi)
+    $viewShow = $this->actingAs($admin)->get(route('distribusi.show', $distribusi->id));
+    $viewShow->assertOk();
+    $viewShow->assertSee('Setujui & Terbitkan Permohonan', false);
+    $viewShow->assertSee('id="konfirmasiForm"', false);
+    $viewShow->assertSee('form="konfirmasiForm"', false);
+
+    $detail = $distribusi->details->first();
+    $this->actingAs($admin)->post(route('distribusi.konfirmasi', $distribusi->id), [
+        'aksi' => 'setuju',
+        'items' => [
+            $detail->id => ['jumlah_dikirim' => 50],
+        ],
+    ])->assertRedirect(route('distribusi.show', $distribusi->id));
+
+    expect($distribusi->fresh()->status_pengajuan)->toBe('Dikonfirmasi');
+
+    // 4. Admin Pusat mengirim barang fisik (potong stok pusat)
+    $this->actingAs($admin)->post(route('distribusi.kirim', $distribusi->id))
+        ->assertRedirect(route('distribusi.show', $distribusi->id));
+
+    expect(StokPusat::where('voucher_id', $voucher->id)->first()->stok)->toBe(150)
+        ->and($distribusi->fresh()->tanggal_pengiriman)->not->toBeNull();
+
+    // 5. Karyawan Cabang menerima fisik voucher (tambah stok cabang)
+    $this->actingAs($karyawan)->post(route('distribusi.terima', $distribusi->id), [
+        'items' => [
+            $detail->id => ['jumlah_diterima' => 50],
+        ],
+    ])->assertRedirect(route('distribusi.show', $distribusi->id));
+
+    expect($distribusi->fresh()->status_penerimaan)->toBe('Sudah Diterima')
+        ->and(StokCabang::where('cabang_id', $cabang->id)->where('voucher_id', $voucher->id)->first()->stok)
+        ->toBe($stokCabangAwal + 50);
+});
+
+test('penjualan langsung pusat memotong stok gudang pusat', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    // Verifikasi tombol tambah penjualan tersedia di halaman index
+    $indexResponse = $this->actingAs($admin)->get(route('penjualan.index'));
+    $indexResponse->assertOk();
+    $indexResponse->assertSee('Catat Penjualan Baru');
+    $indexResponse->assertSee(route('penjualan.create'));
+
+    $voucher = Voucher::first();
+
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 50]);
+
+    $response = $this->actingAs($admin)->post(route('penjualan.store'), [
+        'tanggal_penjualan' => now()->toDateTimeString(),
+        'metode_pembayaran' => 'Tunai',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 5,
+                'harga_jual' => 50000,
+            ],
+        ],
+    ]);
+
+    $response->assertRedirect(route('penjualan.index'));
+
+    expect(StokPusat::where('voucher_id', $voucher->id)->first()->stok)->toBe(45);
+    $penjualan = Penjualan::latest('id')->first();
+    expect($penjualan->tipe_penjualan)->toBe('Pusat')
+        ->and($penjualan->cabang_id)->toBeNull();
+});
+
+test('penjualan di cabang memotong stok cabang yang bersangkutan', function () {
+    $this->withoutVite();
+
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $voucher = Voucher::first();
+    $cabang = $karyawan->cabang;
+
+    StokCabang::updateOrCreate(['cabang_id' => $cabang->id, 'voucher_id' => $voucher->id], ['stok' => 30]);
+
+    $response = $this->actingAs($karyawan)->post(route('penjualan.store'), [
+        'tanggal_penjualan' => now()->toDateTimeString(),
+        'metode_pembayaran' => 'QRIS',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 4,
+                'harga_jual' => 50000,
+            ],
+        ],
+    ]);
+
+    $response->assertRedirect(route('penjualan.index'));
+
+    expect(StokCabang::where('cabang_id', $cabang->id)->where('voucher_id', $voucher->id)->first()->stok)->toBe(26);
+    $penjualan = Penjualan::latest('id')->first();
+    expect($penjualan->tipe_penjualan)->toBe('Cabang')
+        ->and($penjualan->cabang_id)->toBe($cabang->id);
+});
+
+test('halaman peramalan dan laporan dapat diakses dengan baik', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    $this->actingAs($admin)->get(route('peramalan.index'))->assertOk()
+        ->assertSee('Peramalan Kebutuhan Stok');
+
+    $this->actingAs($admin)->get(route('laporan.index'))->assertOk()
+        ->assertSee('Laporan Operasional Terpadu');
+
+    // Pengujian ekspor PDF, Excel, dan Word
+    $this->actingAs($admin)->get(route('laporan.export.pdf', ['jenis' => 'penjualan']))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+
+    $this->actingAs($admin)->get(route('laporan.export.excel', ['jenis' => 'penjualan']))
+        ->assertOk();
+
+    $this->actingAs($admin)->get(route('laporan.export.word', ['jenis' => 'penjualan']))
+        ->assertOk();
+});
+
+test('admin pusat dapat mengakses dan memfilter stok gudang pusat', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+
+    $response = $this->actingAs($admin)->get(route('stok-pusat.index'));
+    $response->assertOk()
+        ->assertSee('Stok Gudang Pusat')
+        ->assertSee('Persediaan Fisik Gudang Pusat');
+
+    // Filter status
+    $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'aman']))->assertOk();
+    $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'menipis']))->assertOk();
+    $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'habis']))->assertOk();
+});

@@ -1,0 +1,279 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cabang;
+use App\Models\Distribusi;
+use App\Models\DistribusiDetail;
+use App\Models\StokCabang;
+use App\Models\StokPusat;
+use App\Models\Voucher;
+use App\Services\ActivityLogger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class DistribusiController extends Controller
+{
+    // Menampilkan daftar permohonan & distribusi stok
+    public function index(Request $request)
+    {
+        $user = auth()->user();
+        $query = Distribusi::with(['cabang', 'pemohon', 'penyetujui', 'details.voucher'])->latest('tanggal_pengajuan');
+
+        // Jika karyawan cabang, filter ke cabang penugasan
+        if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id) {
+            $query->where('cabang_id', $user->cabang_id);
+        } elseif ($cabangId = $request->input('cabang_id')) {
+            $query->where('cabang_id', $cabangId);
+        }
+
+        if ($status = $request->input('status_pengajuan')) {
+            $query->where('status_pengajuan', $status);
+        }
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_distribusi', 'like', "%{$search}%")
+                    ->orWhereHas('cabang', function ($cb) use ($search) {
+                        $cb->where('nama_cabang', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $baseMetricsQuery = Distribusi::query();
+        if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id) {
+            $baseMetricsQuery->where('cabang_id', $user->cabang_id);
+        }
+
+        $totalCount = (clone $query)->count();
+        $totalSemua = (clone $baseMetricsQuery)->count();
+        $menungguCount = (clone $baseMetricsQuery)->where('status_pengajuan', 'Menunggu Konfirmasi')->count();
+        $dalamPengirimanCount = (clone $baseMetricsQuery)->whereNotNull('tanggal_pengiriman')->where('status_penerimaan', '!=', 'Sudah Diterima')->count();
+        $selesaiCount = (clone $baseMetricsQuery)->where('status_penerimaan', 'Sudah Diterima')->count();
+
+        $distribusis = $query->paginate(10)->withQueryString();
+        $cabangs = Cabang::all();
+
+        return view('distribusis.index', compact(
+            'distribusis',
+            'cabangs',
+            'user',
+            'totalCount',
+            'totalSemua',
+            'menungguCount',
+            'dalamPengirimanCount',
+            'selesaiCount'
+        ));
+    }
+
+    // Formulir pengajuan permohonan stok baru (Cabang)
+    public function create()
+    {
+        $user = auth()->user();
+        $cabangs = Cabang::all();
+        $cabang = $user?->cabang ?? Cabang::first();
+        $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
+
+        return view('distribusis.create', compact('cabang', 'cabangs', 'vouchers', 'user'));
+    }
+
+    // Menyimpan pengajuan distribusi multi-voucher
+    public function store(Request $request)
+    {
+        $user = auth()->user();
+        $cabangId = $user?->cabang_id ?? $request->input('cabang_id');
+
+        $validated = $request->validate([
+            'cabang_id' => 'required|exists:cabangs,id',
+            'catatan' => 'nullable|string',
+            'items' => 'required|array|min:1',
+            'items.*.voucher_id' => 'required|exists:vouchers,id',
+            'items.*.jumlah_diminta' => 'required|integer|min:1',
+        ], [
+            'items.required' => 'Minimal pilih satu voucher yang diajukan.',
+        ]);
+
+        return DB::transaction(function () use ($validated, $user, $cabangId) {
+            $kode = 'DST-'.now()->format('Ym').'-'.strtoupper(Str::random(4));
+
+            $distribusi = Distribusi::create([
+                'kode_distribusi' => $kode,
+                'cabang_id' => $cabangId,
+                'tanggal_pengajuan' => now(),
+                'status_pengajuan' => 'Menunggu Konfirmasi',
+                'status_penerimaan' => 'Belum Diterima',
+                'diajukan_oleh' => $user?->id ?? 1,
+                'catatan' => $validated['catatan'] ?? null,
+            ]);
+
+            foreach ($validated['items'] as $item) {
+                DistribusiDetail::create([
+                    'distribusi_id' => $distribusi->id,
+                    'voucher_id' => $item['voucher_id'],
+                    'jumlah_diminta' => $item['jumlah_diminta'],
+                ]);
+            }
+
+            ActivityLogger::log(
+                modul: 'Distribusi',
+                aksi: 'CREATE',
+                deskripsi: "Pengajuan permohonan stok {$kode} oleh Cabang {$distribusi->cabang->nama_cabang}",
+                perubahan: ['kode' => $kode, 'items_count' => count($validated['items'])]
+            );
+
+            return redirect()->route('distribusi.index')
+                ->with('success', "Permohonan distribusi {$kode} berhasil diajukan dan menunggu konfirmasi pusat.");
+        });
+    }
+
+    // Menampilkan detail pengajuan dan form aksi
+    public function show($id)
+    {
+        $distribusi = Distribusi::with(['cabang', 'pemohon', 'penyetujui', 'details.voucher.provider'])->findOrFail($id);
+        $user = auth()->user();
+
+        return view('distribusis.show', compact('distribusi', 'user'));
+    }
+
+    // Konfirmasi atau tolak pengajuan (Admin Pusat)
+    public function konfirmasi(Request $request, $id)
+    {
+        $distribusi = Distribusi::with('details')->findOrFail($id);
+
+        $request->validate([
+            'aksi' => 'required|in:setuju,tolak',
+            'catatan_penolakan' => 'required_if:aksi,tolak|nullable|string',
+            'items' => 'required_if:aksi,setuju|array',
+        ]);
+
+        if ($request->input('aksi') === 'tolak') {
+            $distribusi->update([
+                'status_pengajuan' => 'Ditolak',
+                'catatan_penolakan' => $request->input('catatan_penolakan'),
+                'disetujui_oleh' => auth()->id(),
+            ]);
+
+            ActivityLogger::log(
+                modul: 'Distribusi',
+                aksi: 'REJECT',
+                deskripsi: "Menolak permohonan distribusi {$distribusi->kode_distribusi}: {$request->input('catatan_penolakan')}"
+            );
+
+            return redirect()->route('distribusi.show', $distribusi->id)
+                ->with('success', "Permohonan distribusi {$distribusi->kode_distribusi} telah ditolak.");
+        }
+
+        // Setuju: simpan jumlah_dikirim yang disetujui pusat
+        foreach ($request->input('items', []) as $itemId => $data) {
+            $detail = DistribusiDetail::where('distribusi_id', $distribusi->id)->find($itemId);
+            if ($detail) {
+                $detail->update(['jumlah_dikirim' => (int) ($data['jumlah_dikirim'] ?? $detail->jumlah_diminta)]);
+            }
+        }
+
+        $distribusi->update([
+            'status_pengajuan' => 'Dikonfirmasi',
+            'disetujui_oleh' => auth()->id(),
+        ]);
+
+        ActivityLogger::log(
+            modul: 'Distribusi',
+            aksi: 'APPROVE',
+            deskripsi: "Menyetujui pengajuan distribusi {$distribusi->kode_distribusi}"
+        );
+
+        return redirect()->route('distribusi.show', $distribusi->id)
+            ->with('success', "Permohonan distribusi {$distribusi->kode_distribusi} berhasil disetujui. Siap dikirim.");
+    }
+
+    // Pengiriman barang fisik ke cabang (Admin Pusat)
+    public function kirim($id)
+    {
+        $distribusi = Distribusi::with('details')->findOrFail($id);
+
+        if ($distribusi->status_pengajuan !== 'Dikonfirmasi') {
+            return back()->with('error', 'Hanya pengajuan yang berstatus Dikonfirmasi yang dapat dikirim.');
+        }
+
+        return DB::transaction(function () use ($distribusi) {
+            // Validasi & potong stok pusat
+            foreach ($distribusi->details as $item) {
+                $jumlahKirim = $item->jumlah_dikirim ?: $item->jumlah_diminta;
+                $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $item->voucher_id], ['stok' => 0]);
+
+                if ($stokPusat->stok < $jumlahKirim) {
+                    return back()->with('error', "Stok gudang pusat untuk voucher [{$item->voucher->nama_voucher}] tidak mencukupi (Tersedia: {$stokPusat->stok}, Dibutuhkan: {$jumlahKirim}).");
+                }
+
+                $stokPusat->decrement('stok', $jumlahKirim);
+                if (! $item->jumlah_dikirim) {
+                    $item->update(['jumlah_dikirim' => $jumlahKirim]);
+                }
+            }
+
+            $distribusi->update([
+                'tanggal_pengiriman' => now(),
+            ]);
+
+            ActivityLogger::log(
+                modul: 'Distribusi',
+                aksi: 'UPDATE',
+                deskripsi: "Mengirim paket distribusi {$distribusi->kode_distribusi} ke Cabang {$distribusi->cabang->nama_cabang}"
+            );
+
+            return redirect()->route('distribusi.show', $distribusi->id)
+                ->with('success', "Distribusi {$distribusi->kode_distribusi} berhasil dikirim dan stok gudang pusat telah dipotong.");
+        });
+    }
+
+    // Konfirmasi penerimaan fisik voucher oleh cabang (Karyawan Cabang)
+    public function terima(Request $request, $id)
+    {
+        $distribusi = Distribusi::with('details')->findOrFail($id);
+
+        if (! $distribusi->tanggal_pengiriman) {
+            return back()->with('error', 'Pengiriman belum dilakukan oleh kantor pusat.');
+        }
+
+        if ($distribusi->status_penerimaan === 'Sudah Diterima') {
+            return back()->with('error', 'Pengiriman ini sudah dikonfirmasi diterima sebelumnya.');
+        }
+
+        $validated = $request->validate([
+            'items' => 'required|array',
+            'items.*.jumlah_diterima' => 'required|integer|min:0',
+        ]);
+
+        return DB::transaction(function () use ($distribusi, $validated) {
+            foreach ($validated['items'] as $detailId => $data) {
+                $detail = DistribusiDetail::where('distribusi_id', $distribusi->id)->findOrFail($detailId);
+                $diterima = (int) $data['jumlah_diterima'];
+
+                $detail->update(['jumlah_diterima' => $diterima]);
+
+                // Tambah stok cabang
+                $stokCabang = StokCabang::firstOrCreate([
+                    'cabang_id' => $distribusi->cabang_id,
+                    'voucher_id' => $detail->voucher_id,
+                ], ['stok' => 0]);
+
+                $stokCabang->increment('stok', $diterima);
+            }
+
+            $distribusi->update([
+                'tanggal_diterima' => now(),
+                'status_penerimaan' => 'Sudah Diterima',
+            ]);
+
+            ActivityLogger::log(
+                modul: 'Distribusi',
+                aksi: 'UPDATE',
+                deskripsi: "Cabang {$distribusi->cabang->nama_cabang} mengonfirmasi penerimaan voucher {$distribusi->kode_distribusi}"
+            );
+
+            return redirect()->route('distribusi.show', $distribusi->id)
+                ->with('success', 'Penerimaan stok berhasil dikonfirmasi dan ditambahkan ke stok cabang.');
+        });
+    }
+}

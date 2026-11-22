@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+npm-debug.log
+vendor
+*.sql
+.env
+.env.backup
+.env.production
+tests
+storage/*.key

@@ -1,0 +1,1314 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard KPI Terpadu | Wijaya Inventory')
+@section('topbar_title', 'Dashboard ' . ($activeView === 'owner' ? 'Owner / Eksekutif' : ($activeView === 'cabang' ? 'Operasional Cabang' : 'Operasional & Gudang Pusat')))
+
+@push('styles')
+<style>
+    /* ========================================================
+       SUMMARY KPI METRIC CARDS (RESPONSIVE & ANTI-OVERFLOW)
+       ======================================================== */
+    .kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        height: 100%;
+        min-width: 0;
+        width: 100%;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+    .kpi-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    .kpi-icon-primary {
+        background: #EFF6FF;
+        color: #2563EB;
+        border: 1px solid #BFDBFE;
+    }
+    .kpi-icon-success {
+        background: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+    .kpi-icon-warning {
+        background: #FFFBEB;
+        color: #B45309;
+        border: 1px solid #FDE68A;
+    }
+    .kpi-icon-purple {
+        background: #FAF5FF;
+        color: #7E22CE;
+        border: 1px solid #E9D5FF;
+    }
+    .kpi-icon-sky {
+        background: #F0F9FF;
+        color: #0284C7;
+        border: 1px solid #BAE6FD;
+    }
+
+    .kpi-content {
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+    }
+    .kpi-title {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #64748B;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 2px;
+    }
+    .kpi-value {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 2px;
+    }
+    .kpi-subtitle {
+        font-size: 11.5px;
+        color: #64748B;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* CHART WRAPPER */
+    .chart-container-box {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+    }
+</style>
+@endpush
+
+@section('content')
+<!-- HEADER UTAMA HALAMAN -->
+<x-page-header
+    title="{{ $activeView === 'owner' ? 'Dashboard Owner (Eksekutif & Finansial)' : ($activeView === 'cabang' ? 'Dashboard Cabang: ' . ($selectedCabang?->nama_cabang ?? 'Cabang') : 'Dashboard Pusat (Gudang & Logistik)') }}"
+    subtitle="{{ $activeView === 'owner' ? 'Ringkasan eksekutif performa omset, pengadaan modal, estimasi margin laba, dan sebaran jaringan cabang' : ($activeView === 'cabang' ? 'Monitoring operasional penjualan kasir harian, persediaan stok fisik lokal, dan status restock ke pusat' : 'Pusat kendali operasional logistik, persediaan gudang pusat, pengadaan pemasok, dan distribusi multi-cabang') }}"
+    icon="{{ $activeView === 'owner' ? 'bi-briefcase' : ($activeView === 'cabang' ? 'bi-shop' : 'bi-building') }}"
+>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-clock me-1 text-primary"></i> {{ now()->translatedFormat('l, d F Y') }} WIB
+        </span>
+    </div>
+</x-page-header>
+
+<!-- HERO BANNER GREETING PENGGUNA (SESUAI PENGGUNA YANG LOGIN) -->
+<div class="p-4 rounded-3 text-white mb-4 shadow-sm" style="background: linear-gradient(135deg, #102137 0%, #172b45 50%, #1e3a8a 100%);">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <h2 class="h4 fw-bold mb-0">Selamat Datang, {{ $user?->name ?? 'Pengguna Sistem' }}!</h2>
+                <span class="badge bg-primary bg-opacity-75 border border-primary border-opacity-50 px-2 py-1" style="font-size: 11px;">
+                    <i class="bi bi-shield-check me-1"></i>{{ $user?->role?->nama_role ?? 'Pengguna Sistem' }}
+                </span>
+                @if($user?->cabang)
+                    <span class="badge bg-info bg-opacity-75 text-dark border border-info border-opacity-50 px-2 py-1" style="font-size: 11px;">
+                        <i class="bi bi-geo-alt me-1"></i>{{ $user->cabang->nama_cabang }}
+                    </span>
+                @endif
+            </div>
+            <p class="mb-0 text-light opacity-75 small">
+                Peran: <strong>{{ $user?->role?->nama_role ?? 'Staf Operasional' }}</strong>
+                @if($user?->cabang)
+                    &middot; Lokasi Penugasan: <strong>{{ $user->cabang->nama_cabang }}</strong>
+                @else
+                    &middot; Lokasi Penugasan: <strong>Kantor Pusat</strong>
+                @endif
+                &middot; Akses Dashboard: <strong>{{ $activeView === 'owner' ? 'Owner / Eksekutif' : ($activeView === 'pusat' ? 'Gudang Pusat & Logistik' : 'Operasional Cabang') }}</strong>
+            </p>
+        </div>
+        <div>
+            <span class="badge bg-white bg-opacity-15 text-white border border-white border-opacity-25 px-3 py-2">
+                <i class="bi bi-person-check me-1"></i> Sesi Aktif: {{ $user?->email ?? $user?->no_karyawan }}
+            </span>
+        </div>
+    </div>
+</div>
+
+{{-- ========================================================================= --}}
+{{-- 1. DASHBOARD OWNER (PENGGUNA LOGIN = OWNER)                               --}}
+{{-- ========================================================================= --}}
+@if($activeView === 'owner')
+    <!-- OWNER KPI CARDS -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Omset Penjualan Bulan Ini -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-success">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Total Penjualan Bulan Ini">Total Penjualan Bulan Ini</div>
+                    <div class="kpi-value text-success">
+                        Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Pusat · Seluruh Cabang">
+                        <i class="bi bi-arrow-up-right text-success me-1"></i>Pusat &middot; Seluruh Cabang
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Pengadaan Restock -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-sky">
+                    <i class="bi bi-cart-check"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Total Pengadaan Restock">Total Pengadaan Restock</div>
+                    <div class="kpi-value text-dark">
+                        Rp {{ number_format($pembelianBulanIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Belanja modal pasokan voucher">
+                        Belanja modal pasokan voucher
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Estimasi Laba Kotor Operasional -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-purple">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Estimasi Laba Kotor">Estimasi Laba Kotor</div>
+                    <div class="kpi-value text-primary">
+                        Rp {{ number_format($labaKotorBulanIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Margin: {{ $marginPersen }}% · {{ number_format($unitTerjualBulanIni) }} Unit">
+                        Margin: <span class="badge bg-purple-subtle text-purple fw-semibold">{{ $marginPersen }}%</span> &middot; {{ number_format($unitTerjualBulanIni) }} Unit
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Jaringan Cabang & Katalog Voucher -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-warning">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Jaringan Cabang  Katalog">Jaringan Cabang  Katalog</div>
+                    <div class="kpi-value text-dark">
+                        {{ $totalCabang }} Cabang
+                    </div>
+                    <div class="kpi-subtitle" title="{{ $totalVoucher }} Jenis Voucher Aktif">
+                        {{ $totalVoucher }} Jenis Voucher Aktif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER CHARTS ROW 1: TREN FINANSIAL & PANGSA OPERATOR -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang: Tren Penjualan vs Pembelian (6 Bulan) -->
+        <div class="col-lg-8">
+            <x-card
+                title="Tren Finansial 6 Bulan Terakhir"
+                subtitle="Perbandingan omset penjualan kasir vs pengeluaran modal pembelian dari pemasok"
+                icon="bi-bar-chart-fill"
+            >
+                <div class="chart-container-box" style="height: 320px;">
+                    <canvas id="ownerFinancialBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Grafik Pie / Doughnut: Komposisi Penjualan per Operator -->
+        <div class="col-lg-4">
+            <x-card
+                title="Komposisi Penjualan per Operator"
+                subtitle="Pangsa pasar omset berdasarkan provider voucher"
+                icon="bi-pie-chart-fill"
+            >
+                <div class="chart-container-box" style="height: 320px;">
+                    <canvas id="ownerProviderPieChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+    <!-- OWNER CHARTS ROW 2: PERINGKAT CABANG & TREN HARIAN -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang Horizontal: Peringkat Penjualan per Cabang vs Pusat -->
+        <div class="col-lg-6">
+            <x-card
+                title="Peringkat Kontribusi Penjualan per Cabang"
+                subtitle="Perolehan omset penjualan dari masing-masing titik cabang & pusat"
+                icon="bi-trophy"
+            >
+                <div class="chart-container-box" style="height: 290px;">
+                    <canvas id="ownerCabangRankBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Grafik Garis Area: Tren Omset Harian 14 Hari Terakhir -->
+        <div class="col-lg-6">
+            <x-card
+                title="Tren Penjualan Harian (14 Hari Terakhir)"
+                subtitle="Fluktuasi pergerakan omset harian seluruh cabang & pusat"
+                icon="bi-activity"
+            >
+                <div class="chart-container-box" style="height: 290px;">
+                    <canvas id="ownerDailyLineChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+{{-- ========================================================================= --}}
+{{-- 2. DASHBOARD PUSAT (PENGGUNA LOGIN = ADMIN PUSAT)                         --}}
+{{-- ========================================================================= --}}
+@elseif($activeView === 'pusat')
+    <!-- PUSAT KPI CARDS -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Total Penjualan Bulan Ini -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-primary">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Total Penjualan Bulan Ini">Total Penjualan Bulan Ini</div>
+                    <div class="kpi-value text-primary">
+                        Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Pusat · Seluruh Cabang">
+                        <i class="bi bi-arrow-up-right text-success me-1"></i>Pusat &middot; Seluruh Cabang
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Pengadaan Restock -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-sky">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Total Pengadaan Restock">Total Pengadaan Restock</div>
+                    <div class="kpi-value text-dark">
+                        Rp {{ number_format($pembelianBulanIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Pembelian dari Pemasok">
+                        Pembelian dari Pemasok
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Distribusi Menunggu Approval & Kirim -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-warning">
+                    <i class="bi bi-send"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Distribusi Menunggu Approval">Distribusi Menunggu Approval</div>
+                    <div class="kpi-value text-warning">
+                        {{ $distribusiMenunggu }} Pengajuan
+                    </div>
+                    <div class="kpi-subtitle" title="{{ $distribusiDalamKirim }} Paket dalam perjalanan">
+                        {{ $distribusiDalamKirim }} Paket dalam perjalanan
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Persediaan Gudang Pusat & Jaringan -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-purple">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Jaringan Cabang  Katalog">Jaringan Cabang  Katalog</div>
+                    <div class="kpi-value text-dark">
+                        {{ number_format($totalUnitStokPusat) }} Unit
+                    </div>
+                    <div class="kpi-subtitle" title="Di Gudang Pusat · {{ $totalCabang }} Cabang">
+                        Di Gudang Pusat &middot; {{ $totalCabang }} Cabang
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERT STOK MENIPIS DI PUSAT -->
+    @if($stokPusatMenipis->isNotEmpty())
+        <div class="alert alert-warning alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert" style="border-left: 4px solid #f59e0b !important;">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-3 text-warning me-3"></i>
+                <div class="flex-grow-1">
+                    <strong class="d-block text-dark">Peringatan Buffer Stok Gudang Pusat Menipis!</strong>
+                    <span class="text-muted small">
+                        Terdapat <strong>{{ $stokPusatMenipis->count() }}</strong> jenis voucher di gudang pusat dengan persediaan di bawah batas aman (&le; 20 unit). Segera lakukan restock pengadaan dari pemasok.
+                    </span>
+                </div>
+                <a href="{{ route('stok-pusat.index') }}" class="btn btn-sm btn-warning text-dark fw-bold ms-3 text-nowrap">
+                    <i class="bi bi-eye me-1"></i> Cek Stok Gudang
+                </a>
+            </div>
+        </div>
+    @endif
+
+    <!-- PUSAT CHARTS ROW 1: ALUR LOGISTIK & STATUS DISTRIBUSI -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang: Alur Logistik Masuk vs Keluar -->
+        <div class="col-lg-8">
+            <x-card
+                title="Alur Logistik Gudang Pusat (6 Bulan Terakhir)"
+                subtitle="Perbandingan volume unit restock masuk dari pemasok vs unit distribusi keluar ke cabang"
+                icon="bi-arrow-left-right"
+            >
+                <div class="chart-container-box" style="height: 320px;">
+                    <canvas id="pusatLogistikBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Grafik Doughnut: Status Siklus Distribusi -->
+        <div class="col-lg-4">
+            <x-card
+                title="Status Siklus Distribusi Stok"
+                subtitle="Proporsi status tahapan permohonan restock cabang"
+                icon="bi-pie-chart"
+            >
+                <div class="chart-container-box" style="height: 320px;">
+                    <canvas id="pusatDistribusiDonutChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+    <!-- PUSAT CHARTS ROW 2: DISTRIBUSI CABANG & STOK GUDANG PER PROVIDER -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang: Alokasi Distribusi per Cabang -->
+        <div class="col-lg-6">
+            <x-card
+                title="Total Alokasi Distribusi ke Setiap Cabang"
+                subtitle="Volume unit voucher yang telah disetujui dan dialokasikan ke masing-masing cabang"
+                icon="bi-truck"
+            >
+                <div class="chart-container-box" style="height: 290px;">
+                    <canvas id="pusatCabangDistBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Grafik Pie: Komposisi Stok Gudang Pusat per Operator -->
+        <div class="col-lg-6">
+            <x-card
+                title="Komposisi Stok Gudang Pusat per Operator"
+                subtitle="Proporsi ketersediaan unit voucher fisik siap salur di gudang pusat"
+                icon="bi-pie-chart-fill"
+            >
+                <div class="chart-container-box" style="height: 290px;">
+                    <canvas id="pusatStokProviderPieChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+{{-- ========================================================================= --}}
+{{-- 3. DASHBOARD CABANG (PENGGUNA LOGIN = KARYAWAN CABANG)                    --}}
+{{-- ========================================================================= --}}
+@else
+    <!-- BANNER OPERASIONAL CABANG -->
+    <div class="card shadow-sm mb-4 border-0" style="border-left: 4px solid #2563EB !important; background: #F8FAFC;">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1 text-primary">
+                        <i class="bi bi-shop me-2"></i>Ringkasan Operasional Cabang Anda: {{ $selectedCabang?->nama_cabang ?? 'Cabang' }}
+                    </h5>
+                    <p class="mb-0 text-muted small">
+                        Monitoring penjualan kasir cabang harian, persediaan stok voucher lokal, dan status restock ke pusat.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('penjualan.create') }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-cart-plus me-1"></i> + Catat Penjualan
+                    </a>
+                    <a href="{{ route('distribusi.create') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-send me-1"></i> Minta Stok ke Pusat
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABANG KPI CARDS -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Penjualan Cabang Hari Ini -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-success">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Penjualan Hari Ini">Penjualan Hari Ini</div>
+                    <div class="kpi-value text-success">
+                        Rp {{ number_format($penjualanCabangHariIni, 0, ',', '.') }}
+                    </div>
+                    <div class="kpi-subtitle" title="Total Penjualan Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}">
+                        Total Penjualan Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Persediaan Stok Cabang -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-sky">
+                    <i class="bi bi-boxes"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Total Stok Fisik Cabang">Total Stok Fisik Cabang</div>
+                    <div class="kpi-value text-dark">
+                        {{ number_format($totalUnitStokCabang) }} Unit
+                    </div>
+                    <div class="kpi-subtitle" title="{{ $stokCabangUser->count() }} Jenis Voucher Tersedia">
+                        {{ $stokCabangUser->count() }} Jenis Voucher Tersedia
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Permohonan Stok ke Pusat -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Permohonan Restock">Permohonan Restock</div>
+                    <div class="kpi-value text-warning">
+                        {{ $distribusiCabangPending }} Menunggu
+                    </div>
+                    <div class="kpi-subtitle" title="{{ $distribusiCabangKirim }} Paket dalam perjalanan">
+                        {{ $distribusiCabangKirim }} Paket dalam perjalanan
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Penerimaan Distribusi Selesai -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon-box kpi-icon-purple">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-title" title="Jaringan Cabang  Katalog">Jaringan Cabang  Katalog</div>
+                    <div class="kpi-value text-dark">
+                        {{ $distribusiCabangSelesai }} Selesai
+                    </div>
+                    <div class="kpi-subtitle" title="Total Pengiriman Diterima">
+                        Total Pengiriman Diterima
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABANG CHARTS ROW 1: TREN PENJUALAN 7 HARI & KOMPOSISI STOK CABANG -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang: Tren Penjualan 7 Hari Terakhir -->
+        <div class="col-lg-7">
+            <x-card
+                title="Tren Penjualan Cabang (7 Hari Terakhir)"
+                subtitle="Pergerakan omset kasir harian cabang {{ $selectedCabang?->nama_cabang }}"
+                icon="bi-bar-chart-line-fill"
+            >
+                <div class="chart-container-box" style="height: 300px;">
+                    <canvas id="cabangHarianBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Grafik Pie / Doughnut: Komposisi Stok Cabang per Operator -->
+        <div class="col-lg-5">
+            <x-card
+                title="Komposisi Stok Cabang per Operator"
+                subtitle="Sebaran persediaan voucher fisik yang siap dijual di cabang ini"
+                icon="bi-pie-chart-fill"
+            >
+                <div class="chart-container-box" style="height: 300px;">
+                    <canvas id="cabangProviderPieChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+    <!-- CABANG CHARTS ROW 2: TOP 5 VOUCHER TERLARIS -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik Batang Horizontal: Top 5 Voucher Terlaris di Cabang -->
+        <div class="col-lg-6">
+            <x-card
+                title="Top 5 Voucher Terlaris di Cabang Ini"
+                subtitle="Voucher dengan volume penjualan unit tertinggi di cabang {{ $selectedCabang?->nama_cabang }}"
+                icon="bi-trophy-fill"
+            >
+                <div class="chart-container-box" style="height: 280px;">
+                    <canvas id="cabangTopVoucherBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- Tabel Status Permohonan Distribusi Cabang Terkini -->
+        <div class="col-lg-6">
+            <x-card
+                title="Permohonan Distribusi Stok ke Pusat Terkini"
+                subtitle="Riwayat pengajuan restock cabang ke gudang pusat"
+                icon="bi-send"
+                :noPadding="true"
+            >
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Kode & Tanggal</th>
+                                <th class="text-center">Status Approval</th>
+                                <th class="text-center">Status Fisik</th>
+                                <th class="text-end pe-3">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($distribusiCabangTerbaru as $dst)
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-dark">{{ $dst->kode_distribusi }}</div>
+                                        <small class="text-muted">{{ $dst->tanggal_pengajuan?->format('d/m/Y H:i') }}</small>
+                                    </td>
+                                    <td class="text-center">
+                                        @if($dst->status_pengajuan === 'Menunggu Konfirmasi')
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Menunggu</span>
+                                        @elseif($dst->status_pengajuan === 'Dikonfirmasi')
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
+                                        @else
+                                            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Ditolak</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        @if($dst->status_penerimaan === 'Sudah Diterima')
+                                            <span class="badge bg-success"><i class="bi bi-check-all me-1"></i>Diterima</span>
+                                        @elseif($dst->tanggal_pengiriman)
+                                            <span class="badge bg-info text-dark"><i class="bi bi-truck me-1"></i>Dikirim</span>
+                                        @else
+                                            <span class="badge bg-secondary">Belum Kirim</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <a href="{{ route('distribusi.show', $dst->id) }}" class="btn btn-sm btn-outline-primary" style="font-size: 11px;">
+                                            Detail &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted">
+                                        Belum ada permohonan distribusi dari cabang ini.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </x-card>
+        </div>
+    </div>
+@endif
+
+<!-- TABEL TRANSAKSI TERBARU (RINGKASAN GLOBAL) -->
+<div class="row g-4 mt-1">
+    <!-- Transaksi Penjualan Terbaru -->
+    <div class="col-lg-6">
+        <x-card
+            title="Transaksi Penjualan Terbaru"
+            subtitle="Daftar 5 transaksi penjualan terkini di seluruh cabang"
+            icon="bi-receipt"
+            :noPadding="true"
+        >
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Kode Transaksi</th>
+                            <th>Lokasi</th>
+                            <th class="text-end pe-3">Total Transaksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($penjualanTerbaru as $pj)
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-dark">{{ $pj->kode_penjualan }}</div>
+                                    <small class="text-muted">{{ $pj->tanggal_penjualan?->format('d/m/Y H:i') }} &middot; Kasir: {{ $pj->kasir?->name ?? 'Kasir' }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-slate-100 text-dark border">
+                                        <i class="bi bi-geo-alt me-1 text-primary"></i>
+                                        {{ $pj->tipe_penjualan === 'Pusat' ? 'Kantor Pusat' : ($pj->cabang?->nama_cabang ?? 'Cabang') }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-3 fw-bold text-success">
+                                    Rp {{ number_format($pj->total_penjualan, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Belum ada transaksi penjualan yang tercatat.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 text-end bg-light border-top">
+                <a href="{{ route('penjualan.index') }}" class="btn btn-sm btn-outline-primary">
+                    Lihat Seluruh Penjualan &rarr;
+                </a>
+            </div>
+        </x-card>
+    </div>
+
+    <!-- Permohonan Distribusi Masuk Terbaru -->
+    <div class="col-lg-6">
+        <x-card
+            title="Permohonan Distribusi Masuk"
+            subtitle="Daftar 5 pengajuan distribusi terkini dari cabang"
+            icon="bi-send-check"
+            :noPadding="true"
+        >
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Kode & Tanggal</th>
+                            <th>Cabang Pemohon</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end pe-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($distribusiTerbaru as $dst)
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-dark">{{ $dst->kode_distribusi }}</div>
+                                    <small class="text-muted">{{ $dst->tanggal_pengajuan?->format('d/m/Y H:i') }}</small>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">{{ $dst->cabang?->nama_cabang ?? 'Cabang' }}</span>
+                                    <br><small class="text-muted">Oleh: {{ $dst->pemohon?->name ?? '-' }}</small>
+                                </td>
+                                <td class="text-center">
+                                    @if($dst->status_pengajuan === 'Menunggu Konfirmasi')
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Menunggu</span>
+                                    @elseif($dst->status_pengajuan === 'Dikonfirmasi')
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
+                                    @else
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Ditolak</span>
+                                    @endif
+                                </td>
+                                <td class="text-end pe-3">
+                                    <a href="{{ route('distribusi.show', $dst->id) }}" class="btn btn-sm btn-outline-primary" style="font-size: 11px;">
+                                        Lihat &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Belum ada permohonan distribusi yang diajukan.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 text-end bg-light border-top">
+                <a href="{{ route('distribusi.index') }}" class="btn btn-sm btn-outline-primary">
+                    Kelola Seluruh Distribusi &rarr;
+                </a>
+            </div>
+        </x-card>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Formatter Mata Uang Rupiah
+        const formatRupiah = (val) => {
+            return 'Rp ' + (val || 0).toLocaleString('id-ID');
+        };
+
+        // Formatter Unit
+        const formatUnit = (val) => {
+            return (val || 0).toLocaleString('id-ID') + ' unit';
+        };
+
+        const activeView = @json($activeView);
+
+        // =====================================================================
+        // CHARTS: DASHBOARD OWNER
+        // =====================================================================
+        if (activeView === 'owner') {
+            // 1. Dual Bar Chart: Finansial 6 Bulan (Penjualan vs Pembelian)
+            const ctxFin = document.getElementById('ownerFinancialBarChart');
+            if (ctxFin) {
+                new Chart(ctxFin, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($bulanLabels),
+                        datasets: [
+                            {
+                                label: 'Omset Penjualan (Rp)',
+                                data: @json($ownerPenjualanData),
+                                backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                                borderColor: '#1d4ed8',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                            },
+                            {
+                                label: 'Pengadaan Restock (Rp)',
+                                data: @json($ownerPembelianData),
+                                backgroundColor: 'rgba(245, 158, 11, 0.85)',
+                                borderColor: '#d97706',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
+                                        if (value >= 1000) return (value / 1000).toFixed(0) + ' Rb';
+                                        return value;
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Pie/Doughnut Chart: Penjualan per Operator
+            const ctxProv = document.getElementById('ownerProviderPieChart');
+            if (ctxProv) {
+                const provLabels = @json($ownerProviderLabels);
+                const provData = @json($ownerProviderOmsetData);
+                const provColors = @json($ownerProviderColors);
+
+                new Chart(ctxProv, {
+                    type: 'doughnut',
+                    data: {
+                        labels: provLabels.length > 0 ? provLabels : ['Belum Ada Data'],
+                        datasets: [{
+                            data: provData.length > 0 ? provData : [1],
+                            backgroundColor: provColors.length > 0 ? provColors : ['#E2E8F0'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (provData.length === 0) return 'Belum ada data penjualan';
+                                        return context.label + ': ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '62%'
+                    }
+                });
+            }
+
+            // 3. Horizontal Bar Chart: Peringkat Penjualan per Cabang vs Pusat
+            const ctxCabang = document.getElementById('ownerCabangRankBarChart');
+            if (ctxCabang) {
+                new Chart(ctxCabang, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($ownerCabangLabels),
+                        datasets: [{
+                            label: 'Total Omset (Rp)',
+                            data: @json($ownerCabangOmsetData),
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderColor: '#059669',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Omset: ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
+                                        if (value >= 1000) return (value / 1000).toFixed(0) + ' Rb';
+                                        return value;
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 4. Smooth Area Line Chart: Tren Omset Harian 14 Hari Terakhir
+            const ctxDaily = document.getElementById('ownerDailyLineChart');
+            if (ctxDaily) {
+                new Chart(ctxDaily, {
+                    type: 'line',
+                    data: {
+                        labels: @json($dailyLabels),
+                        datasets: [{
+                            label: 'Omset Harian (Rp)',
+                            data: @json($dailyOmsetData),
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#2563EB'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Omset: ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
+                                        if (value >= 1000) return (value / 1000).toFixed(0) + ' Rb';
+                                        return value;
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =====================================================================
+        // CHARTS: DASHBOARD PUSAT
+        // =====================================================================
+        if (activeView === 'pusat') {
+            // 1. Grouped Bar Chart: Alur Logistik Masuk vs Keluar (6 Bulan)
+            const ctxLog = document.getElementById('pusatLogistikBarChart');
+            if (ctxLog) {
+                new Chart(ctxLog, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($bulanLabels),
+                        datasets: [
+                            {
+                                label: 'Unit Restock Masuk (Pembelian)',
+                                data: @json($pusatMasukUnitData),
+                                backgroundColor: 'rgba(2, 132, 199, 0.85)',
+                                borderColor: '#0284c7',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Unit Distribusi Keluar (ke Cabang)',
+                                data: @json($pusatKeluarUnitData),
+                                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                                borderColor: '#059669',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + formatUnit(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString('id-ID') + ' pcs';
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Doughnut Chart: Status Siklus Distribusi
+            const ctxDonut = document.getElementById('pusatDistribusiDonutChart');
+            if (ctxDonut) {
+                const distCounts = [
+                    {{ $distribusiMenunggu }},
+                    {{ $distribusiDalamKirim }},
+                    {{ $distribusiSelesai }},
+                    {{ $distribusiDitolak }}
+                ];
+                const totalDist = distCounts.reduce((a, b) => a + b, 0);
+
+                new Chart(ctxDonut, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Menunggu Approval', 'Dalam Pengiriman', 'Selesai Diterima', 'Ditolak'],
+                        datasets: [{
+                            data: totalDist > 0 ? distCounts : [1],
+                            backgroundColor: totalDist > 0 ? ['#F59E0B', '#3B82F6', '#10B981', '#EF4444'] : ['#E2E8F0'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (totalDist === 0) return 'Belum ada siklus distribusi';
+                                        return context.label + ': ' + context.raw + ' pengajuan';
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '62%'
+                    }
+                });
+            }
+
+            // 3. Bar Chart: Alokasi Distribusi per Cabang
+            const ctxDistCab = document.getElementById('pusatCabangDistBarChart');
+            if (ctxDistCab) {
+                const cDistLabels = @json($pusatCabangDistLabels);
+                const cDistData = @json($pusatCabangDistData);
+
+                new Chart(ctxDistCab, {
+                    type: 'bar',
+                    data: {
+                        labels: cDistLabels.length > 0 ? cDistLabels : ['Belum Ada Distribusi'],
+                        datasets: [{
+                            label: 'Total Unit Disalurkan',
+                            data: cDistData.length > 0 ? cDistData : [0],
+                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                            borderColor: '#4f46e5',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Teralokasi: ' + formatUnit(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString('id-ID') + ' pcs';
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 4. Pie Chart: Komposisi Stok Gudang Pusat per Operator
+            const ctxStokProv = document.getElementById('pusatStokProviderPieChart');
+            if (ctxStokProv) {
+                const spLabels = @json($pusatStokProviderLabels);
+                const spData = @json($pusatStokProviderData);
+                const spColors = @json($pusatStokProviderColors);
+
+                new Chart(ctxStokProv, {
+                    type: 'pie',
+                    data: {
+                        labels: spLabels.length > 0 ? spLabels : ['Belum Ada Stok'],
+                        datasets: [{
+                            data: spData.length > 0 ? spData : [1],
+                            backgroundColor: spColors.length > 0 ? spColors : ['#E2E8F0'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (spData.length === 0) return 'Stok gudang pusat kosong';
+                                        return context.label + ': ' + formatUnit(context.raw);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =====================================================================
+        // CHARTS: DASHBOARD CABANG
+        // =====================================================================
+        if (activeView === 'cabang') {
+            // 1. Bar Chart: Tren Penjualan 7 Hari Terakhir
+            const ctxCabHarian = document.getElementById('cabangHarianBarChart');
+            if (ctxCabHarian) {
+                new Chart(ctxCabHarian, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($cabangHarianLabels),
+                        datasets: [{
+                            label: 'Omset Kasir (Rp)',
+                            data: @json($cabangHarianOmsetData),
+                            backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                            borderColor: '#1d4ed8',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Omset: ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value >= 1000000) return (value / 1000000).toFixed(1) + ' Jt';
+                                        if (value >= 1000) return (value / 1000).toFixed(0) + ' Rb';
+                                        return value;
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Doughnut Chart: Komposisi Stok Cabang per Operator
+            const ctxCabProv = document.getElementById('cabangProviderPieChart');
+            if (ctxCabProv) {
+                const cProvLabels = @json($cabangProviderLabels);
+                const cProvData = @json($cabangProviderData);
+                const cProvColors = @json($cabangProviderColors);
+
+                new Chart(ctxCabProv, {
+                    type: 'doughnut',
+                    data: {
+                        labels: cProvLabels.length > 0 ? cProvLabels : ['Belum Ada Stok'],
+                        datasets: [{
+                            data: cProvData.length > 0 ? cProvData : [1],
+                            backgroundColor: cProvColors.length > 0 ? cProvColors : ['#E2E8F0'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (cProvData.length === 0) return 'Stok cabang kosong';
+                                        return context.label + ': ' + formatUnit(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+
+            // 3. Horizontal Bar Chart: Top 5 Voucher Terlaris di Cabang
+            const ctxTopV = document.getElementById('cabangTopVoucherBarChart');
+            if (ctxTopV) {
+                const topLabels = @json($topVoucherLabels);
+                const topData = @json($topVoucherUnitData);
+
+                new Chart(ctxTopV, {
+                    type: 'bar',
+                    data: {
+                        labels: topLabels.length > 0 ? topLabels : ['Belum Ada Penjualan'],
+                        datasets: [{
+                            label: 'Unit Terjual',
+                            data: topData.length > 0 ? topData : [0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderColor: '#059669',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Terjual: ' + formatUnit(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString('id-ID') + ' pcs';
+                                    }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+    });
+</script>
+@endpush

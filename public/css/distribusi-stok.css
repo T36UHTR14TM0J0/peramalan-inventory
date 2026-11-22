@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Data Master Distribusi Stok - styling khusus halaman admin
+   ========================================================================== */
+
+.distribusi-card {
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+}
+
+.distribusi-card .card-body {
+    padding: 24px !important;
+}
+
+.distribusi-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1c2c40;
+    margin: 0;
+}
+
+.distribusi-card-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.distribusi-table {
+    margin-bottom: 0;
+}
+
+.distribusi-table thead th {
+    background: #f7f9fc;
+    color: #52627a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.distribusi-table tbody td {
+    font-size: 13px;
+    color: var(--text);
+    vertical-align: middle;
+}
+
+.distribusi-table .kode-pengiriman {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1b2e45;
+    white-space: nowrap;
+}
+
+.distribusi-table .waktu-pengiriman {
+    color: #697789;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.distribusi-table .kode-detail {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+    white-space: nowrap;
+}
+
+.distribusi-aksi form {
+    margin: 0;
+}
+
+/* Status pengiriman */
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.status-menunggu {
+    background: #fff4e5;
+    color: #a15c00;
+}
+
+.status-dikirim {
+    background: #e7f0fb;
+    color: #1e5a96;
+}
+
+.status-diterima {
+    background: #e6f6ec;
+    color: #1f7a43;
+}
+
+/* Tombol aksi */
+.distribusi-aksi {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.distribusi-aksi .btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+}
+
+.distribusi-kosong {
+    text-align: center;
+    color: var(--muted);
+    padding: 32px 12px !important;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .distribusi-card .card-body {
+        padding: 16px !important;
+    }
+}
