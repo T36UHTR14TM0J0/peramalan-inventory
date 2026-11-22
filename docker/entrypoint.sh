@@ -17,9 +17,10 @@ if [ -f /app/.env ]; then
     fi
 fi
 
-# Generate storage symlink jika belum ada
-if [ ! -L /app/public/storage ]; then
-    php artisan storage:link 2>/dev/null || true
+# Generate storage symlink
+if [ ! -L /app/public/storage ] || [ ! -e /app/public/storage ]; then
+    rm -rf /app/public/storage 2>/dev/null || true
+    php artisan storage:link || true
 fi
 
 # Auto-run migrasi dan seeder otomatis jika diset true
