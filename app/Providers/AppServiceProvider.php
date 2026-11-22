@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\View\Composers\NotificationComposer;
 use App\Http\View\Composers\SidebarComposer;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -26,8 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // Gunakan Bootstrap 5 untuk template pagination
         Paginator::useBootstrapFive();
 
-        // Daftarkan View Composer untuk Sidebar Dinamis
+        // Daftarkan View Composer untuk Sidebar Dinamis dan Notifikasi Topbar
         View::composer(['layouts.sidebar', 'layouts.app'], SidebarComposer::class);
+        View::composer('layouts.app', NotificationComposer::class);
 
         // Daftarkan Gate otomatis untuk integrasi RBAC (@can, $user->can(), Gate::allows())
         Gate::before(function ($user, $ability) {

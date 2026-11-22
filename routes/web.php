@@ -9,6 +9,7 @@ use App\Http\Controllers\JenisProviderController;
 use App\Http\Controllers\JenisVoucherController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PenggunaController;
@@ -42,6 +43,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/Admin', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/karyawan', [DashboardController::class, 'index'])->name('karyawan.dashboard');
     Route::get('/owner', [DashboardController::class, 'index'])->name('owner.dashboard');
+
+    // Notifikasi Topbar Real-Time
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 
     // 3. Master Data
     // Voucher (Pusat CRUD, Cabang View-Only)

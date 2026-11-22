@@ -377,6 +377,202 @@
             box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }
 
+        /* TOPBAR NOTIFICATION BELL & DROPDOWN */
+        .topbar-icon-btn {
+            width: 38px;
+            height: 38px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .topbar-icon-btn:hover {
+            background: #EFF6FF;
+            color: #2563EB;
+            border-color: #BFDBFE;
+            transform: translateY(-1px);
+        }
+
+        .notification-badge-pulse {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #EF4444;
+            color: #FFFFFF;
+            font-size: 9.5px;
+            font-weight: 800;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 3px rgba(239, 68, 68, 0.4);
+            animation: pulseNotification 2s infinite;
+        }
+
+        @keyframes pulseNotification {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .notification-dropdown-menu {
+            width: 380px;
+            max-width: 92vw;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            overflow: hidden;
+            margin-top: 8px !important;
+            animation: fadeInDropdown 0.2s ease-out;
+        }
+
+        @keyframes fadeInDropdown {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .notification-header {
+            padding: 12px 16px;
+            background: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notification-header-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .notification-body {
+            max-height: 380px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .notification-body::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .notification-body::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        .notification-item {
+            padding: 11px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            text-decoration: none;
+            color: #1E293B;
+            border-bottom: 1px solid #F1F5F9;
+            transition: all 0.15s ease;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .notif-icon-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+
+        .notif-icon-danger { background: #FEE2E2; color: #DC2626; }
+        .notif-icon-warning { background: #FEF3C7; color: #D97706; }
+        .notif-icon-info { background: #E0F2FE; color: #0284C7; }
+        .notif-icon-success { background: #DCFCE7; color: #16A34A; }
+
+        .notif-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+
+        .notif-item-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1E293B;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .notif-item-desc {
+            font-size: 11.5px;
+            color: #64748B;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .notif-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: #94A3B8;
+        }
+
+        .badge-soft-danger { background: #FEE2E2; color: #DC2626; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+        .badge-soft-warning { background: #FEF3C7; color: #B45309; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+        .badge-soft-info { background: #E0F2FE; color: #0369A1; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+        .badge-soft-success { background: #DCFCE7; color: #15803D; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+
+        .notification-empty-state {
+            padding: 32px 20px;
+            text-align: center;
+            color: #64748B;
+        }
+
+        .notification-footer {
+            padding: 9px 16px;
+            background: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        @keyframes spinNotif {
+            100% { transform: rotate(360deg); }
+        }
+
+        .spin-animation {
+            animation: spinNotif 0.5s linear infinite;
+        }
+
         .user-info {
             display: flex;
             align-items: center;
@@ -852,6 +1048,83 @@
                     </div>
                 @endif
 
+                <!-- NOTIFIKASI BELL DROPDOWN -->
+                @if(auth()->check())
+                    @php
+                        $notifData = $notificationData ?? ['count' => 0, 'items' => [], 'timestamp' => now()->format('H:i').' WIB'];
+                        $notifCount = $notifData['count'] ?? 0;
+                    @endphp
+                    <div class="dropdown me-1" id="notificationDropdownContainer">
+                        <button class="topbar-icon-btn"
+                                type="button"
+                                id="topbarNotificationBtn"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="true"
+                                aria-expanded="false"
+                                title="Notifikasi Sistem Operasional">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="notification-badge-pulse {{ $notifCount > 0 ? '' : 'd-none' }}" id="topbarNotifBadge">
+                                {{ $notifCount > 9 ? '9+' : $notifCount }}
+                            </span>
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown-menu shadow-lg p-0" aria-labelledby="topbarNotificationBtn">
+                            <div class="notification-header">
+                                <div class="notification-header-title">
+                                    <i class="bi bi-bell text-primary"></i>
+                                    <span>Notifikasi Operasional</span>
+                                    <span class="badge bg-primary text-white rounded-pill px-2 py-0.5 ms-1" style="font-size: 10px;" id="notifHeaderCount">
+                                        {{ $notifCount }}
+                                    </span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-link text-secondary p-0" id="btnRefreshNotif" onclick="refreshNotifications()" title="Segarkan data">
+                                    <i class="bi bi-arrow-clockwise" id="refreshNotifIcon"></i>
+                                </button>
+                            </div>
+
+                            <div class="notification-body" id="notifListContainer">
+                                @forelse(($notifData['items'] ?? []) as $item)
+                                    <a href="{{ $item['url'] }}" class="notification-item">
+                                        <div class="notif-icon-circle notif-icon-{{ $item['type'] }}">
+                                            <i class="bi {{ $item['icon'] }}"></i>
+                                        </div>
+                                        <div class="notif-content">
+                                            <div class="notif-title-row">
+                                                <div class="notif-item-title">{{ $item['title'] }}</div>
+                                                <span class="{{ $item['badge_class'] ?? 'badge-soft-info' }}">{{ $item['badge'] }}</span>
+                                            </div>
+                                            <div class="notif-item-desc">{{ $item['message'] }}</div>
+                                            <div class="notif-meta-row">
+                                                <span><i class="bi bi-clock me-1"></i>{{ $item['time'] }}</span>
+                                                <span class="text-primary fw-semibold">{{ $item['action_label'] }} &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                @empty
+                                    <div class="notification-empty-state">
+                                        <i class="bi bi-bell-slash text-muted" style="font-size: 28px;"></i>
+                                        <div class="mt-2 fw-semibold text-dark" style="font-size: 12.5px;">Tidak Ada Notifikasi Mendesak</div>
+                                        <p class="small text-muted mb-0" style="font-size: 11px;">Seluruh permohonan, stok gudang, dan distribusi dalam kondisi normal.</p>
+                                    </div>
+                                @endforelse
+                            </div>
+
+                            <div class="notification-footer">
+                                <div class="d-flex align-items-center justify-content-between text-muted" style="font-size: 11px;">
+                                    <span>Pembaruan: <strong id="notifTimeText">{{ $notifData['timestamp'] ?? now()->format('H:i').' WIB' }}</strong></span>
+                                    @if(auth()->user()->hasRole('Admin Pusat'))
+                                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold">Kelola Distribusi &rarr;</a>
+                                    @elseif(auth()->user()->hasRole('Karyawan Cabang'))
+                                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold">Data Permohonan &rarr;</a>
+                                    @else
+                                        <a href="{{ route('dashboard') }}" class="text-decoration-none text-primary fw-semibold">Dashboard Portal &rarr;</a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="user-info">
                     <div class="user-avatar">
                         <i class="bi bi-person-circle"></i>
@@ -981,6 +1254,105 @@
             }
         });
     </script>
+
+    <!-- NOTIFIKASI AJAX AUTO REFRESH SCRIPT -->
+    @if(auth()->check())
+    <script>
+        function refreshNotifications() {
+            const icon = document.getElementById('refreshNotifIcon');
+            if (icon) icon.classList.add('spin-animation');
+
+            fetch('{{ route("notifications.index") }}')
+                .then(res => res.json())
+                .then(res => {
+                    if (res && res.status === 'success' && res.data) {
+                        updateNotificationDropdown(res.data);
+                    }
+                })
+                .catch(err => console.error('Gagal memperbarui notifikasi:', err))
+                .finally(() => {
+                    if (icon) {
+                        setTimeout(() => icon.classList.remove('spin-animation'), 450);
+                    }
+                });
+        }
+
+        function updateNotificationDropdown(data) {
+            const badge = document.getElementById('topbarNotifBadge');
+            const headerCount = document.getElementById('notifHeaderCount');
+            const listContainer = document.getElementById('notifListContainer');
+            const timeText = document.getElementById('notifTimeText');
+
+            if (timeText && data.timestamp) {
+                timeText.textContent = data.timestamp;
+            }
+
+            const count = data.count || 0;
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count > 9 ? '9+' : count;
+                    badge.classList.remove('d-none');
+                } else {
+                    badge.classList.add('d-none');
+                }
+            }
+
+            if (headerCount) {
+                headerCount.textContent = count;
+            }
+
+            if (listContainer) {
+                if (data.items && data.items.length > 0) {
+                    let html = '';
+                    data.items.forEach(item => {
+                        html += `
+                            <a href="${item.url}" class="notification-item">
+                                <div class="notif-icon-circle notif-icon-${item.type}">
+                                    <i class="bi ${item.icon}"></i>
+                                </div>
+                                <div class="notif-content">
+                                    <div class="notif-title-row">
+                                        <div class="notif-item-title">${escapeHtml(item.title)}</div>
+                                        <span class="${item.badge_class || 'badge-soft-info'}">${escapeHtml(item.badge)}</span>
+                                    </div>
+                                    <div class="notif-item-desc">${escapeHtml(item.message)}</div>
+                                    <div class="notif-meta-row">
+                                        <span><i class="bi bi-clock me-1"></i>${escapeHtml(item.time)}</span>
+                                        <span class="text-primary fw-semibold">${escapeHtml(item.action_label)} &rarr;</span>
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                    });
+                    listContainer.innerHTML = html;
+                } else {
+                    listContainer.innerHTML = `
+                        <div class="notification-empty-state">
+                            <i class="bi bi-bell-slash text-muted" style="font-size: 28px;"></i>
+                            <div class="mt-2 fw-semibold text-dark" style="font-size: 12.5px;">Tidak Ada Notifikasi Mendesak</div>
+                            <p class="small text-muted mb-0" style="font-size: 11px;">Seluruh permohonan, stok gudang, dan distribusi dalam kondisi normal.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Auto refresh notifikasi setiap 60 detik di background
+        setInterval(refreshNotifications, 60000);
+    </script>
+    @endif
 
     <!-- JQUERY & SELECT2 GLOBAL SCRIPTS -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
