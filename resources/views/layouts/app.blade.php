@@ -337,50 +337,106 @@
         }
 
         .topbar-title {
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 700;
             color: #0f172a;
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .role-badge {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 10.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            letter-spacing: -0.01em;
         }
 
         .topbar-right {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
-        .portal-badge-active {
-            display: inline-flex;
+        .topbar-divider {
+            width: 1px;
+            height: 22px;
+            background: #E2E8F0;
+        }
+
+        /* USER CAPSULE MINIMALIS */
+        .user-capsule {
+            display: flex;
             align-items: center;
-            background: #F1F5F9;
+            gap: 8px;
+            padding: 3px 10px 3px 4px;
+            background: #F8FAFC;
             border: 1px solid #E2E8F0;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #1E293B;
-            font-weight: 600;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            border-radius: 999px;
+            transition: all 0.2s ease;
         }
 
-        /* TOPBAR NOTIFICATION BELL & DROPDOWN */
+        .user-capsule:hover {
+            background: #F1F5F9;
+            border-color: #CBD5E1;
+        }
+
+        .user-avatar-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 11.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+
+        .user-meta-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .user-name-text {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0F172A;
+            max-width: 130px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role-text {
+            font-size: 10px;
+            color: #64748B;
+        }
+
+        .btn-logout-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+            padding: 0;
+            margin-left: 2px;
+        }
+
+        .btn-logout-icon:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        /* TOPBAR NOTIFICATION BUTTON */
         .topbar-icon-btn {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             background: #F8FAFC;
             border: 1px solid #E2E8F0;
             border-radius: 9px;
@@ -388,7 +444,7 @@
             align-items: center;
             justify-content: center;
             color: #475569;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
             transition: all 0.2s ease;
             position: relative;
@@ -407,10 +463,10 @@
             right: -4px;
             background: #EF4444;
             color: #FFFFFF;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
-            min-width: 17px;
-            height: 17px;
+            min-width: 16px;
+            height: 16px;
             padding: 0 4px;
             border-radius: 999px;
             display: inline-flex;
@@ -423,75 +479,154 @@
 
         @keyframes pulseNotification {
             0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            50% { transform: scale(1.12); }
             100% { transform: scale(1); }
         }
 
-        .notification-dropdown-menu {
-            width: 380px;
-            max-width: 92vw;
-            border-radius: 12px;
-            border: 1px solid #E2E8F0;
-            overflow: hidden;
-            margin-top: 8px !important;
-            animation: fadeInDropdown 0.2s ease-out;
+        /* NOTIFICATION SIDE DRAWER (FULL-HEIGHT OFF-CANVAS KANAN) */
+        .notif-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(2px);
+            z-index: 1040;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
         }
 
-        @keyframes fadeInDropdown {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        .notif-drawer-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
         }
 
-        .notification-header {
-            padding: 12px 16px;
-            background: #F8FAFC;
+        .notif-side-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            height: 100vh;
+            width: 410px;
+            max-width: 90vw;
+            background: #FFFFFF;
+            z-index: 1050;
+            box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .notif-side-drawer.active {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 16px 20px;
+            background: #FFFFFF;
             border-bottom: 1px solid #E2E8F0;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-shrink: 0;
         }
 
-        .notification-header-title {
-            font-size: 13.5px;
+        .drawer-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drawer-icon-box {
+            width: 36px;
+            height: 36px;
+            background: #EFF6FF;
+            color: #2563EB;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .drawer-title-text {
+            font-size: 14.5px;
             font-weight: 700;
             color: #0F172A;
+            line-height: 1.2;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .notification-body {
-            max-height: 380px;
-            overflow-y: auto;
-            padding: 4px 0;
+        .drawer-subtitle-text {
+            font-size: 11px;
+            color: #64748B;
+            margin-top: 2px;
         }
 
-        .notification-body::-webkit-scrollbar {
+        .drawer-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-drawer-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-drawer-action:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+            border-color: #CBD5E1;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 18px;
+            background: #F8FAFC;
+        }
+
+        .drawer-body::-webkit-scrollbar {
             width: 5px;
         }
 
-        .notification-body::-webkit-scrollbar-thumb {
+        .drawer-body::-webkit-scrollbar-thumb {
             background: #CBD5E1;
             border-radius: 4px;
         }
 
-        .notification-item {
-            padding: 11px 16px;
+        .notification-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 11px;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: #1E293B;
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            text-decoration: none;
-            color: #1E293B;
-            border-bottom: 1px solid #F1F5F9;
-            transition: all 0.15s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
         }
 
-        .notification-item:last-child {
-            border-bottom: none;
-        }
-
-        .notification-item:hover {
-            background: #F8FAFC;
+        .notification-card:hover {
+            border-color: #93C5FD;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+            transform: translateY(-1px);
             color: #0F172A;
         }
 
@@ -521,7 +656,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            margin-bottom: 2px;
+            margin-bottom: 3px;
         }
 
         .notif-item-title {
@@ -537,7 +672,7 @@
             font-size: 11.5px;
             color: #64748B;
             line-height: 1.4;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
 
         .notif-meta-row {
@@ -554,15 +689,20 @@
         .badge-soft-success { background: #DCFCE7; color: #15803D; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
 
         .notification-empty-state {
-            padding: 32px 20px;
+            padding: 48px 20px;
             text-align: center;
             color: #64748B;
         }
 
-        .notification-footer {
-            padding: 9px 16px;
-            background: #F8FAFC;
+        .drawer-footer {
+            padding: 13px 20px;
+            background: #FFFFFF;
             border-top: 1px solid #E2E8F0;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
         }
 
         @keyframes spinNotif {
@@ -1020,146 +1160,132 @@
 
                 <div class="topbar-title">
                     <span>@yield('topbar_title', 'Wijaya Inventory Portal')</span>
-                    <span class="role-badge d-none d-md-inline-flex">
-                        <i class="bi bi-shield-check"></i>
-                        Portal Terpadu
-                    </span>
                 </div>
             </div>
 
             <div class="topbar-right">
-                <!-- Portal Badge Otomatis Sesuai Pengguna yang Login -->
-                @if(auth()->check())
-                    @php $authUser = auth()->user(); @endphp
-                    <div class="portal-badge-active d-none d-lg-inline-flex">
-                        @if($authUser->hasRole('Owner'))
-                            <i class="bi bi-pie-chart-fill text-warning me-1.5"></i>
-                            <span>Portal Owner</span>
-                        @elseif($authUser->hasRole('Karyawan Cabang'))
-                            <i class="bi bi-shop text-primary me-1.5"></i>
-                            <span>Portal Cabang</span>
-                            @if($authUser->cabang)
-                                <span class="text-muted fw-normal ms-1">&middot; {{ $authUser->cabang->nama_cabang }}</span>
-                            @endif
-                        @else
-                            <i class="bi bi-building text-primary me-1.5"></i>
-                            <span>Portal Pusat</span>
-                        @endif
-                    </div>
-                @endif
-
-                <!-- NOTIFIKASI BELL DROPDOWN -->
+                <!-- NOTIFIKASI BELL BUTTON (OFFCANVAS SLIDE-OVER KANAN) -->
                 @if(auth()->check())
                     @php
                         $notifData = $notificationData ?? ['count' => 0, 'items' => [], 'timestamp' => now()->format('H:i').' WIB'];
                         $notifCount = $notifData['count'] ?? 0;
                     @endphp
-                    <div class="dropdown me-1" id="notificationDropdownContainer">
-                        <button class="topbar-icon-btn"
-                                type="button"
-                                id="topbarNotificationBtn"
-                                data-bs-toggle="dropdown"
-                                data-bs-auto-close="true"
-                                aria-expanded="false"
-                                title="Notifikasi Sistem Operasional">
-                            <i class="bi bi-bell-fill"></i>
-                            <span class="notification-badge-pulse {{ $notifCount > 0 ? '' : 'd-none' }}" id="topbarNotifBadge">
-                                {{ $notifCount > 9 ? '9+' : $notifCount }}
-                            </span>
-                        </button>
+                    <button class="topbar-icon-btn"
+                            type="button"
+                            id="topbarNotificationBtn"
+                            onclick="toggleNotificationDrawer()"
+                            aria-label="Notifikasi Operasional"
+                            title="Pusat Notifikasi Operasional">
+                        <i class="bi bi-bell-fill"></i>
+                        <span class="notification-badge-pulse {{ $notifCount > 0 ? '' : 'd-none' }}" id="topbarNotifBadge">
+                            {{ $notifCount > 9 ? '9+' : $notifCount }}
+                        </span>
+                    </button>
 
-                        <div class="dropdown-menu dropdown-menu-end notification-dropdown-menu shadow-lg p-0" aria-labelledby="topbarNotificationBtn">
-                            <div class="notification-header">
-                                <div class="notification-header-title">
-                                    <i class="bi bi-bell text-primary"></i>
-                                    <span>Notifikasi Operasional</span>
-                                    <span class="badge bg-primary text-white rounded-pill px-2 py-0.5 ms-1" style="font-size: 10px;" id="notifHeaderCount">
-                                        {{ $notifCount }}
-                                    </span>
-                                </div>
-                                <button type="button" class="btn btn-sm btn-link text-secondary p-0" id="btnRefreshNotif" onclick="refreshNotifications()" title="Segarkan data">
-                                    <i class="bi bi-arrow-clockwise" id="refreshNotifIcon"></i>
-                                </button>
-                            </div>
+                    <div class="topbar-divider"></div>
 
-                            <div class="notification-body" id="notifListContainer">
-                                @forelse(($notifData['items'] ?? []) as $item)
-                                    <a href="{{ $item['url'] }}" class="notification-item">
-                                        <div class="notif-icon-circle notif-icon-{{ $item['type'] }}">
-                                            <i class="bi {{ $item['icon'] }}"></i>
-                                        </div>
-                                        <div class="notif-content">
-                                            <div class="notif-title-row">
-                                                <div class="notif-item-title">{{ $item['title'] }}</div>
-                                                <span class="{{ $item['badge_class'] ?? 'badge-soft-info' }}">{{ $item['badge'] }}</span>
-                                            </div>
-                                            <div class="notif-item-desc">{{ $item['message'] }}</div>
-                                            <div class="notif-meta-row">
-                                                <span><i class="bi bi-clock me-1"></i>{{ $item['time'] }}</span>
-                                                <span class="text-primary fw-semibold">{{ $item['action_label'] }} &rarr;</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                @empty
-                                    <div class="notification-empty-state">
-                                        <i class="bi bi-bell-slash text-muted" style="font-size: 28px;"></i>
-                                        <div class="mt-2 fw-semibold text-dark" style="font-size: 12.5px;">Tidak Ada Notifikasi Mendesak</div>
-                                        <p class="small text-muted mb-0" style="font-size: 11px;">Seluruh permohonan, stok gudang, dan distribusi dalam kondisi normal.</p>
-                                    </div>
-                                @endforelse
-                            </div>
-
-                            <div class="notification-footer">
-                                <div class="d-flex align-items-center justify-content-between text-muted" style="font-size: 11px;">
-                                    <span>Pembaruan: <strong id="notifTimeText">{{ $notifData['timestamp'] ?? now()->format('H:i').' WIB' }}</strong></span>
-                                    @if(auth()->user()->hasRole('Admin Pusat'))
-                                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold">Kelola Distribusi &rarr;</a>
-                                    @elseif(auth()->user()->hasRole('Karyawan Cabang'))
-                                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold">Data Permohonan &rarr;</a>
-                                    @else
-                                        <a href="{{ route('dashboard') }}" class="text-decoration-none text-primary fw-semibold">Dashboard Portal &rarr;</a>
-                                    @endif
-                                </div>
-                            </div>
+                    <!-- USER CAPSULE MINIMALIS -->
+                    @php
+                        $authUser = auth()->user();
+                        $initial = strtoupper(substr($authUser->name ?? 'U', 0, 1));
+                    @endphp
+                    <div class="user-capsule" title="{{ $authUser->name }} ({{ $authUser->role?->nama_role ?? 'Pengguna' }})">
+                        <div class="user-avatar-circle">
+                            {{ $initial }}
                         </div>
-                    </div>
-                @endif
-
-                <div class="user-info">
-                    <div class="user-avatar">
-                        <i class="bi bi-person-circle"></i>
-                    </div>
-
-                    <div class="user-text">
-                        <div class="user-name">{{ auth()->check() ? auth()->user()->name : 'Pengguna Sistem' }}</div>
-                        <div class="user-role">
-                            @if(auth()->check())
-                                {{ auth()->user()->role?->nama_role ?? 'Pengguna' }}
-                                @if(auth()->user()->cabang)
-                                    &middot; {{ auth()->user()->cabang->nama_cabang }}
+                        <div class="user-meta-info d-none d-sm-flex">
+                            <span class="user-name-text">{{ $authUser->name }}</span>
+                            <span class="user-role-text">
+                                {{ $authUser->role?->nama_role ?? 'Pengguna' }}
+                                @if($authUser->cabang)
+                                    &middot; {{ $authUser->cabang->nama_cabang }}
                                 @endif
-                            @else
-                                Admin &middot; Cabang &middot; Owner
-                            @endif
+                            </span>
                         </div>
-                    </div>
-
-                    @if(auth()->check())
-                        <form action="{{ route('logout') }}" method="POST" class="ms-2 d-inline">
+                        <form action="{{ route('logout') }}" method="POST" class="m-0 d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Keluar dari sistem" style="font-size: 11px; padding: 4px 8px; border-radius: 6px;">
+                            <button type="submit" class="btn-logout-icon" title="Keluar dari sistem" aria-label="Keluar">
                                 <i class="bi bi-box-arrow-right"></i>
                             </button>
                         </form>
-                    @else
-                        <a href="{{ route('login') }}" class="btn btn-sm btn-outline-primary ms-2" style="font-size: 11px; padding: 4px 8px; border-radius: 6px; text-decoration: none;">
-                            Masuk
-                        </a>
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-primary px-3 rounded-pill" style="font-size: 12px; font-weight: 600;">
+                        Masuk Portal
+                    </a>
+                @endif
             </div>
 
         </header>
+
+        <!-- BACKDROP & SIDE DRAWER NOTIFIKASI (FULL HEIGHT 100VH KANAN) -->
+        @if(auth()->check())
+            <div class="notif-drawer-backdrop" id="notifDrawerBackdrop" onclick="closeNotificationDrawer()"></div>
+            <aside class="notif-side-drawer" id="notifSideDrawer" aria-label="Pusat Notifikasi Operasional">
+                <div class="drawer-header">
+                    <div class="drawer-header-left">
+                        <div class="drawer-icon-box">
+                            <i class="bi bi-bell-fill"></i>
+                        </div>
+                        <div>
+                            <div class="drawer-title-text">
+                                <span>Notifikasi Operasional</span>
+                                <span class="badge bg-primary text-white rounded-pill px-2 py-0.5" style="font-size: 10px;" id="notifHeaderCount">
+                                    {{ $notifCount }}
+                                </span>
+                            </div>
+                            <div class="drawer-subtitle-text">Peringatan stok, pengiriman & permohonan</div>
+                        </div>
+                    </div>
+                    <div class="drawer-header-actions">
+                        <button type="button" class="btn-drawer-action" id="btnRefreshNotif" onclick="refreshNotifications()" title="Segarkan data">
+                            <i class="bi bi-arrow-clockwise" id="refreshNotifIcon"></i>
+                        </button>
+                        <button type="button" class="btn-drawer-action" onclick="closeNotificationDrawer()" title="Tutup panel notifikasi" aria-label="Tutup">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="drawer-body" id="notifListContainer">
+                    @forelse(($notifData['items'] ?? []) as $item)
+                        <a href="{{ $item['url'] }}" class="notification-card">
+                            <div class="notif-icon-circle notif-icon-{{ $item['type'] }}">
+                                <i class="bi {{ $item['icon'] }}"></i>
+                            </div>
+                            <div class="notif-content">
+                                <div class="notif-title-row">
+                                    <div class="notif-item-title">{{ $item['title'] }}</div>
+                                    <span class="{{ $item['badge_class'] ?? 'badge-soft-info' }}">{{ $item['badge'] }}</span>
+                                </div>
+                                <div class="notif-item-desc">{{ $item['message'] }}</div>
+                                <div class="notif-meta-row">
+                                    <span><i class="bi bi-clock me-1"></i>{{ $item['time'] }}</span>
+                                    <span class="text-primary fw-semibold">{{ $item['action_label'] }} &rarr;</span>
+                                </div>
+                            </div>
+                        </a>
+                    @empty
+                        <div class="notification-empty-state">
+                            <i class="bi bi-bell-slash text-muted" style="font-size: 32px;"></i>
+                            <div class="mt-2 fw-semibold text-dark" style="font-size: 13px;">Tidak Ada Notifikasi Mendesak</div>
+                            <p class="small text-muted mb-0 mt-1" style="font-size: 11.5px;">Seluruh permohonan, stok gudang, dan pengiriman dalam status normal.</p>
+                        </div>
+                    @endforelse
+                </div>
+
+                <div class="drawer-footer">
+                    <span class="text-muted" style="font-size: 11px;">Pembaruan: <strong id="notifTimeText">{{ $notifData['timestamp'] ?? now()->format('H:i').' WIB' }}</strong></span>
+                    @if(auth()->user()->hasRole('Admin Pusat'))
+                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold" style="font-size: 11.5px;">Kelola Distribusi &rarr;</a>
+                    @elseif(auth()->user()->hasRole('Karyawan Cabang'))
+                        <a href="{{ route('distribusi.index') }}" class="text-decoration-none text-primary fw-semibold" style="font-size: 11.5px;">Data Permohonan &rarr;</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="text-decoration-none text-primary fw-semibold" style="font-size: 11.5px;">Dashboard Portal &rarr;</a>
+                    @endif
+                </div>
+            </aside>
+        @endif
 
         <!-- ISI HALAMAN -->
         <section class="content">
@@ -1255,9 +1381,45 @@
         });
     </script>
 
-    <!-- NOTIFIKASI AJAX AUTO REFRESH SCRIPT -->
+    <!-- NOTIFIKASI AJAX AUTO REFRESH & DRAWER SCRIPT -->
     @if(auth()->check())
     <script>
+        function openNotificationDrawer() {
+            const drawer = document.getElementById('notifSideDrawer');
+            const backdrop = document.getElementById('notifDrawerBackdrop');
+            if (drawer && backdrop) {
+                drawer.classList.add('active');
+                backdrop.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeNotificationDrawer() {
+            const drawer = document.getElementById('notifSideDrawer');
+            const backdrop = document.getElementById('notifDrawerBackdrop');
+            if (drawer && backdrop) {
+                drawer.classList.remove('active');
+                backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function toggleNotificationDrawer() {
+            const drawer = document.getElementById('notifSideDrawer');
+            if (drawer && drawer.classList.contains('active')) {
+                closeNotificationDrawer();
+            } else {
+                openNotificationDrawer();
+            }
+        }
+
+        // Tutup drawer dengan tombol ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeNotificationDrawer();
+            }
+        });
+
         function refreshNotifications() {
             const icon = document.getElementById('refreshNotifIcon');
             if (icon) icon.classList.add('spin-animation');
@@ -1266,7 +1428,7 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res && res.status === 'success' && res.data) {
-                        updateNotificationDropdown(res.data);
+                        updateNotificationDrawer(res.data);
                     }
                 })
                 .catch(err => console.error('Gagal memperbarui notifikasi:', err))
@@ -1277,7 +1439,7 @@
                 });
         }
 
-        function updateNotificationDropdown(data) {
+        function updateNotificationDrawer(data) {
             const badge = document.getElementById('topbarNotifBadge');
             const headerCount = document.getElementById('notifHeaderCount');
             const listContainer = document.getElementById('notifListContainer');
@@ -1306,7 +1468,7 @@
                     let html = '';
                     data.items.forEach(item => {
                         html += `
-                            <a href="${item.url}" class="notification-item">
+                            <a href="${item.url}" class="notification-card">
                                 <div class="notif-icon-circle notif-icon-${item.type}">
                                     <i class="bi ${item.icon}"></i>
                                 </div>
@@ -1328,14 +1490,17 @@
                 } else {
                     listContainer.innerHTML = `
                         <div class="notification-empty-state">
-                            <i class="bi bi-bell-slash text-muted" style="font-size: 28px;"></i>
-                            <div class="mt-2 fw-semibold text-dark" style="font-size: 12.5px;">Tidak Ada Notifikasi Mendesak</div>
-                            <p class="small text-muted mb-0" style="font-size: 11px;">Seluruh permohonan, stok gudang, dan distribusi dalam kondisi normal.</p>
+                            <i class="bi bi-bell-slash text-muted" style="font-size: 32px;"></i>
+                            <div class="mt-2 fw-semibold text-dark" style="font-size: 13px;">Tidak Ada Notifikasi Mendesak</div>
+                            <p class="small text-muted mb-0 mt-1" style="font-size: 11.5px;">Seluruh permohonan, stok gudang, dan pengiriman dalam status normal.</p>
                         </div>
                     `;
                 }
             }
         }
+
+        // Alias fungsi jika dibutuhkan
+        const updateNotificationDropdown = updateNotificationDrawer;
 
         function escapeHtml(text) {
             if (!text) return '';
