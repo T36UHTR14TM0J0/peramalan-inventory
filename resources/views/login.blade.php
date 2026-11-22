@@ -54,14 +54,14 @@
         }
 
         /* =========================================================
-           KIRI: HERO ENTERPRISE & AI FORECASTING SHOWCASE
+           KIRI: HERO ENTERPRISE & AI FORECASTING SHOWCASE (CLEAN & SLEEK)
            ========================================================= */
         .auth-hero {
             flex: 1.15;
             height: 100vh;
-            background: radial-gradient(circle at 10% 20%, #132646 0%, #0A162B 50%, #050B16 100%);
+            background: linear-gradient(155deg, #0D1B2A 0%, #08111E 50%, #050B14 100%);
             position: relative;
-            padding: clamp(24px, 3.8vh, 48px) clamp(30px, 4vw, 60px);
+            padding: clamp(28px, 4.5vh, 52px) clamp(32px, 4.5vw, 64px);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -69,39 +69,17 @@
             color: #FFFFFF;
         }
 
-        /* Ambient AI Glow Lights */
+        /* Subtle ambient glow */
         .auth-hero::before {
             content: '';
             position: absolute;
-            top: -100px;
-            left: -100px;
-            width: 450px;
-            height: 450px;
-            background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(37, 99, 235, 0.18) 40%, transparent 70%);
+            top: -80px;
+            left: -80px;
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, transparent 70%);
             border-radius: 50%;
-            filter: blur(60px);
-            pointer-events: none;
-        }
-
-        .auth-hero::after {
-            content: '';
-            position: absolute;
-            bottom: -100px;
-            right: -80px;
-            width: 450px;
-            height: 450px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(37, 99, 235, 0.15) 50%, transparent 70%);
-            border-radius: 50%;
-            filter: blur(60px);
-            pointer-events: none;
-        }
-
-        .hero-pattern {
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-            background-size: 26px 26px;
-            opacity: 0.6;
+            filter: blur(70px);
             pointer-events: none;
         }
 
@@ -115,15 +93,15 @@
         }
 
         .hero-logo-box {
-            width: clamp(44px, 5.2vh, 52px);
-            height: clamp(44px, 5.2vh, 52px);
+            width: 46px;
+            height: 46px;
             background: #FFFFFF;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-            padding: 5px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            padding: 6px;
             flex-shrink: 0;
         }
 
@@ -134,7 +112,7 @@
         }
 
         .hero-brand-name {
-            font-size: clamp(17px, 2.1vh, 20px);
+            font-size: 18px;
             font-weight: 800;
             letter-spacing: 0.8px;
             color: #FFFFFF;
@@ -143,138 +121,146 @@
 
         .hero-brand-tag {
             font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1.4px;
-            color: #7DD3FC;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            color: #94A3B8;
+            font-weight: 500;
+            margin-top: 2px;
         }
 
-        .ai-chip-badge {
-            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.25));
-            border: 1px solid rgba(125, 211, 252, 0.35);
-            color: #A5F3FC;
-            font-size: 9.5px;
-            font-weight: 700;
-            padding: 1px 7px;
-            border-radius: 999px;
-            letter-spacing: 0.5px;
-        }
-
-        /* Center Content */
+        /* Center Content - Clean & Uncluttered */
         .hero-main-content {
             position: relative;
             z-index: 2;
             margin: auto 0;
-            max-width: 580px;
+            max-width: 520px;
         }
 
         .hero-badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 5px 13px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            gap: 7px;
+            padding: 4px 12px;
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             border-radius: 999px;
-            font-size: clamp(11px, 1.3vh, 12px);
+            font-size: 11.5px;
             font-weight: 600;
-            color: #BAE6FD;
-            margin-bottom: clamp(10px, 1.8vh, 18px);
-        }
-
-        .hero-badge-pill .pulse-dot {
-            width: 7px;
-            height: 7px;
-            background: #00F2FE;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #00F2FE;
-            animation: pulseAnim 2s infinite;
-        }
-
-        @keyframes pulseAnim {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.8); }
-            70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(0, 242, 254, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+            color: #7DD3FC;
+            margin-bottom: clamp(14px, 2vh, 20px);
         }
 
         .hero-title {
-            font-size: clamp(24px, 3.4vh, 36px);
+            font-size: clamp(26px, 3.8vh, 36px);
             font-weight: 800;
-            line-height: 1.22;
-            margin-bottom: clamp(8px, 1.5vh, 14px);
-            letter-spacing: -0.6px;
+            line-height: 1.25;
+            margin-bottom: clamp(10px, 1.8vh, 16px);
+            letter-spacing: -0.5px;
+            color: #F8FAFC;
         }
 
         .hero-title span.gradient-text {
-            background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #C084FC 100%);
+            background: linear-gradient(135deg, #38BDF8 0%, #818CF8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .hero-subtitle {
-            font-size: clamp(12.5px, 1.55vh, 14px);
-            line-height: 1.55;
+            font-size: clamp(13px, 1.6vh, 14.5px);
+            line-height: 1.6;
+            color: #94A3B8;
+            margin-bottom: clamp(20px, 3vh, 30px);
+        }
+
+        /* Sleek Analytics Preview Card */
+        .hero-preview-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 12px;
+        }
+
+        .hero-preview-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
             color: #CBD5E1;
-            margin-bottom: clamp(14px, 2.4vh, 24px);
         }
 
-        /* Feature Cards Grid (Compact & Sleek) */
-        .hero-features {
+        .hero-preview-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #34D399;
+            background: rgba(16, 185, 129, 0.12);
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .hero-preview-metrics {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: clamp(8px, 1.4vh, 14px);
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
         }
 
-        .hero-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: clamp(10px, 1.4vh, 14px) clamp(12px, 1.4vw, 16px);
-            transition: all 0.25s ease;
+        .preview-metric-item {
+            text-align: left;
         }
 
-        .hero-card:hover {
-            background: rgba(255, 255, 255, 0.09);
-            transform: translateY(-2px);
-            border-color: rgba(56, 189, 248, 0.4);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        .preview-metric-value {
+            font-size: 17px;
+            font-weight: 800;
+            color: #F8FAFC;
+            line-height: 1.2;
         }
 
-        .hero-card-header {
+        .preview-metric-label {
+            font-size: 11px;
+            color: #64748B;
+            margin-top: 2px;
+        }
+
+        /* Minimalist Key Benefits List */
+        .hero-benefit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hero-benefit-item {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 6px;
+            font-size: 12.5px;
+            color: #CBD5E1;
         }
 
-        .hero-card-icon {
-            width: clamp(28px, 3.4vh, 32px);
-            height: clamp(28px, 3.4vh, 32px);
-            border-radius: 8px;
-            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(37, 99, 235, 0.3));
+        .hero-benefit-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.15);
             color: #38BDF8;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: clamp(13px, 1.6vh, 15px);
+            font-size: 11px;
             flex-shrink: 0;
-        }
-
-        .hero-card-title {
-            font-size: clamp(12px, 1.45vh, 13.5px);
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-
-        .hero-card-desc {
-            font-size: clamp(10.5px, 1.25vh, 11.5px);
-            color: #94A3B8;
-            line-height: 1.45;
         }
 
         .hero-footer {
@@ -283,10 +269,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: clamp(10.5px, 1.3vh, 11.5px);
+            font-size: 11.5px;
             color: #64748B;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: clamp(10px, 1.6vh, 16px);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: clamp(12px, 2vh, 18px);
         }
 
         /* =========================================================
@@ -704,11 +690,9 @@
 <div class="auth-wrapper">
 
     <!-- ==============================================
-         KIRI: HERO ENTERPRISE & AI-POWERED SHOWCASE
+         KIRI: HERO ENTERPRISE & INVENTORY OVERVIEW (CLEAN & MINIMALIST)
          ============================================== -->
     <div class="auth-hero">
-        <div class="hero-pattern"></div>
-
         <!-- Brand Top -->
         <div class="hero-brand">
             <div class="hero-logo-box">
@@ -716,76 +700,75 @@
             </div>
             <div>
                 <div class="hero-brand-name">WIJAYA INVENTORY</div>
-                <div class="hero-brand-tag">
-                    <span>AI-Powered Forecasting System</span>
-                    <span class="ai-chip-badge"><i class="bi bi-cpu me-1"></i>AI Engine</span>
-                </div>
+                <div class="hero-brand-tag">Sistem Manajemen & Peramalan Inventori</div>
             </div>
         </div>
 
-        <!-- Center AI Value Proposition -->
+        <!-- Center Value Proposition -->
         <div class="hero-main-content">
             <div class="hero-badge-pill">
-                <span class="pulse-dot"></span>
-                <span>AI Demand Intelligence  Multi-Branch Inventory</span>
+                <i class="bi bi-stars"></i>
+                <span>Platform Terpadu Multi-Cabang</span>
             </div>
 
             <h1 class="hero-title">
-                Presisi Kebutuhan Stok dengan <span class="gradient-text">Integrasi AI  SES</span>
+                Kelola Stok & Distribusi <br>
+                <span class="gradient-text">Lebih Cepat dan Akurat.</span>
             </h1>
 
             <p class="hero-subtitle">
-                Kombinasi cerdas algoritma <em>Artificial Intelligence</em> dan metode <em>Single Exponential Smoothing</em> (SES) untuk memproyeksikan permintaan voucher secara akurat, mengoptimalkan persediaan, dan mencegah <em>stockout</em> di setiap cabang.
+                Solusi cerdas terintegrasi untuk pemantauan stok real-time, koordinasi distribusi antar-cabang, serta peramalan kebutuhan voucher berbasis analitik.
             </p>
 
-            <!-- 2x2 Feature Highlights -->
-            <div class="hero-features">
-                <div class="hero-card">
-                    <div class="hero-card-header">
-                        <div class="hero-card-icon">
-                            <i class="bi bi-robot"></i>
-                        </div>
-                        <div class="hero-card-title">AI Demand Forecasting</div>
+            <!-- Sleek Analytics Preview Card (Minimalist Widget) -->
+            <div class="hero-preview-card">
+                <div class="hero-preview-header">
+                    <div class="hero-preview-label">
+                        <i class="bi bi-activity text-info"></i>
+                        <span>Ringkasan Eksekutif Sistem</span>
                     </div>
-                    <div class="hero-card-desc">Prediksi kebutuhan stok periode berikutnya dengan parameter alpha adaptif berbasis analitik pola penjualan.</div>
+                    <div class="hero-preview-status">
+                        <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                        <span>Sistem Aktif</span>
+                    </div>
                 </div>
-
-                <div class="hero-card">
-                    <div class="hero-card-header">
-                        <div class="hero-card-icon">
-                            <i class="bi bi-graph-up-arrow"></i>
-                        </div>
-                        <div class="hero-card-title">Evaluasi Presisi MAPE</div>
+                <div class="hero-preview-metrics">
+                    <div class="preview-metric-item">
+                        <div class="preview-metric-value text-info">Auto-Tuned</div>
+                        <div class="preview-metric-label">Peramalan SES</div>
                     </div>
-                    <div class="hero-card-desc">Validasi tingkat keandalan peramalan secara otomatis dengan Mean Absolute Percentage Error (MAPE).</div>
+                    <div class="preview-metric-item">
+                        <div class="preview-metric-value text-white">Multi-Cabang</div>
+                        <div class="preview-metric-label">Sinkronisasi Stok</div>
+                    </div>
+                    <div class="preview-metric-item">
+                        <div class="preview-metric-value text-success">Terkendali</div>
+                        <div class="preview-metric-label">Siklus Distribusi</div>
+                    </div>
                 </div>
+            </div>
 
-                <div class="hero-card">
-                    <div class="hero-card-header">
-                        <div class="hero-card-icon">
-                            <i class="bi bi-diagram-3-fill"></i>
-                        </div>
-                        <div class="hero-card-title">Siklus Distribusi Cerdas</div>
-                    </div>
-                    <div class="hero-card-desc">Workflow terintegrasi: Pengajuan cabang &rarr; Persetujuan  pengiriman pusat &rarr; Penerimaan fisik real-time.</div>
+            <!-- Minimalist Benefits -->
+            <div class="hero-benefit-list">
+                <div class="hero-benefit-item">
+                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
+                    <span>Monitoring persediaan gudang pusat dan outlet cabang secara transparan</span>
                 </div>
-
-                <div class="hero-card">
-                    <div class="hero-card-header">
-                        <div class="hero-card-icon">
-                            <i class="bi bi-shield-lock-fill"></i>
-                        </div>
-                        <div class="hero-card-title">RBAC  Audit Trail</div>
-                    </div>
-                    <div class="hero-card-desc">Keamanan data tersegregasi antara Owner, Admin Pusat, dan Karyawan dengan log audit aktivitas sistem.</div>
+                <div class="hero-benefit-item">
+                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
+                    <span>Kalkulasi otomatis Lead Time, Reorder Point (ROP), dan evaluasi MAPE</span>
+                </div>
+                <div class="hero-benefit-item">
+                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
+                    <span>Hak akses berbasis peran (RBAC) lengkap dengan jejak audit aktivitas</span>
                 </div>
             </div>
         </div>
 
         <!-- Footer Hero -->
         <div class="hero-footer">
-            <div>&copy; {{ date('Y') }} PT Wijaya Niaga Nusantara. All rights reserved.</div>
-            <div><i class="bi bi-clock me-1"></i> Waktu Server: Asia/Jakarta (WIB)</div>
+            <div>&copy; {{ date('Y') }} PT Wijaya Niaga Nusantara</div>
+            <div>Waktu Server: Asia/Jakarta (WIB)</div>
         </div>
     </div>
 
