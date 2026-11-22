@@ -78,7 +78,7 @@ class StokController extends Controller
         abort_if(! auth()->user()->can('stok_cabang.view'), 403, 'Anda tidak memiliki hak akses untuk melihat stok cabang.');
 
         $user = auth()->user();
-        $cabangs = Cabang::all();
+        $cabangs = Cabang::orderBy('nama_cabang')->get();
 
         // Jika user adalah Karyawan Cabang, kunci ke cabang miliknya
         if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id) {
@@ -87,7 +87,7 @@ class StokController extends Controller
             $selectedCabangId = $request->input('cabang_id', $cabangs->first()?->id);
         }
 
-        $vouchers = Voucher::all();
+        $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
         if ($selectedCabangId) {
             foreach ($vouchers as $v) {
                 StokCabang::firstOrCreate([
@@ -102,13 +102,53 @@ class StokController extends Controller
 
         if ($search = $request->input('search')) {
             $query->whereHas('voucher', function ($q) use ($search) {
-                $q->where('nama_voucher', 'like', "%{$search}%");
+                $q->where('nama_voucher', 'like', "%{$search}%")
+                    ->orWhere('keterangan', 'like', "%{$search}%");
             });
         }
 
-        $stokCabangs = $query->paginate(20)->withQueryString();
+        if ($providerId = $request->input('provider_id')) {
+            $query->whereHas('voucher', function ($q) use ($providerId) {
+                $q->where('provider_id', $providerId);
+            });
+        }
+
+        if ($status = $request->input('status')) {
+            if ($status === 'aman') {
+                $query->where('stok', '>', 10);
+            } elseif ($status === 'menipis') {
+                $query->where('stok', '>', 0)->where('stok', '<=', 10);
+            } elseif ($status === 'habis') {
+                $query->where('stok', '<=', 0);
+            }
+        }
+
+        $totalCount = (clone $query)->count();
+        $stokCabangs = $query->orderBy('stok', 'asc')->paginate(15)->withQueryString();
         $selectedCabang = Cabang::find($selectedCabangId);
 
-        return view('stok.cabang', compact('stokCabangs', 'cabangs', 'selectedCabang', 'user'));
+        // Summary metrics untuk cabang ini
+        $baseCabangQuery = StokCabang::where('cabang_id', $selectedCabangId);
+        $totalStokFisik = (int) (clone $baseCabangQuery)->sum('stok');
+        $totalVoucherJenis = $vouchers->count();
+        $stokAmanCount = (clone $baseCabangQuery)->where('stok', '>', 10)->count();
+        $stokMenipisCount = (clone $baseCabangQuery)->where('stok', '>', 0)->where('stok', '<=', 10)->count();
+        $stokHabisCount = (clone $baseCabangQuery)->where('stok', '<=', 0)->count();
+
+        $providers = JenisProvider::orderBy('nama_provider')->get();
+
+        return view('stok.cabang', compact(
+            'stokCabangs',
+            'cabangs',
+            'selectedCabang',
+            'user',
+            'totalCount',
+            'totalStokFisik',
+            'totalVoucherJenis',
+            'stokAmanCount',
+            'stokMenipisCount',
+            'stokHabisCount',
+            'providers'
+        ));
     }
 }
