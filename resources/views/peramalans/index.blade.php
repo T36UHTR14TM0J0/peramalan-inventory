@@ -7,13 +7,13 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     /* ========================================================
-       SUMMARY KPI METRIC CARDS
+       SUMMARY KPI METRIC CARDS (PRECISE & BALANCED)
        ======================================================== */
     .report-kpi-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        margin-bottom: 24px;
+        gap: 16px;
+        margin-bottom: 20px;
     }
     @media (max-width: 992px) {
         .report-kpi-grid {
@@ -28,34 +28,34 @@
     .kpi-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 18px 20px;
+        border-radius: 10px;
+        padding: 14px 16px;
         display: flex;
         align-items: flex-start;
-        gap: 16px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-        min-height: 100px;
+        gap: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        height: 100%;
+        min-height: 94px;
+        transition: border-color 0.15s ease;
     }
     .kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        border-color: #CBD5E1;
     }
     .kpi-icon-box {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 16px;
         flex-shrink: 0;
     }
-    .kpi-icon-primary { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
-    .kpi-icon-success { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-    .kpi-icon-warning { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
-    .kpi-icon-danger  { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
-    .kpi-icon-purple  { background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF; }
+    .kpi-icon-primary { background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; }
+    .kpi-icon-success { background: #ECFDF5; color: #047857; border: 1px solid #D1FAE5; }
+    .kpi-icon-warning { background: #FFFBEB; color: #B45309; border: 1px solid #FEF3C7; }
+    .kpi-icon-danger  { background: #FEF2F2; color: #B91C1C; border: 1px solid #FEE2E2; }
+    .kpi-icon-purple  { background: #F8FAFC; color: #475569; border: 1px solid #E2E8F0; }
 
     .kpi-body { flex: 1; min-width: 0; }
     .kpi-label {
@@ -63,21 +63,21 @@
         font-weight: 700;
         color: #64748B;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        margin-bottom: 4px;
+        letter-spacing: 0.5px;
+        margin-bottom: 3px;
     }
     .kpi-value {
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 700;
         color: #0F172A;
         line-height: 1.25;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
         word-break: break-word;
     }
     .kpi-subtext {
-        font-size: 11.5px;
+        font-size: 11px;
         color: #64748B;
-        line-height: 1.4;
+        line-height: 1.35;
     }
 
     /* ========================================================
@@ -86,19 +86,19 @@
     .filter-card-wrapper {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 20px 24px;
-        margin-bottom: 24px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .select2-container--default .select2-selection--single {
         height: 38px !important;
         border: 1px solid #CBD5E1 !important;
-        border-radius: 8px !important;
+        border-radius: 6px !important;
         background-color: #FFFFFF !important;
         display: flex;
         align-items: center;
-        padding: 0 12px !important;
+        padding: 0 10px !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
         color: #1E293B !important;
@@ -109,18 +109,18 @@
     }
     .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 36px !important;
-        right: 10px !important;
+        right: 8px !important;
     }
     .btn-action-primary {
         height: 38px;
-        padding: 0 18px;
-        border-radius: 8px;
-        font-size: 12.5px;
+        padding: 0 14px;
+        border-radius: 6px;
+        font-size: 12px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         background: #172B4D;
         color: #FFFFFF;
         border: 1px solid #172B4D;
@@ -133,9 +133,9 @@
     }
     .btn-action-reset {
         height: 38px;
-        padding: 0 14px;
-        border-radius: 8px;
-        font-size: 12.5px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 12px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -150,49 +150,35 @@
     }
 
     /* ========================================================
-       KOTAK REKOMENDASI CERDAS AI & ACTION BUTTONS
+       KOTAK REKOMENDASI RESTOCK & ACTION BUTTONS
        ======================================================== */
     .ai-executive-banner {
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-        border: 1px solid #334155;
-        border-radius: 12px;
+        background: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: 10px;
         color: #FFFFFF;
-        padding: 24px 28px;
-        margin-bottom: 24px;
-        box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.25);
-        position: relative;
-        overflow: hidden;
-    }
-    .ai-executive-banner::before {
-        content: "";
-        position: absolute;
-        top: -40px;
-        right: -40px;
-        width: 160px;
-        height: 160px;
-        background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0) 70%);
-        border-radius: 50%;
-        pointer-events: none;
+        padding: 20px 22px;
+        margin-bottom: 20px;
     }
     .ai-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: rgba(59, 130, 246, 0.2);
-        border: 1px solid rgba(147, 197, 253, 0.3);
-        color: #93C5FD;
-        font-size: 11px;
-        font-weight: 700;
+        gap: 5px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #E2E8F0;
+        font-size: 10.5px;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        padding: 4px 12px;
-        border-radius: 20px;
+        letter-spacing: 0.5px;
+        padding: 3px 10px;
+        border-radius: 6px;
     }
     .ai-stat-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 10px 12px;
         text-align: center;
         height: 100%;
         display: flex;
@@ -200,114 +186,79 @@
         justify-content: center;
     }
     .ai-stat-label {
-        font-size: 10.5px;
+        font-size: 10px;
         color: #94A3B8;
         font-weight: 600;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.4px;
     }
     .ai-stat-val {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
         color: #FFFFFF;
     }
     .ai-financial-strip {
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(59, 130, 246, 0.25);
-        border-radius: 10px;
-        padding: 16px 20px;
-        margin-top: 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 14px;
+        margin-top: 14px;
     }
 
     /* Action Buttons in Proposal */
     .btn-action-pembelian {
-        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+        background: #2563EB;
         color: #FFFFFF !important;
-        font-weight: 700;
+        font-weight: 600;
         font-size: 12px;
-        border: none;
-        border-radius: 8px;
-        padding: 9px 16px;
+        border: 1px solid #1D4ED8;
+        border-radius: 6px;
+        padding: 7px 14px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+        gap: 6px;
         text-decoration: none;
         transition: all 0.15s ease;
     }
     .btn-action-pembelian:hover {
-        background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
-        transform: translateY(-1.5px);
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+        background: #1D4ED8;
+        color: #FFFFFF;
     }
     .btn-action-distribusi {
-        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        background: #059669;
         color: #FFFFFF !important;
-        font-weight: 700;
+        font-weight: 600;
         font-size: 12px;
-        border: none;
-        border-radius: 8px;
-        padding: 9px 16px;
+        border: 1px solid #047857;
+        border-radius: 6px;
+        padding: 7px 14px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+        gap: 6px;
         text-decoration: none;
         transition: all 0.15s ease;
     }
     .btn-action-distribusi:hover {
-        background: linear-gradient(135deg, #047857 0%, #065F46 100%);
-        transform: translateY(-1.5px);
-        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.45);
+        background: #047857;
+        color: #FFFFFF;
     }
 
     /* ========================================================
-       MULTI-MODEL EVALUATION CARD & COMPARISON TABLE
+       MULTI-MODEL EVALUATION CARD & COMPARISON
        ======================================================== */
     .model-eval-card {
-        border-radius: 10px;
+        border-radius: 8px;
         border: 1px solid #E2E8F0;
         background: #FFFFFF;
-        padding: 16px 18px;
+        padding: 14px 16px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         transition: all 0.15s ease;
-        position: relative;
     }
     .model-eval-card.best-model-highlight {
-        border: 2px solid #2563EB;
+        border: 1.5px solid #2563EB;
         background: #F8FAFC;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
-    }
-    .best-badge-ribbon {
-        position: absolute;
-        top: -10px;
-        right: 14px;
-        background: #2563EB;
-        color: #FFFFFF;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        padding: 3px 10px;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
-    }
-
-    /* ROP Card Styling */
-    .rop-card-box {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 16px 20px;
-    }
-    .rop-indicator-badge {
-        font-size: 11.5px;
-        font-weight: 700;
-        padding: 5px 12px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
     }
 
     /* Table Styling */
@@ -322,17 +273,17 @@
         font-size: 11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        padding: 12px 14px;
+        letter-spacing: 0.5px;
+        padding: 10px 12px;
         border: none !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
         vertical-align: middle;
     }
     .modern-report-table thead th:last-child {
         border-right: none !important;
     }
     .modern-report-table tbody td {
-        padding: 11px 14px;
+        padding: 10px 12px;
         font-size: 12px;
         color: #1E293B;
         border-top: none;
@@ -348,7 +299,7 @@
         border-top: 2px solid #CBD5E1 !important;
         border-bottom: 1px solid #CBD5E1 !important;
         border-right: 1px solid #EDF2F7 !important;
-        padding: 12px 16px;
+        padding: 10px 14px;
         font-size: 12px;
         color: #0F172A;
     }
@@ -357,94 +308,96 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 26px;
-        height: 22px;
-        padding: 0 6px;
-        font-size: 11px;
+        min-width: 24px;
+        height: 20px;
+        padding: 0 5px;
+        font-size: 10.5px;
         font-weight: 700;
-        border-radius: 6px;
+        border-radius: 4px;
         background: #F1F5F9;
         color: #172B4D;
         border: 1px solid #E2E8F0;
     }
     .code-chip {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 11.5px;
-        font-weight: 700;
+        font-size: 11px;
+        font-weight: 600;
         color: #1E3A8A;
         background: #EFF6FF;
         border: 1px solid #BFDBFE;
-        padding: 3px 8px;
-        border-radius: 5px;
+        padding: 2px 7px;
+        border-radius: 4px;
         display: inline-block;
     }
 
     .badge-stock-unit {
-        background-color: #059669 !important;
-        color: #FFFFFF !important;
-        font-size: 13.5px !important;
+        background-color: #F8FAFC !important;
+        color: #047857 !important;
+        border: 1px solid #A7F3D0 !important;
+        font-size: 12.5px !important;
         font-weight: 700 !important;
-        padding: 6px 12px !important;
-        border-radius: 8px !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
     }
     .badge-stock-pusat {
-        background-color: #2563EB !important;
-        color: #FFFFFF !important;
-        font-size: 13.5px !important;
+        background-color: #F8FAFC !important;
+        color: #1D4ED8 !important;
+        border: 1px solid #BFDBFE !important;
+        font-size: 12.5px !important;
         font-weight: 700 !important;
-        padding: 6px 12px !important;
-        border-radius: 8px !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
     }
     .badge-mape-excellent {
         background-color: #ECFDF5 !important;
         color: #065F46 !important;
         border: 1px solid #10B981 !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
-        padding: 4px 10px !important;
-        border-radius: 6px !important;
+        font-weight: 600 !important;
+        padding: 3px 8px !important;
+        border-radius: 5px !important;
     }
     .badge-mape-good {
         background-color: #EFF6FF !important;
         color: #1E40AF !important;
         border: 1px solid #3B82F6 !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
-        padding: 4px 10px !important;
-        border-radius: 6px !important;
+        font-weight: 600 !important;
+        padding: 3px 8px !important;
+        border-radius: 5px !important;
     }
     .badge-mape-warning {
         background-color: #FFFBEB !important;
         color: #92400E !important;
         border: 1px solid #F59E0B !important;
         font-size: 11px !important;
-        font-weight: 700 !important;
-        padding: 4px 10px !important;
-        border-radius: 6px !important;
+        font-weight: 600 !important;
+        padding: 3px 8px !important;
+        border-radius: 5px !important;
     }
 
     /* Tabs rumus */
     .formula-nav-tabs .nav-link {
         color: #64748B;
         font-weight: 600;
-        font-size: 12.5px;
+        font-size: 12px;
         border: none;
         border-bottom: 2px solid transparent;
-        padding: 12px 18px;
+        padding: 10px 14px;
     }
     .formula-nav-tabs .nav-link.active {
-        color: #1E3A8A;
+        color: #172B4D;
         font-weight: 700;
-        border-bottom: 2px solid #1E3A8A;
+        border-bottom: 2px solid #172B4D;
         background: transparent;
     }
     .math-formula-box {
         background: #F8FAFC;
-        border: 1px dashed #CBD5E1;
-        border-radius: 8px;
-        padding: 14px 18px;
+        border: 1px solid #E2E8F0;
+        border-radius: 6px;
+        padding: 12px 14px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 12.5px;
+        font-size: 12px;
         color: #0F172A;
     }
 </style>
@@ -457,13 +410,13 @@
     <x-page-header
         title="Peramalan Kebutuhan Stok (AI & Multi-Model)"
         subtitle="Analisis proyeksi kuantitas restock cerdas, auto-tuning alpha, kalkulasi Lead Time & ROP, serta rekomendasi actionable."
-        icon="bi-graph-up-arrow"
+        icon="bi-graph-up"
         category="Analitik & Peramalan"
     >
         <div class="d-flex align-items-center gap-2">
             @if($selectedVoucher && $suggestedOrderQty > 0)
                 <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
-                    <i class="bi bi-cart-plus-fill"></i>
+                    <i class="bi bi-cart-plus"></i>
                     <span>Buat Draft Restock ({{ number_format($suggestedOrderQty) }} Unit)</span>
                 </a>
             @endif
@@ -475,7 +428,7 @@
         <!-- 1. Estimasi Biaya Modal Restock -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-primary">
-                <i class="bi bi-cash-stack"></i>
+                <i class="bi bi-wallet2"></i>
             </div>
             <div class="kpi-body">
                 <div class="kpi-label">Estimasi Biaya Restock</div>
@@ -491,7 +444,7 @@
         <!-- 2. Reorder Point (ROP) & Status Peringatan -->
         <div class="kpi-card">
             <div class="kpi-icon-box {{ $isReorderNow ? 'kpi-icon-danger' : 'kpi-icon-success' }}">
-                <i class="bi {{ $ropStatusBadge['icon'] }}"></i>
+                <i class="bi {{ $isReorderNow ? 'bi-shield-exclamation' : 'bi-shield-check' }}"></i>
             </div>
             <div class="kpi-body">
                 <div class="kpi-label">Titik Pesan Ulang (ROP)</div>
@@ -510,7 +463,7 @@
         <!-- 3. Total Stok Fisik & Ketahanan -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-warning">
-                <i class="bi bi-boxes"></i>
+                <i class="bi bi-box-seam"></i>
             </div>
             <div class="kpi-body">
                 <div class="kpi-label">Total Stok Tersedia</div>
@@ -526,11 +479,11 @@
         <!-- 4. Model Akurasi Tertinggi (Best Model Evaluator) -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-purple">
-                <i class="bi bi-trophy-fill"></i>
+                <i class="bi bi-check2-circle"></i>
             </div>
             <div class="kpi-body">
-                <div class="kpi-label">Model Terbaik (Lowest MAPE)</div>
-                <div class="kpi-value" style="color: #7E22CE; font-size: 17px;">
+                <div class="kpi-label">Model Akurasi Tertinggi</div>
+                <div class="kpi-value" style="color: #1E293B; font-size: 17px;">
                     {{ $modelsComparison['best_model']['accuracy'] }}%
                 </div>
                 <div class="kpi-subtext text-truncate" title="{{ $modelsComparison['best_model']['name'] }}">
@@ -544,8 +497,8 @@
     <div class="filter-card-wrapper">
         <form method="GET" action="{{ route('peramalan.index') }}" id="filterPeramalanForm">
             <div class="row g-3 align-items-end">
-                <div class="col-lg-4 col-md-4">
-                    <label class="form-label small text-muted fw-bold mb-1">PRODUK VOUCHER YANG DIANALISIS</label>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small text-muted fw-bold mb-1">PRODUK VOUCHER</label>
                     <select name="voucher_id" id="filterVoucherSelect" class="form-select">
                         @foreach($vouchers as $v)
                             <option value="{{ $v->id }}" {{ $selectedVoucherId == $v->id ? 'selected' : '' }}>
@@ -555,8 +508,8 @@
                     </select>
                 </div>
 
-                <div class="col-lg-3 col-md-3">
-                    <label class="form-label small text-muted fw-bold mb-1">CAKUPAN LOKASI TRANSAKSI</label>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small text-muted fw-bold mb-1">CAKUPAN LOKASI</label>
                     <select name="cabang_id" id="filterCabangSelect" class="form-select">
                         <option value="">Semua Lokasi (Pusat & Seluruh Cabang)</option>
                         <option value="pusat" {{ $selectedCabangId === 'pusat' ? 'selected' : '' }}>Khusus Gudang Pusat</option>
@@ -568,46 +521,44 @@
                     </select>
                 </div>
 
-                <!-- Mode Alpha Auto Tuning vs Manual -->
-                <div class="col-lg-2 col-md-3">
-                    <label class="form-label small text-muted fw-bold mb-1">
-                        MODE PARAMETER &alpha;
-                    </label>
-                    <select name="alpha_mode" id="alphaModeSelect" class="form-select" onchange="toggleAlphaInput(this.value)">
-                        <option value="auto" {{ $alphaMode === 'auto' ? 'selected' : '' }}>
-                            ⭐ Auto-Tuning (Opt: {{ $optimalAlpha }})
-                        </option>
-                        <option value="manual" {{ $alphaMode === 'manual' ? 'selected' : '' }}>
-                            Manual Slider (&alpha;)
-                        </option>
-                    </select>
-                </div>
-
-                <!-- Input Alpha (Muncul saat mode manual) -->
-                <div class="col-lg-1 col-md-2" id="alphaInputCol" style="{{ $alphaMode === 'manual' ? '' : 'display: none;' }}">
-                    <label class="form-label small text-muted fw-bold mb-1">ALPHA (&alpha;)</label>
-                    <input type="number" step="0.05" min="0.05" max="0.95" name="alpha" value="{{ $alpha }}" class="form-control text-center" style="height: 38px; font-weight: 700;">
+                <!-- Mode & Input Parameter Alpha -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small text-muted fw-bold mb-1">PARAMETER &alpha; (ALPHA)</label>
+                    <div class="d-flex gap-2">
+                        <select name="alpha_mode" id="alphaModeSelect" class="form-select" onchange="toggleAlphaInput(this.value)">
+                            <option value="auto" {{ $alphaMode === 'auto' ? 'selected' : '' }}>
+                                Auto-Tuning (&alpha; = {{ $optimalAlpha }})
+                            </option>
+                            <option value="manual" {{ $alphaMode === 'manual' ? 'selected' : '' }}>
+                                Manual (&alpha;)
+                            </option>
+                        </select>
+                        <div id="alphaInputCol" style="{{ $alphaMode === 'manual' ? 'width: 85px; flex-shrink: 0;' : 'display: none;' }}">
+                            <input type="number" step="0.05" min="0.05" max="0.95" name="alpha" value="{{ $alpha }}" class="form-control text-center fw-bold" style="height: 38px;" title="Nilai Alpha">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Input Lead Time Supplier -->
-                <div class="col-lg-1 col-md-2">
+                <div class="col-lg-2 col-md-4">
                     <label class="form-label small text-muted fw-bold mb-1" title="Estimasi hari tunggu kirim supplier">
                         LEAD TIME
                     </label>
                     <div class="input-group">
                         <input type="number" min="1" max="30" name="lead_time" value="{{ $leadTimeDays }}" class="form-control text-center fw-bold" style="height: 38px;">
-                        <span class="input-group-text bg-light text-muted" style="font-size: 11px; padding: 0 6px;">Hari</span>
+                        <span class="input-group-text bg-light text-muted" style="font-size: 11px; padding: 0 8px;">Hari</span>
                     </div>
                 </div>
 
+                <!-- Tombol Action -->
                 <div class="col-lg-1 col-md-2">
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn-action-primary w-100" title="Jalankan analisis">
-                            <i class="bi bi-funnel-fill"></i>
+                    <div class="d-flex gap-1.5">
+                        <button type="submit" class="btn-action-primary w-100" title="Terapkan Parameter">
+                            <i class="bi bi-funnel"></i>
                         </button>
                         @if(request()->hasAny(['voucher_id', 'cabang_id', 'alpha', 'lead_time', 'alpha_mode']))
                             <a href="{{ route('peramalan.index') }}" class="btn-action-reset" title="Reset filter">
-                                <i class="bi bi-x-lg"></i>
+                                <i class="bi bi-arrow-counterclockwise"></i>
                             </a>
                         @endif
                     </div>
@@ -621,15 +572,15 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="ai-badge">
-                    <i class="bi bi-stars"></i> {{ $aiResult['source'] ?? 'AI Intelligence' }}
+                    <i class="bi bi-cpu"></i> Rekomendasi Restock
                 </span>
                 @if($alphaMode === 'auto')
-                    <span class="badge bg-primary bg-opacity-50 text-white border border-primary border-opacity-50 fw-semibold px-2 py-1" style="font-size: 11px;">
-                        <i class="bi bi-magic me-1"></i> Auto-Tuned &alpha; = {{ $optimalAlpha }} (Min MAPE: {{ $optimalMape }}%)
+                    <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-15 fw-semibold px-2 py-1" style="font-size: 11px;">
+                        Auto-Tuned &alpha; = {{ $optimalAlpha }} (Min MAPE: {{ $optimalMape }}%)
                     </span>
                 @endif
                 <span class="badge {{ $isReorderNow ? 'bg-danger' : 'bg-success' }} px-2 py-1" style="font-size: 11px;">
-                    ROP Status: {{ $ropStatus }}
+                    ROP: {{ $ropStatus }}
                 </span>
             </div>
             <div class="text-white-50 small">
@@ -640,24 +591,24 @@
         <div class="row g-4 align-items-center mb-2">
             <!-- Sisi Kiri: Rekomendasi Manajerial & Narasi Tren -->
             <div class="col-lg-6">
-                <h5 class="fw-bold text-white mb-2">Rekomendasi Restock AI & Manajerial</h5>
-                <p class="text-light text-opacity-90 mb-2" style="font-size: 13.5px; line-height: 1.6;">
+                <h6 class="fw-bold text-white mb-2" style="font-size: 14px;">Rekomendasi Restock AI & Pengadaan</h6>
+                <p class="text-light text-opacity-90 mb-2" style="font-size: 12.5px; line-height: 1.55;">
                     {{ $aiResult['recommendation_narrative'] }}
                 </p>
-                <div class="small text-white-50 mb-3">
+                <div class="small text-white-50 mb-3" style="font-size: 11.5px;">
                     <i class="bi bi-info-circle me-1 text-info"></i> {{ $aiResult['trend_reason'] }}
                 </div>
 
                 <!-- ACTIONABLE 1-CLICK RESTOCK PROPOSAL BUTTONS -->
                 <div class="d-flex align-items-center gap-2 flex-wrap pt-1">
                     <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
-                        <i class="bi bi-cart-plus-fill fs-6"></i>
+                        <i class="bi bi-cart-plus"></i>
                         <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
                     </a>
                     @if($selectedCabangId && $selectedCabangId !== 'pusat')
                         <a href="{{ $actionUrls['distribusi'] }}" class="btn-action-distribusi">
-                            <i class="bi bi-truck fs-6"></i>
-                            <span>Ajukan Distribusi ke Cabang Ini</span>
+                            <i class="bi bi-truck"></i>
+                            <span>Ajukan Distribusi Cabang</span>
                         </a>
                     @endif
                 </div>
@@ -669,25 +620,25 @@
                     <div class="col-6">
                         <div class="ai-stat-card">
                             <div class="ai-stat-label">Prediksi Permintaan</div>
-                            <div class="ai-stat-val text-info">{{ number_format($finalPredictedDemand) }} <small style="font-size: 11px;">Unit</small></div>
+                            <div class="ai-stat-val text-info">{{ number_format($finalPredictedDemand) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="ai-stat-card">
                             <div class="ai-stat-label">Safety Stock (Buffer)</div>
-                            <div class="ai-stat-val text-warning">{{ number_format($safetyStock) }} <small style="font-size: 11px;">Unit</small></div>
+                            <div class="ai-stat-val text-warning">{{ number_format($safetyStock) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="ai-stat-card" style="border-color: rgba(220, 38, 38, 0.4); background: rgba(220, 38, 38, 0.15);">
-                            <div class="ai-stat-label text-red-200">Reorder Point (ROP)</div>
-                            <div class="ai-stat-val text-white">{{ number_format($reorderPoint) }} <small style="font-size: 11px;">Unit</small></div>
+                        <div class="ai-stat-card">
+                            <div class="ai-stat-label">Reorder Point (ROP)</div>
+                            <div class="ai-stat-val text-white">{{ number_format($reorderPoint) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="ai-stat-card" style="border-color: rgba(59, 130, 246, 0.4); background: rgba(59, 130, 246, 0.15);">
-                            <div class="ai-stat-label text-blue-200">Saran Order Restock</div>
-                            <div class="ai-stat-val text-white">{{ number_format($suggestedOrderQty) }} <small style="font-size: 11px;">Unit</small></div>
+                        <div class="ai-stat-card">
+                            <div class="ai-stat-label">Saran Order Restock</div>
+                            <div class="ai-stat-val text-white">{{ number_format($suggestedOrderQty) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
                         </div>
                     </div>
                 </div>
@@ -699,19 +650,19 @@
             <div class="row g-3 align-items-center">
                 <div class="col-md-3">
                     <div class="small text-white-50">Estimasi Kebutuhan Anggaran:</div>
-                    <div class="fs-6 fw-bold text-warning">Rp {{ number_format($estimasiBiayaModal, 0, ',', '.') }}</div>
+                    <div class="fw-bold text-warning" style="font-size: 13.5px;">Rp {{ number_format($estimasiBiayaModal, 0, ',', '.') }}</div>
                 </div>
                 <div class="col-md-3">
                     <div class="small text-white-50">Potensi Omset Penjualan:</div>
-                    <div class="fs-6 fw-bold text-info">Rp {{ number_format($estimasiOmset, 0, ',', '.') }}</div>
+                    <div class="fw-bold text-info" style="font-size: 13.5px;">Rp {{ number_format($estimasiOmset, 0, ',', '.') }}</div>
                 </div>
                 <div class="col-md-3">
                     <div class="small text-white-50">Potensi Keuntungan Bersih:</div>
-                    <div class="fs-6 fw-bold text-success">+Rp {{ number_format($estimasiMargin, 0, ',', '.') }} ({{ $marginPercent }}%)</div>
+                    <div class="fw-bold text-success" style="font-size: 13.5px;">+Rp {{ number_format($estimasiMargin, 0, ',', '.') }} ({{ $marginPercent }}%)</div>
                 </div>
                 <div class="col-md-3 text-md-end">
-                    <span class="badge {{ $isReorderNow ? 'bg-danger text-white' : 'bg-success text-white' }} px-3 py-2 fw-semibold">
-                        <i class="bi {{ $isReorderNow ? 'bi-bell-fill' : 'bi-shield-check' }} me-1"></i>
+                    <span class="badge {{ $isReorderNow ? 'bg-danger text-white' : 'bg-success text-white' }} px-3 py-1.5 fw-semibold" style="font-size: 11px;">
+                        <i class="bi {{ $isReorderNow ? 'bi-shield-exclamation' : 'bi-shield-check' }} me-1"></i>
                         {{ $isReorderNow ? 'Status: Waktu Reorder' : 'Status: Stok Aman' }}
                     </span>
                 </div>
@@ -723,14 +674,14 @@
     <x-card
         title="Evaluasi & Perbandingan Multi-Model Peramalan"
         subtitle="Analisis perbandingan akurasi Single Exponential Smoothing (SES), Double Exponential Smoothing (Holt's Linear Trend), dan Simple Moving Average (SMA)."
-        icon="bi-diagram-3-fill"
+        icon="bi-diagram-3"
         noPadding="false"
         class="mb-4"
     >
         <div class="alert alert-info border-info border-opacity-25 bg-info bg-opacity-10 mb-3 py-2 px-3 small d-flex align-items-center gap-2">
-            <i class="bi bi-lightbulb-fill text-primary fs-5"></i>
+            <i class="bi bi-info-circle text-primary fs-5"></i>
             <div>
-                <strong>Insight AI Pemilihan Model:</strong> {{ $modelsComparison['ai_reason'] }}
+                <strong>Insight Evaluasi Model:</strong> {{ $modelsComparison['ai_reason'] }}
             </div>
         </div>
 
@@ -738,27 +689,31 @@
             @foreach($modelsComparison['models'] as $mKey => $m)
                 <div class="col-md-4">
                     <div class="model-eval-card {{ $m['is_best'] ? 'best-model-highlight' : '' }}">
-                        @if($m['is_best'])
-                            <span class="best-badge-ribbon">⭐ Rekomendasi AI</span>
-                        @endif
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge bg-light text-dark border fw-bold" style="font-size: 10.5px;">
+                                    {{ $m['badge'] }}
+                                </span>
+                                @if($m['is_best'])
+                                    <span class="badge bg-primary text-white fw-semibold" style="font-size: 10px;">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Akurasi Tertinggi
+                                    </span>
+                                @else
+                                    <span class="fw-semibold text-muted" style="font-size: 11.5px;">
+                                        MAPE: {{ $m['mape'] }}%
+                                    </span>
+                                @endif
+                            </div>
 
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="badge bg-light text-dark border fw-bold" style="font-size: 11px;">
-                                {{ $m['badge'] }}
-                            </span>
-                            <span class="fw-bold {{ $m['mape'] <= 10 ? 'text-success' : ($m['mape'] <= 20 ? 'text-primary' : 'text-warning') }}" style="font-size: 13px;">
-                                MAPE: {{ $m['mape'] }}%
-                            </span>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 13px;">{{ $m['name'] }}</h6>
+                            <p class="small text-muted mb-3" style="font-size: 11.5px; line-height: 1.45;">
+                                {{ $m['description'] }}
+                            </p>
                         </div>
 
-                        <h6 class="fw-bold text-dark mb-1" style="font-size: 13.5px;">{{ $m['name'] }}</h6>
-                        <p class="small text-muted mb-3" style="font-size: 11.5px; line-height: 1.4; min-height: 32px;">
-                            {{ $m['description'] }}
-                        </p>
-
-                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-                            <span class="small text-secondary">Prediksi Minggu Depan:</span>
-                            <span class="fw-extrabold text-primary fs-6">{{ number_format($m['next_forecast']) }} Unit</span>
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light border mt-auto">
+                            <span class="small text-secondary" style="font-size: 11.5px;">Prediksi Minggu Depan:</span>
+                            <span class="fw-bold text-primary" style="font-size: 13.5px;">{{ number_format($m['next_forecast']) }} Unit</span>
                         </div>
                     </div>
                 </div>
@@ -770,18 +725,18 @@
     <x-card
         title="Posisi Sebaran Stok Fisik per Lokasi"
         subtitle="Rincian kuantitas fisik voucher yang saat ini tersedia di gudang kantor pusat dan cabang-cabang."
-        icon="bi-geo-alt-fill"
+        icon="bi-geo-alt"
         noPadding="false"
         class="mb-4"
     >
         <div class="row g-3">
             <div class="col-md-4">
-                <div class="stock-location-badge border-primary border-opacity-25 bg-primary bg-opacity-10 d-flex align-items-center justify-content-between p-3 rounded border">
-                    <div class="d-flex align-items-center gap-3">
-                        <i class="bi bi-building fs-4 text-primary"></i>
+                <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded border bg-white h-100" style="border-left: 3px solid #2563EB !important;">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <i class="bi bi-building text-primary fs-5"></i>
                         <div>
-                            <div class="small fw-bold text-dark">Gudang Kantor Pusat</div>
-                            <div class="small text-muted">Persediaan induk logistik</div>
+                            <div class="small fw-bold text-dark" style="font-size: 12.5px;">Gudang Kantor Pusat</div>
+                            <div class="text-muted" style="font-size: 11px;">Persediaan induk logistik</div>
                         </div>
                     </div>
                     <span class="badge-stock-pusat">{{ number_format($stokPusatQty) }} Unit</span>
@@ -789,12 +744,12 @@
             </div>
             @foreach($stokCabangList as $sc)
                 <div class="col-md-4">
-                    <div class="stock-location-badge d-flex align-items-center justify-content-between p-3 rounded border bg-light">
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-shop fs-4 text-success"></i>
+                    <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded border bg-white h-100" style="border-left: 3px solid #059669 !important;">
+                        <div class="d-flex align-items-center gap-2.5">
+                            <i class="bi bi-shop text-success fs-5"></i>
                             <div>
-                                <div class="small fw-bold text-dark">{{ $sc['nama_cabang'] }}</div>
-                                <div class="small text-muted">Etalase operasional cabang</div>
+                                <div class="small fw-bold text-dark" style="font-size: 12.5px;">{{ $sc['nama_cabang'] }}</div>
+                                <div class="text-muted" style="font-size: 11px;">Etalase operasional cabang</div>
                             </div>
                         </div>
                         <span class="badge-stock-unit">{{ number_format($sc['stok']) }} Unit</span>
@@ -808,11 +763,11 @@
     <x-card
         title="Grafik Tren Penjualan Aktual vs Ramalan Model & Reorder Point"
         subtitle="Visualisasi data deret waktu mingguan membandingkan penjualan aktual, estimasi model SES, model Holt's Trend, batas ROP, dan safety stock."
-        icon="bi-bar-chart-line-fill"
+        icon="bi-graph-up"
         noPadding="false"
         class="mb-4"
     >
-        <div style="position: relative; height: 340px; width: 100%;">
+        <div style="position: relative; height: 320px; width: 100%;">
             <canvas id="peramalanChart"></canvas>
         </div>
     </x-card>
@@ -821,14 +776,14 @@
     <x-card
         title="Metodologi & Formula Perhitungan"
         subtitle="Pembuktian matematis kalkulasi Single Exponential Smoothing (SES), Reorder Point (ROP), Lead Time, dan evaluasi akurasi MAPE."
-        icon="bi-calculator-fill"
+        icon="bi-calculator"
         noPadding="false"
         class="mb-4"
     >
         <ul class="nav nav-tabs formula-nav-tabs mb-3" id="formulaTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="ses-tab" data-bs-toggle="tab" data-bs-target="#sesContent" type="button" role="tab">
-                    <i class="bi bi-cpu me-1"></i> 1. Rumus SES & Auto-Tuning &alpha;
+                    <i class="bi bi-sliders me-1"></i> 1. Rumus SES & Auto-Tuning &alpha;
                 </button>
             </li>
             <li class="nav-item" role="presentation">
@@ -838,7 +793,7 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#aiContent" type="button" role="tab">
-                    <i class="bi bi-stars me-1"></i> 3. Penyesuaian AI & Safety Stock
+                    <i class="bi bi-shield-check me-1"></i> 3. Penyesuaian AI & Safety Stock
                 </button>
             </li>
             <li class="nav-item" role="presentation">
