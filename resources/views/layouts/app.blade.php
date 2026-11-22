@@ -201,7 +201,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
+            overflow-x: clip;
             transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -319,7 +319,9 @@
         /* TOPBAR */
         .topbar {
             height: 58px;
-            background: white;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -327,7 +329,8 @@
             padding: 0 24px;
             position: sticky;
             top: 0;
-            z-index: 99;
+            z-index: 1020;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
 
         .topbar-left {
