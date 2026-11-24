@@ -37,6 +37,7 @@ services:
       - app_storage:/app/storage
     networks:
       - wijaya_net
+      - proxy-network
 
   db:
     image: mysql:8.0
@@ -62,3 +63,5 @@ networks:
   wijaya_net:
     name: wijaya_net
     driver: bridge
+  proxy-network:
+    external: true
