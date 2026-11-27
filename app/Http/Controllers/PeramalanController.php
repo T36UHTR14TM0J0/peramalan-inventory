@@ -17,7 +17,8 @@ class PeramalanController extends Controller
     }
 
     /**
-     * Halaman utama peramalan kebutuhan stok voucher terintegrasi Multi-Model AI, ROP & Lead Time.
+     * Halaman utama peramalan kebutuhan stok voucher menggunakan metode
+     * Single Exponential Smoothing (SES), evaluasi MAPE, Safety Stock & Reorder Point (ROP).
      */
     public function index(Request $request)
     {
@@ -31,13 +32,22 @@ class PeramalanController extends Controller
 
         // Karyawan Cabang hanya dapat melihat analisis peramalan untuk cabang penugasannya sendiri
         if ($user->hasRole('Karyawan Cabang') && $user->cabang_id) {
-            $selectedCabangId = $user->cabang_id;
+            $selectedCabangId = (string) $user->cabang_id;
         } else {
             $selectedCabangId = $request->input('cabang_id'); // null = Semua / Pusat + Cabang
         }
-        $alphaMode = $request->input('alpha_mode', 'auto'); // 'auto' (Grid Search) atau 'manual'
-        $alpha = (float) $request->input('alpha', 0.2); // Parameter Alpha SES
-        $leadTimeDays = (int) $request->input('lead_time', 3); // Lead Time Pengiriman Supplier (Hari)
+
+        // Jika parameter alpha dikirim langsung tanpa alpha_mode, gunakan mode manual
+        if ($request->filled('alpha_mode')) {
+            $alphaMode = $request->input('alpha_mode') === 'manual' ? 'manual' : 'auto';
+        } elseif ($request->filled('alpha')) {
+            $alphaMode = 'manual';
+        } else {
+            $alphaMode = 'auto';
+        }
+
+        $alpha = (float) $request->input('alpha', 0.2);
+        $leadTimeDays = (int) $request->input('lead_time', 3);
 
         $analysis = $this->forecastingService->analyze(
             $selectedVoucherId,
@@ -71,9 +81,8 @@ class PeramalanController extends Controller
         $suggestedOrderQty = $analysis['suggested_order_qty'];
         $daysUntilStockout = $analysis['days_until_stockout'];
         $statusStok = $analysis['status_stok'];
-        $modelsComparison = $analysis['models_comparison'];
         $actionUrls = $analysis['action_urls'];
-        $aiResult = $analysis['ai_result'];
+        $sesSummary = $analysis['ses_summary'];
         $formulaBreakdown = $analysis['formula_breakdown'];
         $chartData = $analysis['chart_data'];
         $hargaModal = $analysis['harga_modal'];
@@ -125,9 +134,8 @@ class PeramalanController extends Controller
             'suggestedOrderQty',
             'daysUntilStockout',
             'statusStok',
-            'modelsComparison',
             'actionUrls',
-            'aiResult',
+            'sesSummary',
             'formulaBreakdown',
             'chartData',
             'hargaModal',
