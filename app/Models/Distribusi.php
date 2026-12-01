@@ -20,6 +20,8 @@ class Distribusi extends Model
         'tanggal_pengiriman',
         'tanggal_diterima',
         'status_penerimaan',
+        'catatan_penerimaan',
+        'resolusi_selisih',
         'diajukan_oleh',
         'disetujui_oleh',
         'catatan',

@@ -16,6 +16,8 @@ class DistribusiDetail extends Model
         'jumlah_diminta',
         'jumlah_dikirim',
         'jumlah_diterima',
+        'status_checklist',
+        'catatan_checklist',
     ];
 
     protected $casts = [

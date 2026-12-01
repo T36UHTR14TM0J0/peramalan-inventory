@@ -108,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/distribusi/{id}/konfirmasi', [DistribusiController::class, 'konfirmasi'])->name('distribusi.konfirmasi');
     Route::post('/distribusi/{id}/kirim', [DistribusiController::class, 'kirim'])->name('distribusi.kirim');
     Route::post('/distribusi/{id}/terima', [DistribusiController::class, 'terima'])->name('distribusi.terima');
+    Route::post('/distribusi/{id}/tindak-lanjut', [DistribusiController::class, 'tindakLanjut'])->name('distribusi.tindak-lanjut');
 
     // Rute alias untuk backward compatibility
     Route::get('/karyawan/penerimaan', [DistribusiController::class, 'index'])->name('karyawan.penerimaan');

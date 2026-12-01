@@ -606,6 +606,14 @@
                                     <span class="badge-dikonfirmasi">
                                         <i class="bi bi-check-all me-1"></i>Sudah Diterima
                                     </span>
+                                @elseif($dst->status_penerimaan === 'Menunggu Kekurangan')
+                                    <span class="badge-ditolak" title="Ada selisih/barang tidak sesuai, menunggu tindak lanjut pusat">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Menunggu Kekurangan
+                                    </span>
+                                @elseif($dst->status_penerimaan === 'Pengiriman Susulan')
+                                    <span class="badge-menunggu">
+                                        <i class="bi bi-truck me-1"></i>Pengiriman Susulan
+                                    </span>
                                 @elseif($dst->tanggal_pengiriman)
                                     <span class="badge-dikirim">
                                         <i class="bi bi-truck me-1"></i>Dikirim

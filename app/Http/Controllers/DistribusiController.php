@@ -243,12 +243,12 @@ class DistribusiController extends Controller
         });
     }
 
-    // Konfirmasi penerimaan fisik voucher oleh cabang (Karyawan Cabang)
+    // Konfirmasi penerimaan fisik & checklist voucher oleh cabang (Karyawan Cabang)
     public function terima(Request $request, $id)
     {
         abort_if(! auth()->user()->can('distribusi.terima'), 403, 'Anda tidak memiliki hak akses untuk menerima distribusi.');
 
-        $distribusi = Distribusi::with('details')->findOrFail($id);
+        $distribusi = Distribusi::with('details.voucher')->findOrFail($id);
         $user = auth()->user();
 
         if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id && $distribusi->cabang_id !== $user->cabang_id) {
@@ -260,43 +260,213 @@ class DistribusiController extends Controller
         }
 
         if ($distribusi->status_penerimaan === 'Sudah Diterima') {
-            return back()->with('error', 'Pengiriman ini sudah dikonfirmasi diterima sebelumnya.');
+            return back()->with('error', 'Pengiriman ini sudah dikonfirmasi selesai diterima sebelumnya.');
+        }
+
+        if ($distribusi->status_penerimaan === 'Menunggu Kekurangan') {
+            return back()->with('error', 'Distribusi ini sedang menunggu tindak lanjut pengiriman kekurangan atau retur dari kantor pusat.');
         }
 
         $validated = $request->validate([
+            'catatan_penerimaan' => 'nullable|string|max:1000',
             'items' => 'required|array',
             'items.*.jumlah_diterima' => 'required|integer|min:0',
+            'items.*.status_checklist' => 'nullable|in:Sesuai,Kurang,Tidak Sesuai',
+            'items.*.catatan_checklist' => 'nullable|string|max:500',
         ]);
 
+        // Validasi bisnis per item sebelum menulis ke database
+        foreach ($validated['items'] as $detailId => $data) {
+            $detail = $distribusi->details->firstWhere('id', (int) $detailId);
+            if (! $detail) {
+                return back()->withInput()->with('error', 'Item distribusi tidak valid.');
+            }
+
+            $sudahDiterimaSebelumnya = (int) ($detail->jumlah_diterima ?? 0);
+            $sisaDiharapkan = max(0, (int) $detail->jumlah_dikirim - $sudahDiterimaSebelumnya);
+            $inputDiterima = (int) $data['jumlah_diterima'];
+            $statusChecklist = $data['status_checklist'] ?? ($inputDiterima === $sisaDiharapkan ? 'Sesuai' : 'Kurang');
+            $catatanItem = trim((string) ($data['catatan_checklist'] ?? ''));
+
+            if ($inputDiterima > $sisaDiharapkan) {
+                return back()->withInput()->with(
+                    'error',
+                    "Jumlah diterima untuk {$detail->voucher->nama_voucher} ({$inputDiterima} unit) tidak boleh melebihi sisa yang dikirim ({$sisaDiharapkan} unit)."
+                );
+            }
+
+            if ($statusChecklist === 'Sesuai' && $inputDiterima !== $sisaDiharapkan) {
+                return back()->withInput()->with(
+                    'error',
+                    "Item {$detail->voucher->nama_voucher} ditandai Sesuai, sehingga jumlah diterima harus {$sisaDiharapkan} unit."
+                );
+            }
+
+            if ($statusChecklist === 'Kurang' && $inputDiterima >= $sisaDiharapkan) {
+                return back()->withInput()->with(
+                    'error',
+                    "Item {$detail->voucher->nama_voucher} ditandai Kurang, sehingga jumlah diterima harus lebih kecil dari {$sisaDiharapkan} unit."
+                );
+            }
+
+            if (in_array($statusChecklist, ['Kurang', 'Tidak Sesuai'], true) && $catatanItem === '' && trim((string) ($validated['catatan_penerimaan'] ?? '')) === '') {
+                return back()->withInput()->with(
+                    'error',
+                    "Mohon isi catatan feedback untuk {$detail->voucher->nama_voucher} karena berstatus {$statusChecklist}."
+                );
+            }
+        }
+
         return DB::transaction(function () use ($distribusi, $validated) {
+            $adaMasalah = false;
+
             foreach ($validated['items'] as $detailId => $data) {
                 $detail = DistribusiDetail::where('distribusi_id', $distribusi->id)->findOrFail($detailId);
-                $diterima = (int) $data['jumlah_diterima'];
+                $sudahDiterimaSebelumnya = (int) ($detail->jumlah_diterima ?? 0);
+                $sisaDiharapkan = max(0, (int) $detail->jumlah_dikirim - $sudahDiterimaSebelumnya);
+                $inputDiterima = (int) $data['jumlah_diterima'];
+                $statusChecklist = $data['status_checklist'] ?? ($inputDiterima === $sisaDiharapkan ? 'Sesuai' : 'Kurang');
 
-                $detail->update(['jumlah_diterima' => $diterima]);
+                // Jika barang ditolak/dikembalikan (Tidak Sesuai), tidak ada tambahan stok masuk cabang
+                $tambahanStok = $statusChecklist === 'Tidak Sesuai' ? 0 : $inputDiterima;
+                $totalDiterima = $sudahDiterimaSebelumnya + $tambahanStok;
 
-                // Tambah stok cabang
-                $stokCabang = StokCabang::firstOrCreate([
-                    'cabang_id' => $distribusi->cabang_id,
-                    'voucher_id' => $detail->voucher_id,
-                ], ['stok' => 0]);
+                if ($totalDiterima < (int) $detail->jumlah_dikirim || $statusChecklist === 'Tidak Sesuai') {
+                    $adaMasalah = true;
+                }
 
-                $stokCabang->increment('stok', $diterima);
+                $detail->update([
+                    'jumlah_diterima' => $totalDiterima,
+                    'status_checklist' => $statusChecklist,
+                    'catatan_checklist' => $data['catatan_checklist'] ?? null,
+                ]);
+
+                if ($tambahanStok > 0) {
+                    $stokCabang = StokCabang::firstOrCreate([
+                        'cabang_id' => $distribusi->cabang_id,
+                        'voucher_id' => $detail->voucher_id,
+                    ], ['stok' => 0]);
+
+                    $stokCabang->increment('stok', $tambahanStok);
+                }
+            }
+
+            if ($adaMasalah) {
+                $distribusi->update([
+                    'status_penerimaan' => 'Menunggu Kekurangan',
+                    'catatan_penerimaan' => $validated['catatan_penerimaan'] ?? $distribusi->catatan_penerimaan,
+                ]);
+
+                ActivityLogger::log(
+                    modul: 'Distribusi',
+                    aksi: 'UPDATE',
+                    deskripsi: "Cabang {$distribusi->cabang->nama_cabang} melaporkan selisih/retur pada penerimaan {$distribusi->kode_distribusi}"
+                );
+
+                return redirect()->route('distribusi.show', $distribusi->id)
+                    ->with('success', 'Checklist penerimaan tersimpan. Stok fisik yang sesuai telah ditambahkan ke cabang, dan feedback kekurangan/retur diteruskan ke pusat.');
             }
 
             $distribusi->update([
                 'tanggal_diterima' => now(),
                 'status_penerimaan' => 'Sudah Diterima',
+                'catatan_penerimaan' => $validated['catatan_penerimaan'] ?? $distribusi->catatan_penerimaan,
+                'resolusi_selisih' => $distribusi->resolusi_selisih ?? 'Lengkap Sesuai Surat Jalan',
             ]);
 
             ActivityLogger::log(
                 modul: 'Distribusi',
                 aksi: 'UPDATE',
-                deskripsi: "Cabang {$distribusi->cabang->nama_cabang} mengonfirmasi penerimaan voucher {$distribusi->kode_distribusi}"
+                deskripsi: "Cabang {$distribusi->cabang->nama_cabang} mengonfirmasi penerimaan lengkap voucher {$distribusi->kode_distribusi}"
             );
 
             return redirect()->route('distribusi.show', $distribusi->id)
-                ->with('success', 'Penerimaan stok berhasil dikonfirmasi dan ditambahkan ke stok cabang.');
+                ->with('success', 'Penerimaan stok lengkap berhasil dikonfirmasi dan ditambahkan ke stok cabang.');
+        });
+    }
+
+    // Tindak lanjut pusat atas kekurangan atau barang tidak sesuai dari cabang
+    public function tindakLanjut(Request $request, $id)
+    {
+        abort_if(! auth()->user()->can('distribusi.kirim'), 403, 'Anda tidak memiliki hak akses untuk menindaklanjuti kekurangan distribusi.');
+
+        $distribusi = Distribusi::with('details.voucher')->findOrFail($id);
+
+        if ($distribusi->status_penerimaan !== 'Menunggu Kekurangan') {
+            return back()->with('error', 'Hanya distribusi berstatus Menunggu Kekurangan yang dapat ditindaklanjuti.');
+        }
+
+        $validated = $request->validate([
+            'aksi_tindak_lanjut' => 'required|in:kirim_susulan_tanpa_potong,kirim_susulan_potong_stok,kembalikan_ke_pusat,catat_hilang',
+        ]);
+
+        $aksi = $validated['aksi_tindak_lanjut'];
+
+        return DB::transaction(function () use ($distribusi, $aksi) {
+            if (in_array($aksi, ['kirim_susulan_tanpa_potong', 'kirim_susulan_potong_stok'], true)) {
+                if ($aksi === 'kirim_susulan_potong_stok') {
+                    foreach ($distribusi->details as $item) {
+                        $sisa = max(0, (int) $item->jumlah_dikirim - (int) ($item->jumlah_diterima ?? 0));
+                        if ($sisa <= 0) {
+                            continue;
+                        }
+
+                        $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $item->voucher_id], ['stok' => 0]);
+                        if ($stokPusat->stok < $sisa) {
+                            return back()->with('error', "Stok gudang pusat untuk voucher [{$item->voucher->nama_voucher}] tidak mencukupi untuk kirim susulan (Tersedia: {$stokPusat->stok}, Dibutuhkan: {$sisa}).");
+                        }
+
+                        $stokPusat->decrement('stok', $sisa);
+                    }
+                }
+
+                $distribusi->update([
+                    'status_penerimaan' => 'Pengiriman Susulan',
+                    'tanggal_pengiriman' => now(),
+                    'resolusi_selisih' => $aksi === 'kirim_susulan_tanpa_potong'
+                        ? 'Kirim Susulan (Barang Tertinggal di Gudang)'
+                        : 'Kirim Susulan (Ambil Stok Baru Pusat)',
+                ]);
+
+                ActivityLogger::log(
+                    modul: 'Distribusi',
+                    aksi: 'UPDATE',
+                    deskripsi: "Pusat mengirim susulan/pengganti untuk {$distribusi->kode_distribusi} ({$distribusi->resolusi_selisih})"
+                );
+
+                return redirect()->route('distribusi.show', $distribusi->id)
+                    ->with('success', 'Pengiriman susulan/pengganti telah diterbitkan. Menunggu konfirmasi checklist penerimaan dari cabang.');
+            }
+
+            // Penutupan selisih tanpa kirim susulan
+            if ($aksi === 'kembalikan_ke_pusat') {
+                foreach ($distribusi->details as $item) {
+                    $sisa = max(0, (int) $item->jumlah_dikirim - (int) ($item->jumlah_diterima ?? 0));
+                    if ($sisa > 0) {
+                        $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $item->voucher_id], ['stok' => 0]);
+                        $stokPusat->increment('stok', $sisa);
+                    }
+                }
+            }
+
+            $labelResolusi = $aksi === 'kembalikan_ke_pusat'
+                ? 'Ditutup (Sisa Dikembalikan ke Stok Pusat)'
+                : 'Ditutup (Selisih Dicatat Hilang/Rusak)';
+
+            $distribusi->update([
+                'status_penerimaan' => 'Sudah Diterima',
+                'tanggal_diterima' => now(),
+                'resolusi_selisih' => $labelResolusi,
+            ]);
+
+            ActivityLogger::log(
+                modul: 'Distribusi',
+                aksi: 'UPDATE',
+                deskripsi: "Pusat menutup selisih distribusi {$distribusi->kode_distribusi}: {$labelResolusi}"
+            );
+
+            return redirect()->route('distribusi.show', $distribusi->id)
+                ->with('success', "Selisih distribusi berhasil diselesaikan ({$labelResolusi}).");
         });
     }
 }
