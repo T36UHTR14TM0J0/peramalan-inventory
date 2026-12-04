@@ -521,6 +521,9 @@
 @endpush
 
 @section('content')
+@php
+    $fmtAlpha = fn ($val) => rtrim(rtrim(number_format((float) $val, 2, '.', ''), '0'), '.');
+@endphp
 <div class="peramalan-index-wrapper">
 
     <!-- 1. PAGE HEADER -->
@@ -734,7 +737,7 @@
                     @endif
                 </div>
                 <div class="kpi-subtext text-truncate" title="{{ $kategoriAkurasi }}">
-                    α = <strong>{{ number_format($alpha, 2) }}</strong> ({{ $alphaMode === 'auto' ? 'Otomatis' : 'Manual' }}) &middot; {{ $kategoriAkurasi }}
+                    α = <strong>{{ $fmtAlpha($alpha) }}</strong> ({{ $alphaMode === 'auto' ? 'Otomatis' : 'Manual' }}) &middot; {{ $kategoriAkurasi }}
                 </div>
             </div>
         </div>
@@ -774,7 +777,7 @@
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <label class="form-label small text-muted fw-bold mb-1" title="Pilih pencarian otomatis berdasarkan MAPE terkecil atau masukkan nilai Alpha (0.05 - 0.95) secara manual">
+                    <label class="form-label small text-muted fw-bold mb-1" title="Pilih pencarian otomatis berdasarkan MAPE terkecil atau masukkan nilai Alpha (0.1 - 0.9) secara manual">
                         KONSTANTA PEMULUSAN ALPHA (&alpha;)
                     </label>
                     <div class="input-group">
@@ -785,16 +788,16 @@
                         <input
                             type="number"
                             step="0.01"
-                            min="0.05"
-                            max="0.95"
+                            min="0.1"
+                            max="0.9"
                             name="alpha"
                             id="alphaValueInput"
-                            value="{{ number_format($alpha, 2, '.', '') }}"
-                            data-optimal="{{ number_format($optimalAlpha, 2, '.', '') }}"
+                            value="{{ $fmtAlpha($alpha) }}"
+                            data-optimal="{{ $fmtAlpha($optimalAlpha) }}"
                             class="form-control text-center fw-bold"
                             style="height: 38px; font-size: 12.5px; {{ $alphaMode === 'auto' ? 'background-color: #F1F5F9; color: #475569;' : '' }}"
                             {{ $alphaMode === 'auto' ? 'readonly' : '' }}
-                            title="Nilai Alpha antara 0.05 s/d 0.95"
+                            title="Nilai Alpha antara 0.1 s/d 0.9"
                         >
                     </div>
                 </div>
@@ -871,7 +874,7 @@
                             <div class="ses-step-badge">2</div>
                             <div class="ses-step-title">Pemulusan Eksponensial (&alpha;)</div>
                             <p class="ses-step-desc">
-                                Menghitung proyeksi periode berikutnya dengan bobot konstanta pemulusan <strong>&alpha; ({{ number_format($alpha, 2) }})</strong> terhadap penjualan aktual dan ramalan sebelumnya.
+                                Menghitung proyeksi periode berikutnya dengan bobot konstanta pemulusan <strong>&alpha; ({{ $fmtAlpha($alpha) }})</strong> terhadap penjualan aktual dan ramalan sebelumnya.
                             </p>
                             <div class="mt-2.5 pt-2 border-top small text-muted">
                                 Proyeksi F<sub>t+1</sub>: <strong class="text-primary">{{ number_format($nextPeriodForecast, 2, ',', '.') }} &approx; {{ number_format($finalPredictedDemand) }} Unit</strong>
@@ -950,7 +953,7 @@
                                     <i class="bi bi-grid-3x3-gap me-1"></i> Perbandingan Uji Konstanta Alpha (&alpha;) terhadap MAPE (Klik untuk uji manual):
                                 </span>
                                 <span class="small text-muted">
-                                    Optimal: <strong class="text-success">&alpha; = {{ number_format($optimalAlpha, 2) }} (MAPE {{ number_format($optimalMape, 2) }}%)</strong>
+                                    Optimal: <strong class="text-success">&alpha; = {{ $fmtAlpha($optimalAlpha) }} (MAPE {{ number_format($optimalMape, 2) }}%)</strong>
                                 </span>
                             </div>
                             <div class="alpha-grid-strip">
@@ -958,19 +961,17 @@
                                     @php
                                         $isOptimal = abs($cand['alpha'] - $optimalAlpha) < 0.001;
                                         $isSelected = abs($cand['alpha'] - $alpha) < 0.001;
-                                        $showPill = fmod(round($cand['alpha'] * 100), 10) == 0 || $isOptimal || $isSelected;
+                                        $candLabel = $fmtAlpha($cand['alpha']);
                                     @endphp
-                                    @if($showPill)
-                                        <button
-                                            type="button"
-                                            class="alpha-candidate-pill {{ $isOptimal ? 'is-optimal' : '' }} {{ $isSelected ? 'is-selected' : '' }} js-pick-alpha"
-                                            data-alpha="{{ number_format($cand['alpha'], 2, '.', '') }}"
-                                            title="Gunakan α = {{ number_format($cand['alpha'], 2) }} (Prediksi: {{ number_format($cand['next_forecast'], 2) }} Unit)"
-                                        >
-                                            <span class="fw-bold">&alpha; = {{ number_format($cand['alpha'], 2) }}{{ $isOptimal ? ' ★' : '' }}</span>
-                                            <span class="text-muted" style="font-size: 10px;">MAPE {{ number_format($cand['mape'], 1) }}%</span>
-                                        </button>
-                                    @endif
+                                    <button
+                                        type="button"
+                                        class="alpha-candidate-pill {{ $isOptimal ? 'is-optimal' : '' }} {{ $isSelected ? 'is-selected' : '' }} js-pick-alpha"
+                                        data-alpha="{{ $candLabel }}"
+                                        title="Gunakan α = {{ $candLabel }} (Prediksi: {{ number_format($cand['next_forecast'], 2) }} Unit)"
+                                    >
+                                        <span class="fw-bold">&alpha; = {{ $candLabel }}{{ $isOptimal ? ' ★' : '' }}</span>
+                                        <span class="text-muted" style="font-size: 10px;">MAPE {{ number_format($cand['mape'], 1) }}%</span>
+                                    </button>
                                 @endforeach
                             </div>
                         </div>
@@ -1099,7 +1100,7 @@
                 @if(count($peramalanData) > 0)
                     <tfoot>
                         <tr>
-                            <th colspan="3" class="text-end fw-bold">Rata-Rata Deret Waktu &amp; MAPE (&alpha; = {{ number_format($alpha, 2) }}):</th>
+                            <th colspan="3" class="text-end fw-bold">Rata-Rata Deret Waktu &amp; MAPE (&alpha; = {{ $fmtAlpha($alpha) }}):</th>
                             <th class="text-end fw-bold text-dark">
                                 {{ number_format(collect($peramalanData)->avg('aktual'), 0) }} Unit/Mgg
                             </th>
@@ -1158,7 +1159,7 @@
             alphaModeSelect.addEventListener('change', function () {
                 if (this.value === 'auto') {
                     alphaValueInput.readOnly = true;
-                    alphaValueInput.value = alphaValueInput.dataset.optimal || '0.20';
+                    alphaValueInput.value = alphaValueInput.dataset.optimal || '0.2';
                     alphaValueInput.style.backgroundColor = '#F1F5F9';
                     alphaValueInput.style.color = '#475569';
                 } else {
@@ -1206,7 +1207,7 @@
                             fill: false
                         },
                         {
-                            label: 'Peramalan SES (F_t, α = {{ number_format($alpha, 2) }})',
+                            label: 'Peramalan SES (F_t, α = {{ rtrim(rtrim(number_format((float) $alpha, 2, '.', ''), '0'), '.') }})',
                             data: chartData.ses,
                             borderColor: '#059669',
                             backgroundColor: 'rgba(5, 150, 105, 0.08)',

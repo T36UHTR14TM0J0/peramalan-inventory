@@ -106,11 +106,14 @@ test('rumus matematis single exponential smoothing dan mape dihitung secara akur
     $service = app(ForecastingService::class);
     $result = $service->analyze($voucher->id, 'pusat', 0.20, 'manual', 3);
 
-    expect($result['alpha'])->toBe(0.20)
+    expect($result['alpha'])->toBe(0.2)
         ->and($result['alpha_mode'])->toBe('manual')
+        ->and($result['ses_summary']['mode_label'])->toBe('Manual Pilihan Pengguna (α = 0.2)')
         ->and($result['ses_next_forecast'])->toBe(105.20)
         ->and($result['final_predicted_demand'])->toBe(105)
-        ->and($result['mape_average'])->toBe(11.06);
+        ->and($result['mape_average'])->toBe(11.06)
+        ->and(array_column($result['grid_search']['evaluated_alphas'], 'alpha'))
+        ->toBe([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]);
 });
 
 test('peramalan menangani kalkulasi dengan fallback aman saat data histori kosong', function () {

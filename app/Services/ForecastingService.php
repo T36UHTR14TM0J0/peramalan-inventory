@@ -54,7 +54,7 @@ class ForecastingService
         // 2. Hitung sisa stok fisik saat ini sesuai cakupan lokasi
         $currentStock = $this->calculateCurrentStock($voucherId, $cabangId);
 
-        // 3. Evaluasi Grid Search konstanta pemulusan Alpha (0.05 s/d 0.95) berdasarkan MAPE terkecil
+        // 3. Evaluasi Grid Search konstanta pemulusan Alpha (0.1 s/d 0.9) berdasarkan MAPE terkecil
         $gridSearch = $this->findOptimalAlpha($histori);
         $optimalAlpha = $gridSearch['optimal_alpha'];
         $optimalMape = $gridSearch['min_mape'];
@@ -62,7 +62,9 @@ class ForecastingService
         if ($alphaMode === 'auto') {
             $selectedAlpha = $optimalAlpha;
         } else {
-            $selectedAlpha = ($alpha > 0 && $alpha < 1) ? round($alpha, 2) : 0.20;
+            $selectedAlpha = ($alpha > 0 && $alpha < 1)
+                ? max(0.1, min(0.9, round($alpha, 2)))
+                : 0.2;
         }
 
         // 4. Kalkulasi deret Single Exponential Smoothing (SES) & evaluasi galat MAPE
@@ -230,24 +232,24 @@ class ForecastingService
     }
 
     /**
-     * Grid Search evaluasi konstanta Alpha (0.05 s/d 0.95 dengan step 0.05) untuk mencari MAPE terkecil.
+     * Grid Search evaluasi konstanta Alpha (0.1 s/d 0.9 dengan step 0.1) untuk mencari MAPE terkecil.
      */
     public function findOptimalAlpha(Collection $histori): array
     {
         if ($histori->count() < 2) {
             return [
-                'optimal_alpha' => 0.20,
+                'optimal_alpha' => 0.2,
                 'min_mape' => 0.0,
                 'evaluated_alphas' => [],
             ];
         }
 
-        $bestAlpha = 0.20;
+        $bestAlpha = 0.2;
         $minMape = PHP_FLOAT_MAX;
         $evaluated = [];
 
-        for ($step = 1; $step <= 19; $step++) {
-            $candidateAlpha = round($step * 0.05, 2);
+        for ($step = 1; $step <= 9; $step++) {
+            $candidateAlpha = round($step * 0.1, 2);
             $ses = $this->calculateSesSeries($histori, $candidateAlpha);
             $mape = $ses['mape_average'];
 
@@ -457,7 +459,8 @@ class ForecastingService
         int $suggestedOrderQty
     ): array {
         $voucherName = $voucher?->nama_voucher ?? 'Voucher';
-        $alphaFormatted = number_format($selectedAlpha, 2);
+        $alphaFormatted = $this->formatAlpha($selectedAlpha);
+        $optimalFormatted = $this->formatAlpha($optimalAlpha);
         $modeLabel = $alphaMode === 'auto'
             ? "Otomatis / Optimal MAPE (α = {$alphaFormatted})"
             : "Manual Pilihan Pengguna (α = {$alphaFormatted})";
@@ -483,8 +486,8 @@ class ForecastingService
         }
 
         $parameterNote = $alphaMode === 'auto'
-            ? "Konstanta α = {$alphaFormatted} dipilih secara otomatis melalui evaluasi Grid Search (0.05–0.95) karena menghasilkan tingkat kesalahan MAPE terendah sebesar {$mapeAverage}% ({$kategoriAkurasi})."
-            : "Perhitungan menggunakan konstanta manual α = {$alphaFormatted} dengan MAPE {$mapeAverage}% ({$kategoriAkurasi}). Sebagai pembanding statistik, nilai α paling optimal pada data ini adalah ".number_format($optimalAlpha, 2).'.';
+            ? "Konstanta α = {$alphaFormatted} dipilih secara otomatis melalui evaluasi Grid Search (0.1–0.9) karena menghasilkan tingkat kesalahan MAPE terendah sebesar {$mapeAverage}% ({$kategoriAkurasi})."
+            : "Perhitungan menggunakan konstanta manual α = {$alphaFormatted} dengan MAPE {$mapeAverage}% ({$kategoriAkurasi}). Sebagai pembanding statistik, nilai α paling optimal pada data ini adalah {$optimalFormatted}.";
 
         return [
             'method_label' => 'Single Exponential Smoothing (SES)',
@@ -594,5 +597,13 @@ class ForecastingService
             'safety_stock' => $safetyStockData,
             'reorder_point' => $ropData,
         ];
+    }
+
+    /**
+     * Format tampilan Alpha tanpa angka nol berlebih di belakang koma (contoh: 0.10 -> 0.1, 0.25 -> 0.25).
+     */
+    protected function formatAlpha(float $alpha): string
+    {
+        return rtrim(rtrim(number_format($alpha, 2, '.', ''), '0'), '.');
     }
 }
