@@ -693,17 +693,6 @@
          KIRI: HERO ENTERPRISE & INVENTORY OVERVIEW (CLEAN & MINIMALIST)
          ============================================== -->
     <div class="auth-hero">
-        <!-- Brand Top -->
-        <div class="hero-brand">
-            <div class="hero-logo-box">
-                <img src="{{ asset('images/logo-wijaya.png') }}" alt="Logo Wijaya Inventory">
-            </div>
-            <div>
-                <div class="hero-brand-name">WIJAYA INVENTORY</div>
-                <div class="hero-brand-tag">Sistem Manajemen &amp; Peramalan Inventori</div>
-            </div>
-        </div>
-
         <!-- Center Visual (Rapi & Minimalis tanpa deskripsi panjang) -->
         <div class="hero-main-content" style="text-align: center; margin: auto; max-width: 380px;">
             <div style="width: 96px; height: 96px; margin: 0 auto 22px; background: rgba(255, 255, 255, 0.96); border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.18);">
