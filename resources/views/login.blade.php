@@ -700,69 +700,22 @@
             </div>
             <div>
                 <div class="hero-brand-name">WIJAYA INVENTORY</div>
-                <div class="hero-brand-tag">Sistem Manajemen & Peramalan Inventori</div>
+                <div class="hero-brand-tag">Sistem Manajemen &amp; Peramalan Inventori</div>
             </div>
         </div>
 
-        <!-- Center Value Proposition -->
-        <div class="hero-main-content">
-            <div class="hero-badge-pill">
-                <i class="bi bi-stars"></i>
-                <span>Platform Terpadu Multi-Cabang</span>
+        <!-- Center Visual (Rapi & Minimalis tanpa deskripsi panjang) -->
+        <div class="hero-main-content" style="text-align: center; margin: auto; max-width: 380px;">
+            <div style="width: 96px; height: 96px; margin: 0 auto 22px; background: rgba(255, 255, 255, 0.96); border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.18);">
+                <img src="{{ asset('images/logo-wijaya.png') }}" alt="Logo Wijaya Inventory" style="max-width: 100%; max-height: 100%; object-fit: contain;">
             </div>
-
-            <h1 class="hero-title">
-                Kelola Stok & Distribusi <br>
-                <span class="gradient-text">Lebih Cepat dan Akurat.</span>
+            <h1 class="hero-title" style="font-size: clamp(24px, 3.2vh, 30px); margin-bottom: 8px;">
+                WIJAYA <span class="gradient-text">INVENTORY</span>
             </h1>
-
-            <p class="hero-subtitle">
-                Solusi cerdas terintegrasi untuk pemantauan stok real-time, koordinasi distribusi antar-cabang, serta peramalan kebutuhan voucher berbasis analitik.
+            <div style="width: 48px; height: 3px; background: linear-gradient(90deg, #38BDF8, #818CF8); border-radius: 999px; margin: 0 auto 12px;"></div>
+            <p style="font-size: 13px; color: #94A3B8; letter-spacing: 0.3px;">
+                Portal Operasional Pusat &amp; Cabang
             </p>
-
-            <!-- Sleek Analytics Preview Card (Minimalist Widget) -->
-            <div class="hero-preview-card">
-                <div class="hero-preview-header">
-                    <div class="hero-preview-label">
-                        <i class="bi bi-activity text-info"></i>
-                        <span>Ringkasan Eksekutif Sistem</span>
-                    </div>
-                    <div class="hero-preview-status">
-                        <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
-                        <span>Sistem Aktif</span>
-                    </div>
-                </div>
-                <div class="hero-preview-metrics">
-                    <div class="preview-metric-item">
-                        <div class="preview-metric-value text-info">Auto-Tuned</div>
-                        <div class="preview-metric-label">Peramalan SES</div>
-                    </div>
-                    <div class="preview-metric-item">
-                        <div class="preview-metric-value text-white">Multi-Cabang</div>
-                        <div class="preview-metric-label">Sinkronisasi Stok</div>
-                    </div>
-                    <div class="preview-metric-item">
-                        <div class="preview-metric-value text-success">Terkendali</div>
-                        <div class="preview-metric-label">Siklus Distribusi</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Minimalist Benefits -->
-            <div class="hero-benefit-list">
-                <div class="hero-benefit-item">
-                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
-                    <span>Monitoring persediaan gudang pusat dan outlet cabang secara transparan</span>
-                </div>
-                <div class="hero-benefit-item">
-                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
-                    <span>Kalkulasi otomatis Lead Time, Reorder Point (ROP), dan evaluasi MAPE</span>
-                </div>
-                <div class="hero-benefit-item">
-                    <div class="hero-benefit-icon"><i class="bi bi-check2"></i></div>
-                    <span>Hak akses berbasis peran (RBAC) lengkap dengan jejak audit aktivitas</span>
-                </div>
-            </div>
         </div>
 
         <!-- Footer Hero -->
