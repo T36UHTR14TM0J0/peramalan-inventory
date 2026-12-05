@@ -90,7 +90,8 @@ class PenjualanController extends Controller
 
         $validated = $request->validate([
             'tanggal_penjualan' => 'required|date',
-            'metode_pembayaran' => 'nullable|string',
+            'metode_pembayaran' => 'nullable|string|max:50',
+            'jumlah_bayar' => 'nullable|integer|min:0',
             'catatan' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.voucher_id' => 'required|exists:vouchers,id',
@@ -125,11 +126,21 @@ class PenjualanController extends Controller
                 }
             }
 
-            // 2. Simpan Header Penjualan
+            // 2. Hitung Total, Validasi Pembayaran & Simpan Header Penjualan
             $total = 0;
             foreach ($validated['items'] as $item) {
                 $total += $item['jumlah'] * $item['harga_jual'];
             }
+
+            $jumlahBayar = array_key_exists('jumlah_bayar', $validated) && $validated['jumlah_bayar'] !== null
+                ? (int) $validated['jumlah_bayar']
+                : $total;
+
+            if ($jumlahBayar < $total) {
+                return back()->withInput()->with('error', 'Nominal uang bayar (Rp '.number_format($jumlahBayar, 0, ',', '.').') kurang dari total penjualan (Rp '.number_format($total, 0, ',', '.').').');
+            }
+
+            $kembalian = $jumlahBayar - $total;
 
             $penjualan = Penjualan::create([
                 'kode_penjualan' => $kode,
@@ -138,7 +149,9 @@ class PenjualanController extends Controller
                 'cabang_id' => $isPusat ? null : $user->cabang_id,
                 'user_id' => $user?->id ?? 1,
                 'total_penjualan' => $total,
-                'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Internal',
+                'jumlah_bayar' => $jumlahBayar,
+                'kembalian' => $kembalian,
+                'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Tunai',
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
@@ -170,7 +183,7 @@ class PenjualanController extends Controller
                 perubahan: ['kode' => $kode, 'total' => $total, 'tipe' => $penjualan->tipe_penjualan]
             );
 
-            return redirect()->route('penjualan.index')
+            return redirect()->route('penjualan.struk', $penjualan->id)
                 ->with('success', "Transaksi penjualan {$kode} berhasil disimpan dan stok telah otomatis terpotong.");
         });
     }
@@ -188,5 +201,20 @@ class PenjualanController extends Controller
         }
 
         return view('penjualans.show', compact('penjualan', 'user'));
+    }
+
+    // Menampilkan halaman cetak struk standar Point of Sale (POS)
+    public function struk($id)
+    {
+        abort_if(! auth()->user()->can('penjualan.view'), 403, 'Anda tidak memiliki hak akses untuk mencetak struk transaksi penjualan.');
+
+        $penjualan = Penjualan::with(['cabang', 'kasir', 'details.voucher.provider'])->findOrFail($id);
+        $user = auth()->user();
+
+        if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id && $penjualan->cabang_id !== $user->cabang_id) {
+            abort(403, 'Anda hanya dapat mencetak struk transaksi penjualan cabang Anda.');
+        }
+
+        return view('penjualans.struk', compact('penjualan', 'user'));
     }
 }

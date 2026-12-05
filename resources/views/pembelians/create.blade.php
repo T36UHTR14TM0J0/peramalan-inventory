@@ -184,7 +184,7 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-2 mb-2">
                 <div>
                     <h6 class="fw-bold text-slate-900 mb-0">Rincian Item Voucher yang Dibeli</h6>
-                    <small class="text-muted">Pilih produk voucher, kuantitas unit restock, dan harga beli modal per unit.</small>
+                    <small class="text-muted">Pilih produk voucher, kuantitas unit restock, dan harga beli satuan (otomatis memperbarui harga modal master voucher).</small>
                 </div>
                 <button type="button" class="btn-kelola-provider" onclick="addItemRow()">
                     <i class="bi bi-plus-circle-fill me-1"></i>

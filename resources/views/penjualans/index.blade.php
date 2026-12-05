@@ -97,7 +97,7 @@
         background: #FFFFFF;
         box-shadow: -3px 0 6px rgba(0, 0, 0, 0.03);
         z-index: 2;
-        width: 90px;
+        width: 115px;
         text-align: center;
     }
     .table-modern tbody tr:hover .col-aksi { background-color: #F8FAFC; }
@@ -120,6 +120,27 @@
         background: #2563EB;
         color: #FFFFFF;
         border-color: #2563EB;
+        transform: translateY(-1px);
+    }
+
+    .btn-action-print {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        background: #ECFDF5;
+        color: #059669;
+        border: 1px solid #A7F3D0;
+        transition: all 0.15s ease;
+        text-decoration: none;
+    }
+    .btn-action-print:hover {
+        background: #059669;
+        color: #FFFFFF;
+        border-color: #059669;
         transform: translateY(-1px);
     }
 
@@ -312,9 +333,14 @@
                                 Rp {{ number_format($pj->total_penjualan, 0, ',', '.') }}
                             </td>
                             <td class="col-aksi">
-                                <a href="{{ route('penjualan.show', $pj->id) }}" class="btn-action-view" title="Lihat Rincian Penjualan">
-                                    <i class="bi bi-eye"></i>
-                                </a>
+                                <div class="d-inline-flex align-items-center justify-content-center gap-1">
+                                    <a href="{{ route('penjualan.show', $pj->id) }}" class="btn-action-view" title="Lihat Rincian Penjualan">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('penjualan.struk', $pj->id) }}" target="_blank" class="btn-action-print" title="Cetak Struk POS">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

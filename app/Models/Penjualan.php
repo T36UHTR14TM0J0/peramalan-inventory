@@ -18,6 +18,8 @@ class Penjualan extends Model
         'cabang_id',
         'user_id',
         'total_penjualan',
+        'jumlah_bayar',
+        'kembalian',
         'metode_pembayaran',
         'catatan',
     ];
@@ -25,6 +27,8 @@ class Penjualan extends Model
     protected $casts = [
         'tanggal_penjualan' => 'datetime',
         'total_penjualan' => 'integer',
+        'jumlah_bayar' => 'integer',
+        'kembalian' => 'integer',
     ];
 
     public function cabang(): BelongsTo

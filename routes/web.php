@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/penjualan/tambah', [PenjualanController::class, 'create'])->name('penjualan.create');
     Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
     Route::get('/penjualan/{id}', [PenjualanController::class, 'show'])->name('penjualan.show');
+    Route::get('/penjualan/{id}/struk', [PenjualanController::class, 'struk'])->name('penjualan.struk');
 
     // 8. Peramalan (Forecasting)
     Route::get('/peramalan', [PeramalanController::class, 'index'])->name('peramalan.index');

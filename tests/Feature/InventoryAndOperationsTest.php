@@ -46,6 +46,7 @@ test('transaksi pembelian dari pemasok menambah persediaan stok pusat otomatis',
     expect($stokAkhir)->toBe($stokAwal + 100);
 
     expect(Pembelian::where('pemasok_id', $pemasok->id)->latest('id')->first()->total_pembelian)->toBe(4500000);
+    expect($voucher->fresh()->harga_modal)->toBe(45000);
 });
 
 test('siklus lengkap distribusi: pengajuan cabang -> persetujuan pusat -> kirim -> terima fisik', function () {
@@ -139,10 +140,10 @@ test('penjualan langsung pusat memotong stok gudang pusat', function () {
         ],
     ]);
 
-    $response->assertRedirect(route('penjualan.index'));
+    $penjualan = Penjualan::latest('id')->first();
+    $response->assertRedirect(route('penjualan.struk', $penjualan->id));
 
     expect(StokPusat::where('voucher_id', $voucher->id)->first()->stok)->toBe(45);
-    $penjualan = Penjualan::latest('id')->first();
     expect($penjualan->tipe_penjualan)->toBe('Pusat')
         ->and($penjualan->cabang_id)->toBeNull();
 });
@@ -168,10 +169,10 @@ test('penjualan di cabang memotong stok cabang yang bersangkutan', function () {
         ],
     ]);
 
-    $response->assertRedirect(route('penjualan.index'));
+    $penjualan = Penjualan::latest('id')->first();
+    $response->assertRedirect(route('penjualan.struk', $penjualan->id));
 
     expect(StokCabang::where('cabang_id', $cabang->id)->where('voucher_id', $voucher->id)->first()->stok)->toBe(26);
-    $penjualan = Penjualan::latest('id')->first();
     expect($penjualan->tipe_penjualan)->toBe('Cabang')
         ->and($penjualan->cabang_id)->toBe($cabang->id);
 });
@@ -213,4 +214,75 @@ test('admin pusat dapat mengakses dan memfilter stok gudang pusat', function () 
     $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'aman']))->assertOk();
     $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'menipis']))->assertOk();
     $this->actingAs($admin)->get(route('stok-pusat.index', ['status' => 'habis']))->assertOk();
+});
+
+test('cetak struk penjualan menampilkan format standar POS dan membatasi akses cabang lain', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $voucher = Voucher::first();
+
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 20]);
+
+    // Simpan dengan uang bayar Rp 100.000 untuk total Rp 60.000 -> kembalian Rp 40.000
+    $storeResponse = $this->actingAs($admin)->post(route('penjualan.store'), [
+        'tanggal_penjualan' => now()->toDateTimeString(),
+        'metode_pembayaran' => 'Tunai',
+        'jumlah_bayar' => 100000,
+        'catatan' => 'Pembeli counter utama',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 2,
+                'harga_jual' => 30000,
+            ],
+        ],
+    ]);
+
+    $penjualanPusat = Penjualan::latest('id')->first();
+    $storeResponse->assertRedirect(route('penjualan.struk', $penjualanPusat->id));
+
+    expect($penjualanPusat->jumlah_bayar)->toBe(100000)
+        ->and($penjualanPusat->kembalian)->toBe(40000);
+
+    $this->actingAs($admin)->get(route('penjualan.index'))
+        ->assertOk()
+        ->assertSee(route('penjualan.struk', $penjualanPusat->id));
+
+    $this->actingAs($admin)->get(route('penjualan.show', $penjualanPusat->id))
+        ->assertOk()
+        ->assertSee(route('penjualan.struk', $penjualanPusat->id))
+        ->assertSee('Rp 100.000')
+        ->assertSee('Rp 40.000');
+
+    $this->actingAs($admin)->get(route('penjualan.struk', $penjualanPusat->id))
+        ->assertOk()
+        ->assertSee('WIJAYA INVENTORY')
+        ->assertSee('No. Struk')
+        ->assertSee($penjualanPusat->kode_penjualan)
+        ->assertSee($voucher->nama_voucher)
+        ->assertSee('Rp 60.000')
+        ->assertSee('Rp 100.000')
+        ->assertSee('KEMBALIAN')
+        ->assertSee('Rp 40.000')
+        ->assertSee('TERIMA KASIH');
+
+    // Validasi uang bayar kurang dari total ditolak
+    $this->actingAs($admin)->post(route('penjualan.store'), [
+        'tanggal_penjualan' => now()->toDateTimeString(),
+        'metode_pembayaran' => 'Tunai',
+        'jumlah_bayar' => 10000,
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 2,
+                'harga_jual' => 30000,
+            ],
+        ],
+    ])->assertSessionHas('error');
+
+    // Karyawan cabang tidak boleh mencetak struk transaksi Pusat / cabang lain
+    $this->actingAs($karyawan)->get(route('penjualan.struk', $penjualanPusat->id))
+        ->assertForbidden();
 });

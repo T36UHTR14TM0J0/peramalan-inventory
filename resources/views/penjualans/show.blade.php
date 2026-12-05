@@ -105,10 +105,16 @@
         icon="bi-file-text-fill"
         category="Transaksi & Logistik"
     >
-        <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
-            <i class="bi bi-arrow-left"></i>
-            <span>Kembali ke Riwayat</span>
-        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="{{ route('penjualan.struk', $penjualan->id) }}" target="_blank" class="btn-primary-gradient">
+                <i class="bi bi-printer-fill"></i>
+                <span>Cetak Struk POS</span>
+            </a>
+            <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
+                <i class="bi bi-arrow-left"></i>
+                <span>Kembali ke Riwayat</span>
+            </a>
+        </div>
     </x-page-header>
 
     <!-- METADATA INFORMATION CARDS -->
@@ -209,6 +215,10 @@
                     @endforeach
                 </tbody>
                 <tfoot>
+                    @php
+                        $bayarNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->jumlah_bayar : $penjualan->total_penjualan;
+                        $kembalianNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->kembalian : 0;
+                    @endphp
                     <tr style="background: #F8FAFC;">
                         <th colspan="3" class="text-end fw-bold text-slate-700 py-3">Total Kuantitas:</th>
                         <th class="text-center fw-extrabold text-primary py-3 fs-6">
@@ -217,6 +227,20 @@
                         <th class="text-end fw-bold text-slate-700 py-3">Grand Total Penjualan:</th>
                         <th class="text-end fw-extrabold text-success py-3 fs-5">
                             Rp {{ number_format($penjualan->total_penjualan, 0, ',', '.') }}
+                        </th>
+                    </tr>
+                    <tr style="background: #FFFFFF;">
+                        <th colspan="4" class="text-end text-muted py-2">Metode Pembayaran:</th>
+                        <th class="text-end fw-semibold text-slate-700 py-2">{{ $penjualan->metode_pembayaran ?? 'Tunai' }}:</th>
+                        <th class="text-end fw-bold text-slate-900 py-2">
+                            Rp {{ number_format($bayarNominal, 0, ',', '.') }}
+                        </th>
+                    </tr>
+                    <tr style="background: #ECFDF5;">
+                        <th colspan="4"></th>
+                        <th class="text-end fw-bold text-success py-2">Kembalian:</th>
+                        <th class="text-end fw-extrabold text-success py-2 fs-6">
+                            Rp {{ number_format($kembalianNominal, 0, ',', '.') }}
                         </th>
                     </tr>
                 </tfoot>
@@ -228,6 +252,10 @@
                 <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
                     <i class="bi bi-arrow-left"></i>
                     <span>Kembali ke Riwayat Penjualan</span>
+                </a>
+                <a href="{{ route('penjualan.struk', $penjualan->id) }}" target="_blank" class="btn-primary-gradient">
+                    <i class="bi bi-printer-fill"></i>
+                    <span>Cetak Struk POS</span>
                 </a>
             </div>
         </x-slot:footer>

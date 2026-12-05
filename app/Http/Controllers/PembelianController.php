@@ -102,28 +102,52 @@ class PembelianController extends Controller
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
-            // Simpan detail dan tambah stok pusat
+            // Simpan detail, tambah stok pusat, dan perbarui harga modal voucher
+            $hargaModalDiperbarui = [];
             foreach ($validated['items'] as $item) {
-                $subtotal = $item['jumlah'] * $item['harga_beli'];
+                $hargaBeli = (int) $item['harga_beli'];
+                $subtotal = $item['jumlah'] * $hargaBeli;
 
                 PembelianDetail::create([
                     'pembelian_id' => $pembelian->id,
                     'voucher_id' => $item['voucher_id'],
                     'jumlah' => $item['jumlah'],
-                    'harga_beli' => $item['harga_beli'],
+                    'harga_beli' => $hargaBeli,
                     'subtotal' => $subtotal,
                 ]);
 
                 // Tambah stok pusat
                 $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $item['voucher_id']], ['stok' => 0]);
                 $stokPusat->increment('stok', $item['jumlah']);
+
+                // Otomatis perbarui harga modal voucher mengikuti harga beli satuan terbaru
+                $voucher = Voucher::find($item['voucher_id']);
+                if ($voucher && $voucher->harga_modal !== $hargaBeli) {
+                    $hargaModalLama = $voucher->harga_modal;
+                    $voucher->update(['harga_modal' => $hargaBeli]);
+                    $hargaModalDiperbarui[] = [
+                        'voucher_id' => $voucher->id,
+                        'nama_voucher' => $voucher->nama_voucher,
+                        'harga_modal_lama' => $hargaModalLama,
+                        'harga_modal_baru' => $hargaBeli,
+                    ];
+                }
+            }
+
+            $perubahan = [
+                'kode' => $kode,
+                'total' => $total,
+                'items_count' => count($validated['items']),
+            ];
+            if ($hargaModalDiperbarui !== []) {
+                $perubahan['harga_modal_diperbarui'] = $hargaModalDiperbarui;
             }
 
             ActivityLogger::log(
                 modul: 'Pembelian',
                 aksi: 'CREATE',
                 deskripsi: "Mencatat pembelian restock {$kode} senilai Rp ".number_format($total, 0, ',', '.'),
-                perubahan: ['kode' => $kode, 'total' => $total, 'items_count' => count($validated['items'])]
+                perubahan: $perubahan
             );
 
             return redirect()->route('pembelian.index')
