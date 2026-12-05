@@ -1057,13 +1057,13 @@
             <table class="table modern-report-table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th style="width: 55px;" class="text-center">NO</th>
-                        <th class="text-start" style="min-width: 150px;">Periode Waktu</th>
-                        <th class="text-center" style="min-width: 140px;">Tanggal Mulai</th>
-                        <th class="text-end" style="min-width: 150px;">Penjualan Aktual (A<sub>t</sub>)</th>
-                        <th class="text-end" style="min-width: 160px;">Peramalan SES (F<sub>t</sub>)</th>
-                        <th class="text-end" style="min-width: 150px;">Galat Absolut |A<sub>t</sub> - F<sub>t</sub>|</th>
-                        <th class="text-center" style="min-width: 160px;">Galat Persentase (APE)</th>
+                        <th style="width: 55px; white-space: nowrap;" class="text-center">NO</th>
+                        <th class="text-start" style="min-width: 140px; white-space: nowrap;">Periode Waktu</th>
+                        <th class="text-center" style="min-width: 130px; white-space: nowrap;">Tanggal Mulai</th>
+                        <th class="text-end" style="min-width: 170px; white-space: nowrap;">Penjualan Aktual (A<sub>t</sub>)</th>
+                        <th class="text-end" style="min-width: 165px; white-space: nowrap;">Peramalan SES (F<sub>t</sub>)</th>
+                        <th class="text-end" style="min-width: 175px; white-space: nowrap;">Galat Absolut |A<sub>t</sub> - F<sub>t</sub>|</th>
+                        <th class="text-center" style="min-width: 175px; white-space: nowrap;">Galat Persentase (APE)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1082,10 +1082,10 @@
                                 {{ number_format($row['aktual'], 0) }} Unit
                             </td>
                             <td class="text-end fw-bold text-primary">
-                                {{ number_format($row['forecast'], 2) }} Unit
+                                {{ number_format(round($row['forecast']), 0, ',', '.') }} Unit
                             </td>
                             <td class="text-end text-muted">
-                                {{ !empty($row['is_initial']) ? '—' : number_format($row['error'], 2) }}
+                                {{ !empty($row['is_initial']) ? '—' : number_format(round($row['error']), 0, ',', '.') }}
                             </td>
                             <td class="text-center">
                                 @if(!empty($row['is_initial']))
@@ -1124,10 +1124,10 @@
                                 {{ number_format(collect($peramalanData)->avg('aktual'), 0) }} Unit/Mgg
                             </th>
                             <th class="text-end fw-bold text-primary">
-                                {{ number_format(collect($peramalanData)->avg('forecast'), 2) }} Unit
+                                {{ number_format(round(collect($peramalanData)->avg('forecast')), 0, ',', '.') }} Unit
                             </th>
                             <th class="text-end text-muted">
-                                {{ count($peramalanData) > 1 ? number_format(collect($peramalanData)->slice(1)->avg('error'), 2) : '0.00' }}
+                                {{ count($peramalanData) > 1 ? number_format(round(collect($peramalanData)->slice(1)->avg('error')), 0, ',', '.') : '0' }}
                             </th>
                             <th class="text-center">
                                 @if(count($peramalanData) >= 2)
