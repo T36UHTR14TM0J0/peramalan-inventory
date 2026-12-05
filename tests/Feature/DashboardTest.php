@@ -52,6 +52,7 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
     $this->actingAs($owner)->get('/owner')
         ->assertOk()
         ->assertSee('ownerFinancialBarChart')
+        ->assertSee('ownerPenjualanSummaryBarChart')
         ->assertSee('ownerProviderPieChart')
         ->assertSee('ownerCabangRankBarChart')
         ->assertSee('ownerDailyLineChart')
@@ -64,6 +65,7 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
     $this->actingAs($admin)->get('/Admin')
         ->assertOk()
         ->assertSee('pusatLogistikBarChart')
+        ->assertSee('pusatPenjualanSummaryBarChart')
         ->assertSee('pusatDistribusiDonutChart')
         ->assertSee('pusatCabangDistBarChart')
         ->assertSee('pusatStokProviderPieChart')
@@ -74,6 +76,8 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
     $this->actingAs($karyawan)->get('/karyawan')
         ->assertOk()
         ->assertSee('cabangHarianBarChart')
+        ->assertSee('cabangPenjualanSummaryBarChart')
+        ->assertSee('cabangMetodeBayarChart')
         ->assertSee('cabangProviderPieChart')
         ->assertSee('cabangTopVoucherBarChart')
         ->assertSee('Tren Penjualan Cabang (7 Hari Terakhir)')
@@ -99,4 +103,37 @@ test('warna grafik komposisi stok cabang per operator mengikuti warna master pro
     $this->actingAs($karyawan)->get('/karyawan')
         ->assertOk()
         ->assertSee('#A855F7', false);
+});
+
+test('filter global dashboard berfungsi di perspektif owner, pusat, dan cabang', function () {
+    $this->withoutVite();
+
+    $owner = User::where('email', 'owner@wijaya.test')->first();
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $provider = JenisProvider::first();
+
+    // Owner: filter bulan, tahun, cabang_id=pusat, provider_id
+    $this->actingAs($owner)->get('/owner?bulan=11&tahun=2026&cabang_id=pusat&provider_id='.$provider->id)
+        ->assertOk()
+        ->assertSee('dashboardFilterForm')
+        ->assertSee('LOKASI / CABANG');
+
+    // Pusat: filter bulan, tahun, cabang_id, provider_id
+    $this->actingAs($admin)->get('/Admin?bulan=12&tahun=2026&cabang_id='.$karyawan->cabang_id.'&provider_id='.$provider->id)
+        ->assertOk()
+        ->assertSee('dashboardFilterForm')
+        ->assertSee('OPERATOR / PROVIDER');
+
+    // Cabang: filter bulan, tahun, provider_id (tanpa dropdown pilih cabang lain)
+    $this->actingAs($karyawan)->get('/karyawan?bulan=12&tahun=2026&provider_id='.$provider->id)
+        ->assertOk()
+        ->assertSee('dashboardFilterForm')
+        ->assertDontSee('LOKASI / CABANG');
+
+    // Semua Bulan & Semua Tahun
+    $this->actingAs($owner)->get('/owner?bulan=&tahun=')
+        ->assertOk()
+        ->assertSee('-- Semua Bulan --')
+        ->assertSee('-- Semua Tahun --');
 });

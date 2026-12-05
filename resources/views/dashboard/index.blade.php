@@ -151,6 +151,73 @@
     </div>
 </div>
 
+<!-- FILTER GLOBAL DASHBOARD (OWNER, PUSAT, CABANG) -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; border: 1px solid #E2E8F0 !important;">
+    <div class="card-body py-3 px-4">
+        <form method="GET" action="{{ url()->current() }}" id="dashboardFilterForm" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small text-muted fw-bold mb-1">BULAN</label>
+                <select name="bulan" class="form-select form-select-sm" style="height: 36px; border-color: #CBD5E1; font-size: 12.5px;">
+                    <option value="" {{ $filterBulan === null ? 'selected' : '' }}>-- Semua Bulan --</option>
+                    @foreach(range(1, 12) as $m)
+                        <option value="{{ $m }}" {{ $filterBulan === $m ? 'selected' : '' }}>
+                            {{ \Carbon\Carbon::create()->month($m)->translatedFormat('F') }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-6 col-md-2 col-lg-2">
+                <label class="form-label small text-muted fw-bold mb-1">TAHUN</label>
+                <select name="tahun" class="form-select form-select-sm" style="height: 36px; border-color: #CBD5E1; font-size: 12.5px;">
+                    <option value="" {{ $filterTahun === null ? 'selected' : '' }}>-- Semua Tahun --</option>
+                    @for($y = now()->year - 2; $y <= now()->year; $y++)
+                        <option value="{{ $y }}" {{ $filterTahun === $y ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
+
+            @if($activeView !== 'cabang')
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label small text-muted fw-bold mb-1">LOKASI / CABANG</label>
+                    <select name="cabang_id" class="form-select form-select-sm" style="height: 36px; border-color: #CBD5E1; font-size: 12.5px;">
+                        <option value="">-- Semua Lokasi (Pusat &amp; Cabang) --</option>
+                        <option value="pusat" {{ $filterCabangId === 'pusat' ? 'selected' : '' }}>Kantor Pusat</option>
+                        @foreach($semuaCabang as $c)
+                            <option value="{{ $c->id }}" {{ (string) $filterCabangId === (string) $c->id ? 'selected' : '' }}>
+                                Cabang {{ $c->nama_cabang }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
+
+            <div class="{{ $activeView === 'cabang' ? 'col-12 col-md-5 col-lg-4' : 'col-12 col-md-3 col-lg-3' }}">
+                <label class="form-label small text-muted fw-bold mb-1">OPERATOR / PROVIDER</label>
+                <select name="provider_id" class="form-select form-select-sm" style="height: 36px; border-color: #CBD5E1; font-size: 12.5px;">
+                    <option value="">-- Semua Provider --</option>
+                    @foreach($semuaProvider as $prov)
+                        <option value="{{ $prov->id }}" {{ $filterProviderId === $prov->id ? 'selected' : '' }}>
+                            {{ $prov->nama_provider }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="{{ $activeView === 'cabang' ? 'col-12 col-md-2 col-lg-4' : 'col-12 col-lg-2' }} d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm fw-semibold flex-grow-1" style="height: 36px; border-radius: 8px; font-size: 12.5px;">
+                    <i class="bi bi-funnel-fill me-1"></i> Terapkan
+                </button>
+                @if(request()->hasAny(['bulan', 'tahun', 'cabang_id', 'provider_id']))
+                    <a href="{{ url()->current() }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center" style="height: 36px; width: 38px; border-radius: 8px;" title="Reset Filter">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- ========================================================================= --}}
 {{-- 1. DASHBOARD OWNER (PENGGUNA LOGIN = OWNER)                               --}}
 {{-- ========================================================================= --}}
@@ -227,6 +294,21 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- OWNER DEDICATED SALES CHART ROW -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <x-card
+                title="Diagram Data Penjualan (Pusat vs Seluruh Cabang)"
+                subtitle="Perbandingan omset penjualan hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
+                icon="bi-cash-coin"
+            >
+                <div class="chart-container-box" style="height: 250px;">
+                    <canvas id="ownerPenjualanSummaryBarChart"></canvas>
+                </div>
+            </x-card>
         </div>
     </div>
 
@@ -386,6 +468,21 @@
             </div>
         </div>
     @endif
+
+    <!-- PUSAT DEDICATED SALES CHART ROW -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <x-card
+                title="Diagram Data Penjualan (Pusat vs Seluruh Cabang)"
+                subtitle="Perbandingan omset penjualan hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
+                icon="bi-cash-coin"
+            >
+                <div class="chart-container-box" style="height: 250px;">
+                    <canvas id="pusatPenjualanSummaryBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+    </div>
 
     <!-- PUSAT CHARTS ROW 1: ALUR LOGISTIK & STATUS DISTRIBUSI -->
     <div class="row g-4 mb-4">
@@ -549,6 +646,32 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- CABANG DEDICATED SALES CHART ROW -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <x-card
+                title="Diagram Data Penjualan Cabang (Hari Ini vs Bulan Ini)"
+                subtitle="Perbandingan omset kasir hari ini dengan akumulasi penjualan bulan berjalan"
+                icon="bi-cash-coin"
+            >
+                <div class="chart-container-box" style="height: 240px;">
+                    <canvas id="cabangPenjualanSummaryBarChart"></canvas>
+                </div>
+            </x-card>
+        </div>
+        <div class="col-lg-5">
+            <x-card
+                title="Metode Pembayaran Penjualan Bulan Ini"
+                subtitle="Sebaran omset kasir cabang berdasarkan metode pembayaran"
+                icon="bi-credit-card-2-front-fill"
+            >
+                <div class="chart-container-box" style="height: 240px;">
+                    <canvas id="cabangMetodeBayarChart"></canvas>
+                </div>
+            </x-card>
         </div>
     </div>
 
@@ -791,10 +914,72 @@
 
         const activeView = @json($activeView);
 
+        // Helper bersama untuk Diagram Data Penjualan (Owner, Pusat, Cabang)
+        const initSalesSummaryChart = (canvasId, labels, datasets) => {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return (context.dataset.label ? context.dataset.label + ': ' : '') + formatRupiah(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value >= 1000000) return (value / 1000000).toFixed(1) + ' Jt';
+                                    if (value >= 1000) return (value / 1000).toFixed(0) + ' Rb';
+                                    return value;
+                                }
+                            },
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        };
+
         // =====================================================================
         // CHARTS: DASHBOARD OWNER
         // =====================================================================
         if (activeView === 'owner') {
+            initSalesSummaryChart(
+                'ownerPenjualanSummaryBarChart',
+                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                [
+                    {
+                        label: 'Kantor Pusat (Rp)',
+                        data: [{{ (int) $penjualanHariIniPusat }}, {{ (int) $penjualanBulanIniPusat }}],
+                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                        borderColor: '#1d4ed8',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Seluruh Cabang (Rp)',
+                        data: [{{ (int) $penjualanHariIniCabang }}, {{ (int) $penjualanBulanIniCabang }}],
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            );
+
             // 1. Dual Bar Chart: Finansial 6 Bulan (Penjualan vs Pembelian)
             const ctxFin = document.getElementById('ownerFinancialBarChart');
             if (ctxFin) {
@@ -994,6 +1179,29 @@
         // CHARTS: DASHBOARD PUSAT
         // =====================================================================
         if (activeView === 'pusat') {
+            initSalesSummaryChart(
+                'pusatPenjualanSummaryBarChart',
+                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                [
+                    {
+                        label: 'Kantor Pusat (Rp)',
+                        data: [{{ (int) $penjualanHariIniPusat }}, {{ (int) $penjualanBulanIniPusat }}],
+                        backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                        borderColor: '#1d4ed8',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Seluruh Cabang (Rp)',
+                        data: [{{ (int) $penjualanHariIniCabang }}, {{ (int) $penjualanBulanIniCabang }}],
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            );
+
             // 1. Grouped Bar Chart: Alur Logistik Masuk vs Keluar (6 Bulan)
             const ctxLog = document.getElementById('pusatLogistikBarChart');
             if (ctxLog) {
@@ -1181,6 +1389,56 @@
         // CHARTS: DASHBOARD CABANG
         // =====================================================================
         if (activeView === 'cabang') {
+            initSalesSummaryChart(
+                'cabangPenjualanSummaryBarChart',
+                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                [
+                    {
+                        label: 'Omset Cabang (Rp)',
+                        data: [{{ (int) $penjualanCabangHariIni }}, {{ (int) $penjualanCabangBulanIni }}],
+                        backgroundColor: ['rgba(16, 185, 129, 0.85)', 'rgba(37, 99, 235, 0.85)'],
+                        borderColor: ['#059669', '#1d4ed8'],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            );
+
+            const ctxCabMetode = document.getElementById('cabangMetodeBayarChart');
+            if (ctxCabMetode) {
+                const mLabels = @json($cabangMetodeLabels);
+                const mData = @json($cabangMetodeData);
+                new Chart(ctxCabMetode, {
+                    type: 'doughnut',
+                    data: {
+                        labels: mLabels.length > 0 ? mLabels : ['Belum Ada Penjualan'],
+                        datasets: [{
+                            data: mData.length > 0 ? mData : [1],
+                            backgroundColor: mData.length > 0 ? ['#10B981', '#2563EB', '#F59E0B', '#8B5CF6', '#EC4899'] : ['#E2E8F0'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (mData.length === 0) return 'Belum ada transaksi bulan ini';
+                                        return context.label + ': ' + formatRupiah(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+
             // 1. Bar Chart: Tren Penjualan 7 Hari Terakhir
             const ctxCabHarian = document.getElementById('cabangHarianBarChart');
             if (ctxCabHarian) {

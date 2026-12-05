@@ -14,6 +14,7 @@ use App\Models\StokCabang;
 use App\Models\StokPusat;
 use App\Models\User;
 use App\Models\Voucher;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -53,8 +54,22 @@ class DashboardController extends Controller
             $activeView = 'pusat';
         }
 
-        // 2. Data Cabang & Seleksi Cabang Aktif
+        // 2. Data Cabang, Provider & Parameter Filter Dashboard
         $semuaCabang = Cabang::orderBy('nama_cabang')->get();
+        $semuaProvider = JenisProvider::orderBy('nama_provider')->get();
+
+        $filterBulan = $request->has('bulan')
+            ? ($request->filled('bulan') ? max(1, min(12, (int) $request->input('bulan'))) : null)
+            : now()->month;
+        $filterTahun = $request->has('tahun')
+            ? ($request->filled('tahun') ? max(2020, min(now()->year + 1, (int) $request->input('tahun'))) : null)
+            : now()->year;
+        $anchorYear = $filterTahun ?? now()->year;
+        $anchorMonth = $filterBulan ?? ($anchorYear === now()->year ? now()->month : 12);
+        $filterDate = Carbon::createFromDate($anchorYear, $anchorMonth, 1);
+        $filterCabangId = $activeView === 'cabang' ? null : $request->input('cabang_id');
+        $filterProviderId = $request->filled('provider_id') ? (int) $request->input('provider_id') : null;
+
         if ($activeView === 'cabang') {
             $selectedCabangId = $user?->cabang_id ?: $semuaCabang->first()?->id;
             $selectedCabang = $user?->cabang ?? Cabang::find($selectedCabangId) ?? $semuaCabang->first();
@@ -63,74 +78,147 @@ class DashboardController extends Controller
             $selectedCabang = Cabang::find($selectedCabangId) ?? $semuaCabang->first();
         }
 
+        // Helper scope filter periode (bulan & tahun opsional: null = semua)
+        $applyDateScope = function ($query, string $column = 'tanggal_penjualan') use ($filterBulan, $filterTahun) {
+            if ($filterTahun !== null) {
+                $query->whereYear($column, $filterTahun);
+            }
+            if ($filterBulan !== null) {
+                $query->whereMonth($column, $filterBulan);
+            }
+
+            return $query;
+        };
+
+        // Helper scope filter lokasi & provider untuk query Penjualan
+        $applyPenjualanScope = function ($query) use ($filterCabangId, $filterProviderId) {
+            if ($filterCabangId === 'pusat') {
+                $query->where('tipe_penjualan', 'Pusat');
+            } elseif (! empty($filterCabangId)) {
+                $query->where('cabang_id', (int) $filterCabangId);
+            }
+
+            if ($filterProviderId) {
+                $query->whereHas('details.voucher', fn ($q) => $q->where('provider_id', $filterProviderId));
+            }
+
+            return $query;
+        };
+
+        // Helper scope filter cabang untuk query Distribusi
+        $applyDistribusiScope = function ($query) use ($filterCabangId) {
+            if (! empty($filterCabangId) && $filterCabangId !== 'pusat') {
+                $query->where('cabang_id', (int) $filterCabangId);
+            }
+
+            return $query;
+        };
+
         // 3. Metrik Utama Global
         $totalCabang = $semuaCabang->count();
-        $totalVoucher = Voucher::count();
+        $totalVoucher = $filterProviderId
+            ? Voucher::where('provider_id', $filterProviderId)->count()
+            : Voucher::count();
         $totalPengguna = User::count();
 
-        // Total Penjualan & Pembelian Bulan Ini
-        $penjualanBulanIni = Penjualan::whereMonth('tanggal_penjualan', now()->month)
-            ->whereYear('tanggal_penjualan', now()->year)
-            ->sum('total_penjualan');
+        // Total Penjualan & Pembelian Periode Terpilih + Rincian Pusat vs Cabang
+        $penjualanBulanIni = (int) $applyDateScope(
+            $applyPenjualanScope(Penjualan::query())
+        )->sum('total_penjualan');
 
-        $pembelianBulanIni = Pembelian::whereMonth('tanggal_pembelian', now()->month)
-            ->whereYear('tanggal_pembelian', now()->year)
-            ->sum('total_pembelian');
+        $penjualanBulanIniPusat = (int) $applyDateScope(
+            $applyPenjualanScope(Penjualan::where('tipe_penjualan', 'Pusat'))
+        )->sum('total_penjualan');
+        $penjualanBulanIniCabang = max(0, $penjualanBulanIni - $penjualanBulanIniPusat);
+
+        $penjualanHariIniPusat = (int) $applyPenjualanScope(
+            Penjualan::whereDate('tanggal_penjualan', today())
+                ->where('tipe_penjualan', 'Pusat')
+        )->sum('total_penjualan');
+        $penjualanHariIniCabang = (int) $applyPenjualanScope(
+            Penjualan::whereDate('tanggal_penjualan', today())
+                ->where('tipe_penjualan', '!=', 'Pusat')
+        )->sum('total_penjualan');
+
+        $pembelianQuery = $applyDateScope(Pembelian::query(), 'tanggal_pembelian');
+        if ($filterProviderId) {
+            $pembelianQuery->whereHas('details.voucher', fn ($q) => $q->where('provider_id', $filterProviderId));
+        }
+        $pembelianBulanIni = (int) $pembelianQuery->sum('total_pembelian');
 
         // Status Distribusi Global
-        $distribusiMenunggu = Distribusi::where('status_pengajuan', 'Menunggu Konfirmasi')->count();
-        $distribusiDalamKirim = Distribusi::where('status_pengajuan', 'Dikonfirmasi')
-            ->whereNotNull('tanggal_pengiriman')
-            ->where('status_penerimaan', 'Belum Diterima')
-            ->count();
-        $distribusiSelesai = Distribusi::where('status_penerimaan', 'Sudah Diterima')->count();
-        $distribusiDitolak = Distribusi::where('status_pengajuan', 'Ditolak')->count();
+        $distribusiMenunggu = $applyDistribusiScope(Distribusi::where('status_pengajuan', 'Menunggu Konfirmasi'))->count();
+        $distribusiDalamKirim = $applyDistribusiScope(
+            Distribusi::where('status_pengajuan', 'Dikonfirmasi')
+                ->whereNotNull('tanggal_pengiriman')
+                ->where('status_penerimaan', 'Belum Diterima')
+        )->count();
+        $distribusiSelesai = $applyDistribusiScope(Distribusi::where('status_penerimaan', 'Sudah Diterima'))->count();
+        $distribusiDitolak = $applyDistribusiScope(Distribusi::where('status_pengajuan', 'Ditolak'))->count();
 
         // Transaksi Global Terbaru
-        $penjualanTerbaru = Penjualan::with(['cabang', 'kasir'])->latest('tanggal_penjualan')->take(5)->get();
-        $distribusiTerbaru = Distribusi::with(['cabang', 'pemohon'])->latest('tanggal_pengajuan')->take(5)->get();
+        $penjualanTerbaru = $applyPenjualanScope(
+            Penjualan::with(['cabang', 'kasir'])->latest('tanggal_penjualan')
+        )->take(5)->get();
+        $distribusiTerbaru = $applyDistribusiScope(
+            Distribusi::with(['cabang', 'pemohon'])->latest('tanggal_pengajuan')
+        )->take(5)->get();
 
         // Alert Stok Menipis di Pusat (<= 20 unit)
-        $stokPusatMenipis = StokPusat::with(['voucher.provider', 'voucher.jenisVoucher'])
-            ->where('stok', '<=', 20)
-            ->get();
+        $stokPusatMenipisQuery = StokPusat::with(['voucher.provider', 'voucher.jenisVoucher'])
+            ->where('stok', '<=', 20);
+        if ($filterProviderId) {
+            $stokPusatMenipisQuery->whereHas('voucher', fn ($q) => $q->where('provider_id', $filterProviderId));
+        }
+        $stokPusatMenipis = $stokPusatMenipisQuery->get();
 
         // 4. Data Khusus & Analitik OWNER (Eksekutif & Finansial)
-        $cogsBulanIni = (int) PenjualanDetail::whereHas('penjualan', function ($q) {
-            $q->whereMonth('tanggal_penjualan', now()->month)
-                ->whereYear('tanggal_penjualan', now()->year);
+        $cogsBulanIni = (int) PenjualanDetail::whereHas('penjualan', function ($q) use ($applyDateScope, $applyPenjualanScope) {
+            $applyDateScope($q);
+            $applyPenjualanScope($q);
         })
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
             ->join('vouchers', 'penjualan_details.voucher_id', '=', 'vouchers.id')
             ->sum(DB::raw('penjualan_details.jumlah * vouchers.harga_modal'));
 
         $labaKotorBulanIni = max(0, $penjualanBulanIni - $cogsBulanIni);
         $marginPersen = $penjualanBulanIni > 0 ? round(($labaKotorBulanIni / $penjualanBulanIni) * 100, 1) : 0;
-        $unitTerjualBulanIni = (int) PenjualanDetail::whereHas('penjualan', function ($q) {
-            $q->whereMonth('tanggal_penjualan', now()->month)
-                ->whereYear('tanggal_penjualan', now()->year);
-        })->sum('jumlah');
+        $unitTerjualBulanIni = (int) PenjualanDetail::whereHas('penjualan', function ($q) use ($applyDateScope, $applyPenjualanScope) {
+            $applyDateScope($q);
+            $applyPenjualanScope($q);
+        })
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+            ->sum('jumlah');
 
-        // Chart Owner 1: Tren Finansial 6 Bulan Terakhir (Penjualan vs Pembelian)
+        // Chart Owner 1: Tren Finansial 6 Bulan Terakhir (berakhir pada periode terpilih)
         $bulanLabels = [];
         $ownerPenjualanData = [];
         $ownerPembelianData = [];
         for ($i = 5; $i >= 0; $i--) {
-            $tgl = now()->copy()->subMonths($i);
+            $tgl = $filterDate->copy()->subMonths($i);
             $bulanLabels[] = $tgl->translatedFormat('M Y');
 
-            $pj = (int) Penjualan::whereYear('tanggal_penjualan', $tgl->year)
-                ->whereMonth('tanggal_penjualan', $tgl->month)
-                ->sum('total_penjualan');
+            $pj = (int) $applyPenjualanScope(
+                Penjualan::whereYear('tanggal_penjualan', $tgl->year)
+                    ->whereMonth('tanggal_penjualan', $tgl->month)
+            )->sum('total_penjualan');
             $ownerPenjualanData[] = $pj;
 
-            $pb = (int) Pembelian::whereYear('tanggal_pembelian', $tgl->year)
-                ->whereMonth('tanggal_pembelian', $tgl->month)
-                ->sum('total_pembelian');
-            $ownerPembelianData[] = $pb;
+            $pbQuery = Pembelian::whereYear('tanggal_pembelian', $tgl->year)
+                ->whereMonth('tanggal_pembelian', $tgl->month);
+            if ($filterProviderId) {
+                $pbQuery->whereHas('details.voucher', fn ($q) => $q->where('provider_id', $filterProviderId));
+            }
+            $ownerPembelianData[] = (int) $pbQuery->sum('total_pembelian');
         }
 
         // Chart Owner 2: Komposisi Penjualan per Operator / Provider
         $providerSales = PenjualanDetail::with(['voucher.provider'])
+            ->whereHas('penjualan', function ($q) use ($applyDateScope, $applyPenjualanScope) {
+                $applyDateScope($q);
+                $applyPenjualanScope($q);
+            })
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
             ->select('voucher_id', DB::raw('SUM(subtotal) as total_omset'), DB::raw('SUM(jumlah) as total_unit'))
             ->groupBy('voucher_id')
             ->get()
@@ -151,7 +239,9 @@ class DashboardController extends Controller
         $ownerProviderColors = $this->resolveColors($ownerProviderLabels);
 
         // Chart Owner 3: Peringkat Penjualan per Cabang vs Pusat (Horizontal Bar Chart)
-        $cabangSales = Penjualan::with('cabang')
+        $cabangSales = $applyDateScope(
+            $applyPenjualanScope(Penjualan::with('cabang'))
+        )
             ->select('cabang_id', 'tipe_penjualan', DB::raw('SUM(total_penjualan) as omset'))
             ->groupBy('cabang_id', 'tipe_penjualan')
             ->get()
@@ -176,43 +266,62 @@ class DashboardController extends Controller
         for ($i = 13; $i >= 0; $i--) {
             $day = today()->copy()->subDays($i);
             $dailyLabels[] = $day->format('d M');
-            $dailyOmsetData[] = (int) Penjualan::whereDate('tanggal_penjualan', $day)->sum('total_penjualan');
+            $dailyOmsetData[] = (int) $applyPenjualanScope(
+                Penjualan::whereDate('tanggal_penjualan', $day)
+            )->sum('total_penjualan');
         }
 
         // 5. Data Khusus & Analitik PUSAT (Admin Logistik & Gudang Pusat)
-        $totalUnitStokPusat = (int) StokPusat::sum('stok');
-        $nilaiAsetStokPusat = (int) StokPusat::join('vouchers', 'stok_pusat.voucher_id', '=', 'vouchers.id')
+        $stokPusatQuery = StokPusat::query()
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)));
+
+        $totalUnitStokPusat = (int) (clone $stokPusatQuery)->sum('stok');
+        $nilaiAsetStokPusat = (int) (clone $stokPusatQuery)
+            ->join('vouchers', 'stok_pusat.voucher_id', '=', 'vouchers.id')
             ->sum(DB::raw('stok_pusat.stok * vouchers.harga_modal'));
 
-        $unitDalamPengiriman = (int) DistribusiDetail::whereHas('distribusi', function ($q) {
+        $unitDalamPengiriman = (int) DistribusiDetail::whereHas('distribusi', function ($q) use ($applyDistribusiScope) {
             $q->where('status_pengajuan', 'Dikonfirmasi')
                 ->whereNotNull('tanggal_pengiriman')
                 ->where('status_penerimaan', 'Belum Diterima');
-        })->sum('jumlah_dikirim');
+            $applyDistribusiScope($q);
+        })
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+            ->sum('jumlah_dikirim');
 
         // Chart Pusat 1: Alur Logistik Masuk vs Keluar 6 Bulan Terakhir
         $pusatMasukUnitData = [];
         $pusatKeluarUnitData = [];
         for ($i = 5; $i >= 0; $i--) {
-            $tgl = now()->copy()->subMonths($i);
+            $tgl = $filterDate->copy()->subMonths($i);
 
             $masuk = (int) PembelianDetail::whereHas('pembelian', function ($q) use ($tgl) {
                 $q->whereYear('tanggal_pembelian', $tgl->year)->whereMonth('tanggal_pembelian', $tgl->month);
-            })->sum('jumlah');
+            })
+                ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+                ->sum('jumlah');
             $pusatMasukUnitData[] = $masuk;
 
-            $keluar = (int) DistribusiDetail::whereHas('distribusi', function ($q) use ($tgl) {
+            $keluar = (int) DistribusiDetail::whereHas('distribusi', function ($q) use ($tgl, $applyDistribusiScope) {
                 $q->whereYear('tanggal_pengajuan', $tgl->year)
                     ->whereMonth('tanggal_pengajuan', $tgl->month)
                     ->whereIn('status_pengajuan', ['Dikonfirmasi', 'Selesai']);
-            })->sum('jumlah_dikirim');
+                $applyDistribusiScope($q);
+            })
+                ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+                ->sum('jumlah_dikirim');
             $pusatKeluarUnitData[] = $keluar;
         }
 
         // Chart Pusat 2: Alokasi Distribusi per Cabang
-        $distribusiPerCabang = DistribusiDetail::join('distribusis', 'distribusi_details.distribusi_id', '=', 'distribusis.id')
-            ->join('cabangs', 'distribusis.cabang_id', '=', 'cabangs.id')
-            ->whereIn('distribusis.status_pengajuan', ['Dikonfirmasi', 'Selesai'])
+        $distribusiPerCabang = $applyDateScope(
+            DistribusiDetail::join('distribusis', 'distribusi_details.distribusi_id', '=', 'distribusis.id')
+                ->join('cabangs', 'distribusis.cabang_id', '=', 'cabangs.id')
+                ->whereIn('distribusis.status_pengajuan', ['Dikonfirmasi', 'Selesai']),
+            'distribusis.tanggal_pengajuan'
+        )
+            ->when(! empty($filterCabangId) && $filterCabangId !== 'pusat', fn ($q) => $q->where('distribusis.cabang_id', (int) $filterCabangId))
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
             ->select('cabangs.nama_cabang', DB::raw('SUM(distribusi_details.jumlah_dikirim) as total_unit'))
             ->groupBy('cabangs.nama_cabang')
             ->pluck('total_unit', 'cabangs.nama_cabang');
@@ -222,6 +331,7 @@ class DashboardController extends Controller
 
         // Chart Pusat 3: Komposisi Stok Gudang Pusat per Operator
         $stokPusatProvider = StokPusat::with('voucher.provider')
+            ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
             ->get()
             ->groupBy(function ($item) {
                 return $item->voucher?->provider?->nama_provider ?? $item->voucher?->operator ?? 'Lainnya';
@@ -250,23 +360,27 @@ class DashboardController extends Controller
         $cabangProviderLabels = [];
         $cabangProviderData = [];
         $cabangProviderColors = [];
+        $cabangMetodeLabels = [];
+        $cabangMetodeData = [];
         $topVoucherLabels = [];
         $topVoucherUnitData = [];
 
         if ($selectedCabangId) {
             $stokCabangUser = StokCabang::with(['voucher.provider', 'voucher.jenisVoucher'])
                 ->where('cabang_id', $selectedCabangId)
+                ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
                 ->get();
             $totalUnitStokCabang = (int) $stokCabangUser->sum('stok');
 
             $penjualanCabangHariIni = (int) Penjualan::where('cabang_id', $selectedCabangId)
                 ->whereDate('tanggal_penjualan', today())
+                ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
                 ->sum('total_penjualan');
 
-            $penjualanCabangBulanIni = (int) Penjualan::where('cabang_id', $selectedCabangId)
-                ->whereMonth('tanggal_penjualan', now()->month)
-                ->whereYear('tanggal_penjualan', now()->year)
-                ->sum('total_penjualan');
+            $penjualanCabangBulanIni = (int) $applyDateScope(
+                Penjualan::where('cabang_id', $selectedCabangId)
+                    ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+            )->sum('total_penjualan');
 
             $distribusiCabangPending = Distribusi::where('cabang_id', $selectedCabangId)
                 ->where('status_pengajuan', 'Menunggu Konfirmasi')
@@ -282,6 +396,7 @@ class DashboardController extends Controller
                 ->count();
 
             $transaksiCabangTerbaru = Penjualan::where('cabang_id', $selectedCabangId)
+                ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
                 ->with(['kasir'])
                 ->latest('tanggal_penjualan')
                 ->take(5)
@@ -299,6 +414,7 @@ class DashboardController extends Controller
                 $cabangHarianLabels[] = $day->translatedFormat('D, d M');
                 $cabangHarianOmsetData[] = (int) Penjualan::where('cabang_id', $selectedCabangId)
                     ->whereDate('tanggal_penjualan', $day)
+                    ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
                     ->sum('total_penjualan');
             }
 
@@ -312,7 +428,11 @@ class DashboardController extends Controller
             $cabangProviderColors = $this->resolveColors($cabangProviderLabels);
 
             // Chart Cabang 3: Top 5 Voucher Terlaris di Cabang Ini
-            $topVouchers = PenjualanDetail::whereHas('penjualan', fn ($q) => $q->where('cabang_id', $selectedCabangId))
+            $topVouchers = PenjualanDetail::whereHas('penjualan', function ($q) use ($selectedCabangId, $applyDateScope) {
+                $q->where('cabang_id', $selectedCabangId);
+                $applyDateScope($q);
+            })
+                ->when($filterProviderId, fn ($q) => $q->whereHas('voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
                 ->with('voucher')
                 ->select('voucher_id', DB::raw('SUM(jumlah) as total_terjual'))
                 ->groupBy('voucher_id')
@@ -322,6 +442,19 @@ class DashboardController extends Controller
 
             $topVoucherLabels = $topVouchers->map(fn ($t) => $t->voucher?->nama_voucher ?? 'Voucher #'.$t->voucher_id)->values()->all();
             $topVoucherUnitData = $topVouchers->pluck('total_terjual')->map(fn ($v) => (int) $v)->values()->all();
+
+            // Chart Cabang 4: Komposisi Metode Pembayaran Bulan Ini
+            $metodeSales = $applyDateScope(
+                Penjualan::where('cabang_id', $selectedCabangId)
+                    ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
+            )
+                ->selectRaw('COALESCE(NULLIF(metode_pembayaran, ""), "Tunai") as metode, SUM(total_penjualan) as total')
+                ->groupBy('metode')
+                ->orderByDesc('total')
+                ->get();
+
+            $cabangMetodeLabels = $metodeSales->pluck('metode')->values()->all();
+            $cabangMetodeData = $metodeSales->pluck('total')->map(fn ($v) => (int) $v)->values()->all();
         }
 
         // Kompatibilitas variabel lama untuk tes Feature
@@ -331,12 +464,22 @@ class DashboardController extends Controller
             'user',
             'activeView',
             'semuaCabang',
+            'semuaProvider',
+            'filterBulan',
+            'filterTahun',
+            'filterDate',
+            'filterCabangId',
+            'filterProviderId',
             'selectedCabang',
             'selectedCabangId',
             'totalCabang',
             'totalVoucher',
             'totalPengguna',
             'penjualanBulanIni',
+            'penjualanBulanIniPusat',
+            'penjualanBulanIniCabang',
+            'penjualanHariIniPusat',
+            'penjualanHariIniCabang',
             'pembelianBulanIni',
             'distribusiMenunggu',
             'distribusiDalamKirim',
@@ -389,7 +532,9 @@ class DashboardController extends Controller
             'cabangProviderData',
             'cabangProviderColors',
             'topVoucherLabels',
-            'topVoucherUnitData'
+            'topVoucherUnitData',
+            'cabangMetodeLabels',
+            'cabangMetodeData'
         ));
     }
 
