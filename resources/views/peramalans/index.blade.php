@@ -57,30 +57,47 @@
         border-radius: 999px;
     }
     .ses-stat-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 9px;
-        padding: 11px 14px;
-        backdrop-filter: blur(4px);
-        transition: all 0.2s ease;
+        background: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        border-left: 4px solid #2563EB;
+        border-radius: 10px;
+        padding: 14px 16px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
     }
     .ses-stat-card:hover {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
     }
+    .ses-stat-card.accent-info { border-left-color: #0284C7; }
+    .ses-stat-card.accent-warning { border-left-color: #D97706; }
+    .ses-stat-card.accent-primary { border-left-color: #2563EB; }
+    .ses-stat-card.accent-success { border-left-color: #059669; }
+    .ses-stat-card.accent-danger { border-left-color: #DC2626; }
     .ses-stat-label {
-        font-size: 10px;
-        color: #94A3B8;
+        font-size: 11px;
+        color: #475569;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.4px;
-        margin-bottom: 2px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
     .ses-stat-val {
-        font-size: 16.5px;
+        font-size: 24px;
         font-weight: 800;
-        color: #FFFFFF;
-        line-height: 1.2;
+        color: #0F172A;
+        line-height: 1.15;
+        letter-spacing: -0.4px;
+    }
+    .ses-stat-unit {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #64748B;
+        margin-left: 2px;
     }
     .ses-financial-bar {
         border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -149,7 +166,7 @@
        ======================================================== */
     .report-kpi-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 14px;
         margin-bottom: 20px;
     }
@@ -612,32 +629,50 @@
 
             <!-- Sisi Kanan: 4 Kotak Metrik Utama SES & ROP -->
             <div class="col-lg-6">
-                <div class="row g-2">
-                    <div class="col-6">
-                        <div class="ses-stat-card">
-                            <div class="ses-stat-label">Hasil Peramalan SES (F<sub>t+1</sub>)</div>
-                            <div class="ses-stat-val text-info">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="ses-stat-card accent-info">
+                            <div class="ses-stat-label">
+                                <i class="bi bi-graph-up-arrow text-info"></i>
+                                <span>Hasil Peramalan SES (F<sub>t+1</sub>)</span>
+                            </div>
+                            <div class="ses-stat-val" style="color: #0369A1;">
                                 {{ number_format($finalPredictedDemand) }}
-                                <small class="text-white-50" style="font-size: 11px;">Unit ({{ number_format($nextPeriodForecast, 2, ',', '.') }})</small>
+                                <span class="ses-stat-unit">Unit ({{ number_format($nextPeriodForecast, 2, ',', '.') }})</span>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="ses-stat-card">
-                            <div class="ses-stat-label">Safety Stock (Buffer)</div>
-                            <div class="ses-stat-val text-warning">{{ number_format($safetyStock) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
+                    <div class="col-sm-6">
+                        <div class="ses-stat-card accent-warning">
+                            <div class="ses-stat-label">
+                                <i class="bi bi-shield-check text-warning"></i>
+                                <span>Safety Stock (Buffer)</span>
+                            </div>
+                            <div class="ses-stat-val" style="color: #B45309;">
+                                {{ number_format($safetyStock) }} <span class="ses-stat-unit">Unit</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="ses-stat-card">
-                            <div class="ses-stat-label">Titik Pesan Ulang (ROP)</div>
-                            <div class="ses-stat-val text-white">{{ number_format($reorderPoint) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
+                    <div class="col-sm-6">
+                        <div class="ses-stat-card accent-primary">
+                            <div class="ses-stat-label">
+                                <i class="bi bi-bell-fill text-primary"></i>
+                                <span>Titik Pesan Ulang (ROP)</span>
+                            </div>
+                            <div class="ses-stat-val" style="color: #1D4ED8;">
+                                {{ number_format($reorderPoint) }} <span class="ses-stat-unit">Unit</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="ses-stat-card">
-                            <div class="ses-stat-label">Saran Order Restock</div>
-                            <div class="ses-stat-val text-white">{{ number_format($suggestedOrderQty) }} <small class="text-white-50" style="font-size: 11px;">Unit</small></div>
+                    <div class="col-sm-6">
+                        <div class="ses-stat-card {{ $suggestedOrderQty > 0 ? 'accent-danger' : 'accent-success' }}">
+                            <div class="ses-stat-label">
+                                <i class="bi bi-cart-plus-fill {{ $suggestedOrderQty > 0 ? 'text-danger' : 'text-success' }}"></i>
+                                <span>Saran Order Restock</span>
+                            </div>
+                            <div class="ses-stat-val {{ $suggestedOrderQty > 0 ? 'text-danger' : 'text-success' }}">
+                                {{ number_format($suggestedOrderQty) }} <span class="ses-stat-unit">Unit</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -669,25 +704,9 @@
         </div>
     </div>
 
-    <!-- 3. SUMMARY KPI METRIC CARDS (4 GRID) -->
+    <!-- 3. SUMMARY KPI METRIC CARDS (3 GRID) -->
     <div class="report-kpi-grid">
-        <!-- 1. Estimasi Modal Restock -->
-        <div class="kpi-card">
-            <div class="kpi-icon-box kpi-icon-primary">
-                <i class="bi bi-wallet2"></i>
-            </div>
-            <div class="kpi-body">
-                <div class="kpi-label">Estimasi Biaya Restock</div>
-                <div class="kpi-value text-primary">
-                    Rp {{ number_format($estimasiBiayaModal, 0, ',', '.') }}
-                </div>
-                <div class="kpi-subtext">
-                    Saran Order: <strong>{{ number_format($suggestedOrderQty) }} Unit</strong> &middot; Modal: Rp {{ number_format($hargaModal, 0, ',', '.') }}/unit
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. Reorder Point (ROP) -->
+        <!-- 1. Reorder Point (ROP) -->
         <div class="kpi-card">
             <div class="kpi-icon-box {{ $isReorderNow ? 'kpi-icon-danger' : 'kpi-icon-success' }}">
                 <i class="bi {{ $isReorderNow ? 'bi-shield-exclamation' : 'bi-shield-check' }}"></i>
