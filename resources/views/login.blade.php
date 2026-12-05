@@ -306,13 +306,16 @@
         }
 
         .mobile-logo {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: #FFFFFF;
-            box-shadow: 0 8px 20px rgba(23, 43, 77, 0.12);
-            padding: 5px;
-            margin: 0 auto 8px;
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #11223A 0%, #0A1628 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.48);
+            outline: 1px solid rgba(129, 140, 248, 0.2);
+            outline-offset: 3px;
+            box-shadow: 0 10px 22px rgba(10, 22, 40, 0.25);
+            padding: 8px;
+            margin: 0 auto 12px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -695,8 +698,8 @@
     <div class="auth-hero">
         <!-- Center Visual (Rapi & Minimalis tanpa deskripsi panjang) -->
         <div class="hero-main-content" style="text-align: center; margin: auto; max-width: 380px;">
-            <div style="width: 96px; height: 96px; margin: 0 auto 22px; background: rgba(255, 255, 255, 0.96); border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.18);">
-                <img src="{{ asset('images/logo-wijaya.png') }}" alt="Logo Wijaya Inventory" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+            <div style="width: 100px; height: 100px; margin: 0 auto 24px; background: linear-gradient(145deg, #11223A 0%, #0A1628 100%); border-radius: 24px; display: flex; align-items: center; justify-content: center; padding: 14px; border: 1.5px solid rgba(56, 189, 248, 0.48); outline: 1px solid rgba(129, 140, 248, 0.2); outline-offset: 5px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);">
+                <img src="{{ asset('images/logo-wijaya.png') }}" alt="Logo Wijaya Inventory" style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <h1 class="hero-title" style="font-size: clamp(24px, 3.2vh, 30px); margin-bottom: 8px;">
                 WIJAYA <span class="gradient-text">INVENTORY</span>
