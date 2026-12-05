@@ -1241,6 +1241,9 @@
                         </div>
                     </div>
                     <div class="drawer-header-actions">
+                        <button type="button" class="btn-drawer-action {{ $notifCount > 0 ? '' : 'd-none' }}" id="btnMarkAllRead" onclick="markAllNotificationsRead()" title="Tandai semua sudah dibaca">
+                            <i class="bi bi-check2-all"></i>
+                        </button>
                         <button type="button" class="btn-drawer-action" id="btnRefreshNotif" onclick="refreshNotifications()" title="Segarkan data">
                             <i class="bi bi-arrow-clockwise" id="refreshNotifIcon"></i>
                         </button>
@@ -1252,7 +1255,10 @@
 
                 <div class="drawer-body" id="notifListContainer">
                     @forelse(($notifData['items'] ?? []) as $item)
-                        <a href="{{ $item['url'] }}" class="notification-card">
+                        <a href="{{ $item['url'] }}"
+                           class="notification-card"
+                           data-notif-id="{{ $item['id'] }}"
+                           onclick="markNotificationRead(event, @js($item['id']), @js($item['url']))">
                             <div class="notif-icon-circle notif-icon-{{ $item['type'] }}">
                                 <i class="bi {{ $item['icon'] }}"></i>
                             </div>
@@ -1466,12 +1472,19 @@
                 headerCount.textContent = count;
             }
 
+            const btnMarkAll = document.getElementById('btnMarkAllRead');
+            if (btnMarkAll) {
+                btnMarkAll.classList.toggle('d-none', count <= 0);
+            }
+
             if (listContainer) {
                 if (data.items && data.items.length > 0) {
                     let html = '';
                     data.items.forEach(item => {
+                        const safeId = escapeHtml(item.id);
+                        const safeUrl = escapeHtml(item.url);
                         html += `
-                            <a href="${item.url}" class="notification-card">
+                            <a href="${safeUrl}" class="notification-card" data-notif-id="${safeId}" onclick="markNotificationRead(event, '${safeId}', '${safeUrl}')">
                                 <div class="notif-icon-circle notif-icon-${item.type}">
                                     <i class="bi ${item.icon}"></i>
                                 </div>
@@ -1515,6 +1528,57 @@
                 "'": '&#039;'
             };
             return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function markNotificationRead(event, notifId, targetUrl) {
+            if (!notifId) return;
+
+            // Kirim status dibaca dengan keepalive agar tetap terkirim saat browser berpindah halaman
+            fetch('{{ route("notifications.read") }}', {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ notification_id: notifId })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res && res.status === 'success' && res.data) {
+                    updateNotificationDrawer(res.data);
+                }
+            })
+            .catch(() => {});
+
+            if (targetUrl && !event.ctrlKey && !event.metaKey && event.button === 0) {
+                event.preventDefault();
+                window.location.href = targetUrl;
+            }
+        }
+
+        function markAllNotificationsRead() {
+            const cards = document.querySelectorAll('#notifListContainer .notification-card[data-notif-id]');
+            const ids = Array.from(cards).map(el => el.getAttribute('data-notif-id')).filter(Boolean);
+            if (ids.length === 0) return;
+
+            fetch('{{ route("notifications.read") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ notification_ids: ids })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res && res.status === 'success' && res.data) {
+                    updateNotificationDrawer(res.data);
+                }
+            })
+            .catch(err => console.error('Gagal menandai notifikasi dibaca:', err));
         }
 
         // Auto refresh notifikasi setiap 60 detik di background

@@ -12,6 +12,7 @@ class JenisProvider extends Model
 
     protected $fillable = [
         'nama_provider',
+        'warna',
     ];
 
     public function vouchers(): HasMany

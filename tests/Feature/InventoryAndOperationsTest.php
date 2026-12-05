@@ -49,7 +49,7 @@ test('transaksi pembelian dari pemasok menambah persediaan stok pusat otomatis',
     expect($voucher->fresh()->harga_modal)->toBe(45000);
 });
 
-test('siklus lengkap distribusi: pengajuan cabang -> persetujuan pusat -> kirim -> terima fisik', function () {
+test('siklus lengkap distribusi: pengajuan cabang validasi stok otomatis -> langsung dikonfirmasi -> kirim -> terima fisik', function () {
     $this->withoutVite();
 
     $admin = User::where('email', 'admin@wijaya.test')->first();
@@ -61,7 +61,40 @@ test('siklus lengkap distribusi: pengajuan cabang -> persetujuan pusat -> kirim 
     StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 200]);
     $stokCabangAwal = StokCabang::firstOrCreate(['cabang_id' => $cabang->id, 'voucher_id' => $voucher->id], ['stok' => 0])->stok;
 
-    // 2. Karyawan Cabang mengajukan permohonan stok
+    // 2a. Jika stok pusat 50 dan diajukan 50 (atau melebihi batas sisa 20%), pengajuan langsung ditolak sistem
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 50]);
+    $jumlahDistribusiSebelum = Distribusi::where('cabang_id', $cabang->id)->count();
+
+    $pengajuanDitolakHabis = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+        'cabang_id' => $cabang->id,
+        'catatan' => 'Minta habiskan stok',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah_diminta' => 50,
+            ],
+        ],
+    ]);
+    $pengajuanDitolakHabis->assertSessionHas('error');
+
+    // Stok 50 -> maksimal pengajuan adalah 41 (sisa 9 >= 20% * 41 = 8.2); 42 harus ditolak (sisa 8 < 8.4)
+    $pengajuanDitolakBatas20 = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+        'cabang_id' => $cabang->id,
+        'catatan' => 'Minta 42 dari stok 50',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah_diminta' => 42,
+            ],
+        ],
+    ]);
+    $pengajuanDitolakBatas20->assertSessionHas('error');
+    expect(Distribusi::where('cabang_id', $cabang->id)->count())->toBe($jumlahDistribusiSebelum);
+
+    // Kembalikan stok pusat 200 untuk lanjut ke siklus pengiriman
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 200]);
+
+    // 2b. Jika stok pusat tersedia dan memenuhi minimal sisa 20%, pengajuan langsung berstatus Dikonfirmasi
     $pengajuan = $this->actingAs($karyawan)->post(route('distribusi.store'), [
         'cabang_id' => $cabang->id,
         'catatan' => 'Kebutuhan weekend',
@@ -75,33 +108,18 @@ test('siklus lengkap distribusi: pengajuan cabang -> persetujuan pusat -> kirim 
     $pengajuan->assertRedirect(route('distribusi.index'));
 
     $distribusi = Distribusi::where('cabang_id', $cabang->id)->latest('id')->first();
-    expect($distribusi->status_pengajuan)->toBe('Menunggu Konfirmasi');
-
-    // 3. Admin Pusat membuka halaman detail dan menyetujui (konfirmasi)
-    $viewShow = $this->actingAs($admin)->get(route('distribusi.show', $distribusi->id));
-    $viewShow->assertOk();
-    $viewShow->assertSee('Setujui & Terbitkan Permohonan', false);
-    $viewShow->assertSee('id="konfirmasiForm"', false);
-    $viewShow->assertSee('form="konfirmasiForm"', false);
-
     $detail = $distribusi->details->first();
-    $this->actingAs($admin)->post(route('distribusi.konfirmasi', $distribusi->id), [
-        'aksi' => 'setuju',
-        'items' => [
-            $detail->id => ['jumlah_dikirim' => 50],
-        ],
-    ])->assertRedirect(route('distribusi.show', $distribusi->id));
+    expect($distribusi->status_pengajuan)->toBe('Dikonfirmasi')
+        ->and($detail->jumlah_dikirim)->toBe(50);
 
-    expect($distribusi->fresh()->status_pengajuan)->toBe('Dikonfirmasi');
-
-    // 4. Admin Pusat mengirim barang fisik (potong stok pusat)
+    // 3. Admin Pusat langsung dapat mengirim barang fisik (potong stok pusat)
     $this->actingAs($admin)->post(route('distribusi.kirim', $distribusi->id))
         ->assertRedirect(route('distribusi.show', $distribusi->id));
 
     expect(StokPusat::where('voucher_id', $voucher->id)->first()->stok)->toBe(150)
         ->and($distribusi->fresh()->tanggal_pengiriman)->not->toBeNull();
 
-    // 5. Karyawan Cabang menerima fisik voucher (tambah stok cabang)
+    // 4. Karyawan Cabang menerima fisik voucher (tambah stok cabang)
     $this->actingAs($karyawan)->post(route('distribusi.terima', $distribusi->id), [
         'items' => [
             $detail->id => ['jumlah_diterima' => 50],

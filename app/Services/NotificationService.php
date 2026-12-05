@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Distribusi;
+use App\Models\NotificationRead;
 use App\Models\StokCabang;
 use App\Models\StokPusat;
 use App\Models\User;
@@ -58,6 +59,16 @@ class NotificationService
                 $this->getPendingApprovalNotifications(),
                 $this->getCentralCriticalStockNotifications()
             );
+        }
+
+        // Filter notifikasi yang sudah dibaca oleh pengguna ini
+        $readKeys = NotificationRead::where('user_id', $user->id)
+            ->pluck('notification_key')
+            ->all();
+
+        if ($readKeys !== []) {
+            $readMap = array_flip($readKeys);
+            $items = array_values(array_filter($items, fn ($item) => ! isset($readMap[$item['id'] ?? ''])));
         }
 
         // Urutkan notifikasi: Prioritas Danger -> Warning -> Info -> Success

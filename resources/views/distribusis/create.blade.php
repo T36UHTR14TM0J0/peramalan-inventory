@@ -230,7 +230,7 @@
                                     <option value="">-- Pilih Produk Voucher --</option>
                                     @foreach($vouchers as $v)
                                         <option value="{{ $v->id }}" {{ old('items.0.voucher_id', request('voucher_id')) == $v->id ? 'selected' : '' }}>
-                                            {{ $v->nama_voucher }} ({{ $v->nama_provider }}{{ $v->jenisVoucher ? ' - ' . $v->jenisVoucher->nama_jenis : '' }})
+                                            {{ $v->nama_voucher }} ({{ $v->nama_provider }}{{ $v->jenisVoucher ? ' - ' . $v->jenisVoucher->nama_jenis : '' }}) [Stok Pusat: {{ number_format($stokPusatMap[$v->id] ?? 0) }}]
                                         </option>
                                     @endforeach
                                 </select>
@@ -273,7 +273,7 @@
 @push('scripts')
 <script>
     let rowIndex = 1;
-    const voucherOptions = `@foreach($vouchers as $v)<option value="{{ $v->id }}">{{ $v->nama_voucher }} ({{ $v->nama_provider }}{{ $v->jenisVoucher ? ' - ' . $v->jenisVoucher->nama_jenis : '' }})</option>@endforeach`;
+    const voucherOptions = `@foreach($vouchers as $v)<option value="{{ $v->id }}">{{ $v->nama_voucher }} ({{ $v->nama_provider }}{{ $v->jenisVoucher ? ' - ' . $v->jenisVoucher->nama_jenis : '' }}) [Stok Pusat: {{ number_format($stokPusatMap[$v->id] ?? 0) }}]</option>@endforeach`;
 
     $(document).ready(function () {
         if ($('#cabangSelect').length) {

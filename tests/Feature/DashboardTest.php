@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\JenisProvider;
+use App\Models\StokCabang;
 use App\Models\User;
+use App\Models\Voucher;
 
 test('pengguna belum login diarahkan ke halaman login saat mengakses portal', function () {
     $this->get('/')->assertRedirect(route('login'));
@@ -76,4 +79,24 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
         ->assertSee('Tren Penjualan Cabang (7 Hari Terakhir)')
         ->assertSee('Komposisi Stok Cabang per Operator')
         ->assertSee('Top 5 Voucher Terlaris di Cabang Ini');
+});
+
+test('warna grafik komposisi stok cabang per operator mengikuti warna master provider', function () {
+    $this->withoutVite();
+
+    $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
+    $provider = JenisProvider::first();
+    $provider->update(['warna' => '#A855F7']);
+
+    $voucher = Voucher::where('provider_id', $provider->id)->first();
+    if ($voucher) {
+        StokCabang::updateOrCreate(
+            ['cabang_id' => $karyawan->cabang_id, 'voucher_id' => $voucher->id],
+            ['stok' => 25]
+        );
+    }
+
+    $this->actingAs($karyawan)->get('/karyawan')
+        ->assertOk()
+        ->assertSee('#A855F7', false);
 });

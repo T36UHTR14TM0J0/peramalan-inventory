@@ -35,9 +35,11 @@ class JenisProviderController extends Controller
 
         $validated = $request->validate([
             'nama_provider' => 'required|string|max:100|unique:jenis_providers,nama_provider',
+            'warna' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ], [
             'nama_provider.required' => 'Nama provider wajib diisi.',
             'nama_provider.unique' => 'Nama provider ini sudah terdaftar.',
+            'warna.regex' => 'Format warna harus berupa kode hex yang valid (contoh: #2563EB).',
         ]);
 
         $provider = JenisProvider::create($validated);
@@ -71,9 +73,11 @@ class JenisProviderController extends Controller
 
         $validated = $request->validate([
             'nama_provider' => ['required', 'string', 'max:100', Rule::unique('jenis_providers', 'nama_provider')->ignore($provider->id)],
+            'warna' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ], [
             'nama_provider.required' => 'Nama provider wajib diisi.',
             'nama_provider.unique' => 'Nama provider ini sudah terdaftar.',
+            'warna.regex' => 'Format warna harus berupa kode hex yang valid (contoh: #2563EB).',
         ]);
 
         $provider->update($validated);

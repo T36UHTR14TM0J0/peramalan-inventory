@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
 
     // Notifikasi Topbar Real-Time
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     // 3. Master Data
     // Voucher (Pusat CRUD, Cabang View-Only)

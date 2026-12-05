@@ -91,6 +91,37 @@
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold text-slate-800 small mb-1">
+                        Warna Grafik / Badge
+                    </label>
+                    <div class="input-group">
+                        <input
+                            type="color"
+                            id="warnaPicker"
+                            class="form-control form-control-color"
+                            value="{{ old('warna', '#2563EB') }}"
+                            title="Pilih warna grafik untuk provider ini"
+                            oninput="document.getElementById('warnaHex').value = this.value.toUpperCase()"
+                            style="max-width: 56px; height: 38px;"
+                        >
+                        <input
+                            type="text"
+                            name="warna"
+                            id="warnaHex"
+                            class="form-control font-monospace @error('warna') is-invalid @enderror"
+                            value="{{ old('warna', '#2563EB') }}"
+                            placeholder="#2563EB"
+                            maxlength="7"
+                            oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)){document.getElementById('warnaPicker').value=this.value}"
+                        >
+                    </div>
+                    <small class="text-muted" style="font-size: 11px;">Digunakan pada grafik komposisi stok &amp; penjualan per operator.</small>
+                    @error('warna')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
+                </div>
             </div>
 
             <!-- CARD FOOTER (SEPARATED & SPACIOUS) -->

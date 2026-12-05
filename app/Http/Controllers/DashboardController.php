@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cabang;
 use App\Models\Distribusi;
 use App\Models\DistribusiDetail;
+use App\Models\JenisProvider;
 use App\Models\Pembelian;
 use App\Models\PembelianDetail;
 use App\Models\Penjualan;
@@ -394,11 +395,19 @@ class DashboardController extends Controller
 
     private function resolveColors(array $labels): array
     {
+        $dbColorMap = JenisProvider::whereNotNull('warna')
+            ->where('warna', '!=', '')
+            ->get()
+            ->mapWithKeys(fn ($prov) => [strtolower(trim($prov->nama_provider)) => $prov->warna])
+            ->all();
+
         $colors = [];
         $paletteIndex = 0;
         foreach ($labels as $name) {
             $key = strtolower(trim($name));
-            if (isset($this->providerColorMap[$key])) {
+            if (isset($dbColorMap[$key])) {
+                $colors[] = $dbColorMap[$key];
+            } elseif (isset($this->providerColorMap[$key])) {
                 $colors[] = $this->providerColorMap[$key];
             } else {
                 $colors[] = $this->paletteFallback[$paletteIndex % count($this->paletteFallback)];

@@ -78,8 +78,9 @@ class DistribusiController extends Controller
         $cabangs = Cabang::all();
         $cabang = $user?->cabang ?? Cabang::first();
         $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
+        $stokPusatMap = StokPusat::pluck('stok', 'voucher_id');
 
-        return view('distribusis.create', compact('cabang', 'cabangs', 'vouchers', 'user'));
+        return view('distribusis.create', compact('cabang', 'cabangs', 'vouchers', 'user', 'stokPusatMap'));
     }
 
     // Menyimpan pengajuan distribusi multi-voucher
@@ -101,13 +102,36 @@ class DistribusiController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $user, $cabangId) {
+            // 1. Validasi ketersediaan stok pusat per voucher (akumulasi jika ada voucher duplikat)
+            $permintaanPerVoucher = [];
+            foreach ($validated['items'] as $item) {
+                $voucherId = (int) $item['voucher_id'];
+                $permintaanPerVoucher[$voucherId] = ($permintaanPerVoucher[$voucherId] ?? 0) + (int) $item['jumlah_diminta'];
+            }
+
+            foreach ($permintaanPerVoucher as $voucherId => $totalDiminta) {
+                $voucher = Voucher::find($voucherId);
+                $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $voucherId], ['stok' => 0]);
+                $stokTersedia = (int) $stokPusat->stok;
+                $maksimalPengajuan = intdiv(5 * $stokTersedia, 6);
+
+                // Minimal sisa stok pusat setelah pengajuan harus >= 20% dari jumlah pengajuan (5 * (S - Q) >= Q)
+                if ($totalDiminta > $maksimalPengajuan) {
+                    return back()->withInput()->with(
+                        'error',
+                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] tidak memenuhi batas minimal sisa stok 20% dari pengajuan (Stok tersedia: {$stokTersedia}, Maksimal pengajuan: {$maksimalPengajuan}, Diminta: {$totalDiminta})."
+                    );
+                }
+            }
+
+            // 2. Jika semua stok tersedia, buat pengajuan dan langsung konfirmasi otomatis
             $kode = 'DST-'.now()->format('Ym').'-'.strtoupper(Str::random(4));
 
             $distribusi = Distribusi::create([
                 'kode_distribusi' => $kode,
                 'cabang_id' => $cabangId,
                 'tanggal_pengajuan' => now(),
-                'status_pengajuan' => 'Menunggu Konfirmasi',
+                'status_pengajuan' => 'Dikonfirmasi',
                 'status_penerimaan' => 'Belum Diterima',
                 'diajukan_oleh' => $user?->id ?? 1,
                 'catatan' => $validated['catatan'] ?? null,
@@ -118,18 +142,19 @@ class DistribusiController extends Controller
                     'distribusi_id' => $distribusi->id,
                     'voucher_id' => $item['voucher_id'],
                     'jumlah_diminta' => $item['jumlah_diminta'],
+                    'jumlah_dikirim' => $item['jumlah_diminta'],
                 ]);
             }
 
             ActivityLogger::log(
                 modul: 'Distribusi',
                 aksi: 'CREATE',
-                deskripsi: "Pengajuan permohonan stok {$kode} oleh Cabang {$distribusi->cabang->nama_cabang}",
-                perubahan: ['kode' => $kode, 'items_count' => count($validated['items'])]
+                deskripsi: "Pengajuan permohonan stok {$kode} oleh Cabang {$distribusi->cabang->nama_cabang} (Dikonfirmasi otomatis oleh sistem)",
+                perubahan: ['kode' => $kode, 'status' => 'Dikonfirmasi', 'items_count' => count($validated['items'])]
             );
 
             return redirect()->route('distribusi.index')
-                ->with('success', "Permohonan distribusi {$kode} berhasil diajukan dan menunggu konfirmasi pusat.");
+                ->with('success', "Permohonan distribusi {$kode} berhasil diajukan dan langsung dikonfirmasi otomatis karena stok pusat tersedia.");
         });
     }
 

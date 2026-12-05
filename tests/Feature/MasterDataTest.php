@@ -14,22 +14,26 @@ test('admin pusat dapat mengelola master jenis provider', function () {
 
     $this->actingAs($admin)->get(route('provider.index'))->assertOk()->assertSee('Master Jenis Provider');
 
-    // Tambah provider
+    // Tambah provider dengan warna grafik
     $this->actingAs($admin)->post(route('provider.store'), [
         'nama_provider' => 'By.U Digital',
+        'warna' => '#06B6D4',
     ])->assertRedirect(route('provider.index'));
 
     $byu = JenisProvider::where('nama_provider', 'By.U Digital')->first();
-    expect($byu)->not->toBeNull();
+    expect($byu)->not->toBeNull()
+        ->and($byu->warna)->toBe('#06B6D4');
 
     // Akses halaman edit
     $this->actingAs($admin)->get(route('provider.edit', $byu->id))->assertOk()->assertSee('Edit Provider');
 
-    // Edit provider
+    // Edit provider & warna
     $this->actingAs($admin)->put(route('provider.update', $byu->id), [
         'nama_provider' => 'By.U Telkomsel',
+        'warna' => '#14B8A6',
     ])->assertRedirect(route('provider.index'));
-    expect($byu->fresh()->nama_provider)->toBe('By.U Telkomsel');
+    expect($byu->fresh()->nama_provider)->toBe('By.U Telkomsel')
+        ->and($byu->fresh()->warna)->toBe('#14B8A6');
 
     // Hapus provider
     $this->actingAs($admin)->delete(route('provider.destroy', $byu->id))->assertRedirect(route('provider.index'));

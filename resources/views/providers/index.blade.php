@@ -201,6 +201,7 @@
                     <tr>
                         <th style="width: 60px; min-width: 60px;" class="text-center">NO</th>
                         <th class="text-start" style="min-width: 250px;">Nama Provider / Operator</th>
+                        <th class="text-center" style="width: 140px; min-width: 140px;">Warna Grafik</th>
                         <th class="text-center" style="width: 200px; min-width: 200px;">Jumlah Voucher Terhubung</th>
                         @can('provider.manage')
                         <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
@@ -219,6 +220,16 @@
                                         <i class="bi bi-broadcast me-1.5"></i>{{ $prov->nama_provider }}
                                     </span>
                                 </div>
+                            </td>
+                            <td class="text-center">
+                                @if($prov->warna)
+                                    <span class="d-inline-flex align-items-center gap-1.5 px-2 py-1 rounded-pill border bg-light font-monospace" style="font-size: 11px;">
+                                        <span style="width: 12px; height: 12px; border-radius: 50%; background: {{ $prov->warna }}; display: inline-block; border: 1px solid rgba(0,0,0,0.15);"></span>
+                                        {{ strtoupper($prov->warna) }}
+                                    </span>
+                                @else
+                                    <span class="text-muted small">Default</span>
+                                @endif
                             </td>
                             <td class="text-center">
                                 <span class="badge-count-voucher">
