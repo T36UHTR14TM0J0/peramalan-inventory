@@ -980,29 +980,37 @@
                 ]
             );
 
-            // 1. Dual Bar Chart: Finansial 6 Bulan (Penjualan vs Pembelian)
+            // 1. Dual Area Line Chart: Finansial 6 Bulan (Penjualan vs Pembelian)
             const ctxFin = document.getElementById('ownerFinancialBarChart');
             if (ctxFin) {
                 new Chart(ctxFin, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: @json($bulanLabels),
                         datasets: [
                             {
                                 label: 'Omset Penjualan (Rp)',
                                 data: @json($ownerPenjualanData),
-                                backgroundColor: 'rgba(37, 99, 235, 0.85)',
-                                borderColor: '#1d4ed8',
-                                borderWidth: 1,
-                                borderRadius: 6,
+                                borderColor: '#2563EB',
+                                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#2563EB',
                             },
                             {
                                 label: 'Pengadaan Restock (Rp)',
                                 data: @json($ownerPembelianData),
-                                backgroundColor: 'rgba(245, 158, 11, 0.85)',
-                                borderColor: '#d97706',
-                                borderWidth: 1,
-                                borderRadius: 6,
+                                borderColor: '#F59E0B',
+                                backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#F59E0B',
                             }
                         ]
                     },
@@ -1202,29 +1210,37 @@
                 ]
             );
 
-            // 1. Grouped Bar Chart: Alur Logistik Masuk vs Keluar (6 Bulan)
+            // 1. Dual Area Line Chart: Alur Logistik Masuk vs Keluar (6 Bulan)
             const ctxLog = document.getElementById('pusatLogistikBarChart');
             if (ctxLog) {
                 new Chart(ctxLog, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: @json($bulanLabels),
                         datasets: [
                             {
                                 label: 'Unit Restock Masuk (Pembelian)',
                                 data: @json($pusatMasukUnitData),
-                                backgroundColor: 'rgba(2, 132, 199, 0.85)',
                                 borderColor: '#0284c7',
-                                borderWidth: 1,
-                                borderRadius: 6
+                                backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#0284c7'
                             },
                             {
                                 label: 'Unit Distribusi Keluar (ke Cabang)',
                                 data: @json($pusatKeluarUnitData),
-                                backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                                borderColor: '#059669',
-                                borderWidth: 1,
-                                borderRadius: 6
+                                borderColor: '#10B981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#10B981'
                             }
                         ]
                     },
@@ -1299,49 +1315,54 @@
                 });
             }
 
-            // 3. Bar Chart: Alokasi Distribusi per Cabang
+            // 3. Polar Area Chart: Alokasi Distribusi per Cabang
             const ctxDistCab = document.getElementById('pusatCabangDistBarChart');
             if (ctxDistCab) {
                 const cDistLabels = @json($pusatCabangDistLabels);
                 const cDistData = @json($pusatCabangDistData);
+                const cDistPalette = [
+                    'rgba(99, 102, 241, 0.78)',
+                    'rgba(16, 185, 129, 0.78)',
+                    'rgba(59, 130, 246, 0.78)',
+                    'rgba(245, 158, 11, 0.78)',
+                    'rgba(236, 72, 153, 0.78)',
+                    'rgba(20, 184, 166, 0.78)'
+                ];
 
                 new Chart(ctxDistCab, {
-                    type: 'bar',
+                    type: 'polarArea',
                     data: {
                         labels: cDistLabels.length > 0 ? cDistLabels : ['Belum Ada Distribusi'],
                         datasets: [{
                             label: 'Total Unit Disalurkan',
-                            data: cDistData.length > 0 ? cDistData : [0],
-                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
-                            borderColor: '#4f46e5',
-                            borderWidth: 1,
-                            borderRadius: 6
+                            data: cDistData.length > 0 ? cDistData : [1],
+                            backgroundColor: cDistData.length > 0
+                                ? cDistLabels.map((_, idx) => cDistPalette[idx % cDistPalette.length])
+                                : ['rgba(226, 232, 240, 0.8)'],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 2
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { display: false },
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
-                                        return 'Teralokasi: ' + formatUnit(context.raw);
+                                        if (cDistData.length === 0) return 'Belum ada data distribusi';
+                                        return context.label + ': ' + formatUnit(context.raw);
                                     }
                                 }
                             }
                         },
                         scales: {
-                            y: {
+                            r: {
                                 beginAtZero: true,
-                                ticks: {
-                                    callback: function(value) {
-                                        return value.toLocaleString('id-ID') + ' pcs';
-                                    }
-                                },
-                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
-                            },
-                            x: { grid: { display: false } }
+                                ticks: { display: false },
+                                grid: { color: 'rgba(0, 0, 0, 0.06)' }
+                            }
                         }
                     }
                 });
@@ -1439,20 +1460,24 @@
                 });
             }
 
-            // 1. Bar Chart: Tren Penjualan 7 Hari Terakhir
+            // 1. Area Line Chart: Tren Penjualan 7 Hari Terakhir
             const ctxCabHarian = document.getElementById('cabangHarianBarChart');
             if (ctxCabHarian) {
                 new Chart(ctxCabHarian, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: @json($cabangHarianLabels),
                         datasets: [{
                             label: 'Omset Kasir (Rp)',
                             data: @json($cabangHarianOmsetData),
-                            backgroundColor: 'rgba(37, 99, 235, 0.85)',
-                            borderColor: '#1d4ed8',
-                            borderWidth: 1,
-                            borderRadius: 6
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#2563EB'
                         }]
                     },
                     options: {
@@ -1486,7 +1511,7 @@
                 });
             }
 
-            // 2. Doughnut Chart: Komposisi Stok Cabang per Operator
+            // 2. Pie Chart: Komposisi Stok Cabang per Operator
             const ctxCabProv = document.getElementById('cabangProviderPieChart');
             if (ctxCabProv) {
                 const cProvLabels = @json($cabangProviderLabels);
@@ -1494,7 +1519,7 @@
                 const cProvColors = @json($cabangProviderColors);
 
                 new Chart(ctxCabProv, {
-                    type: 'doughnut',
+                    type: 'pie',
                     data: {
                         labels: cProvLabels.length > 0 ? cProvLabels : ['Belum Ada Stok'],
                         datasets: [{
@@ -1518,8 +1543,7 @@
                                     }
                                 }
                             }
-                        },
-                        cutout: '60%'
+                        }
                     }
                 });
             }
