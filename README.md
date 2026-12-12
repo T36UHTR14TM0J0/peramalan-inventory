@@ -245,6 +245,164 @@ php artisan test --filter=PeramalanTest
 
 ---
 
+## 🗄️ Struktur Database & ERD (Entity Relationship Diagram)
+
+Skema database sudah dinormalisasi (tabel `roles`, `permissions`, dan `menus` dihapus; peran pengguna disimpan langsung di kolom `users.role`, dan kolom pembayaran pada `penjualans` telah dihapus).
+
+```mermaid
+erDiagram
+    CABANGS ||--o{ USERS : "penugasan (cabang_id)"
+    CABANGS ||--o{ STOK_CABANGS : "memiliki (cabang_id)"
+    CABANGS ||--o{ DISTRIBUSIS : "tujuan (cabang_id)"
+    CABANGS ||--o{ PENJUALANS : "lokasi cabang (cabang_id)"
+    CABANGS ||--o{ ACTIVITY_LOGS : "konteks (cabang_id)"
+
+    USERS ||--o{ PEMBELIANS : "mencatat (user_id)"
+    USERS ||--o{ PENJUALANS : "mencatat (user_id)"
+    USERS ||--o{ DISTRIBUSIS : "mengajukan (diajukan_oleh)"
+    USERS ||--o{ DISTRIBUSIS : "menyetujui (disetujui_oleh)"
+    USERS ||--o{ ACTIVITY_LOGS : "pelaku (user_id)"
+    USERS ||--o{ NOTIFICATION_READS : "membaca (user_id)"
+
+    JENIS_PROVIDERS ||--o{ VOUCHERS : "kategori (provider_id)"
+    JENIS_VOUCHERS ||--o{ VOUCHERS : "jenis (jenis_voucher_id)"
+
+    VOUCHERS ||--o| STOK_PUSAT : "stok pusat (voucher_id)"
+    VOUCHERS ||--o{ STOK_CABANGS : "stok cabang (voucher_id)"
+    VOUCHERS ||--o{ PEMBELIAN_DETAILS : "item masuk (voucher_id)"
+    VOUCHERS ||--o{ DISTRIBUSI_DETAILS : "item distribusi (voucher_id)"
+    VOUCHERS ||--o{ PENJUALAN_DETAILS : "item keluar (voucher_id)"
+
+    PEMASOKS ||--o{ PEMBELIANS : "pemasok (pemasok_id)"
+    PEMBELIANS ||--|{ PEMBELIAN_DETAILS : "rincian (pembelian_id)"
+    DISTRIBUSIS ||--|{ DISTRIBUSI_DETAILS : "rincian (distribusi_id)"
+    PENJUALANS ||--|{ PENJUALAN_DETAILS : "rincian (penjualan_id)"
+
+    USERS {
+        bigint id PK
+        string no_karyawan UK
+        string name
+        string email UK
+        string role "Owner | Admin Pusat | Karyawan Cabang"
+        bigint cabang_id FK
+    }
+    CABANGS {
+        bigint id PK
+        string nama_cabang UK
+        string no_telepon
+    }
+    JENIS_PROVIDERS {
+        bigint id PK
+        string nama_provider
+        string warna
+    }
+    JENIS_VOUCHERS {
+        bigint id PK
+        string nama_jenis
+    }
+    VOUCHERS {
+        bigint id PK
+        string nama_voucher
+        bigint provider_id FK
+        bigint jenis_voucher_id FK
+        bigint harga_modal
+        bigint harga_jual
+    }
+    PEMASOKS {
+        bigint id PK
+        string nama
+    }
+    STOK_PUSAT {
+        bigint id PK
+        bigint voucher_id FK
+        int stok
+    }
+    STOK_CABANGS {
+        bigint id PK
+        bigint cabang_id FK
+        bigint voucher_id FK
+        int stok
+    }
+    PEMBELIANS {
+        bigint id PK
+        string kode_pembelian UK
+        datetime tanggal_pembelian
+        bigint pemasok_id FK
+        bigint user_id FK
+        bigint total_pembelian
+        string bukti_struk
+    }
+    PEMBELIAN_DETAILS {
+        bigint id PK
+        bigint pembelian_id FK
+        bigint voucher_id FK
+        int jumlah
+        bigint harga_beli
+        bigint subtotal
+    }
+    DISTRIBUSIS {
+        bigint id PK
+        string kode_distribusi UK
+        bigint cabang_id FK
+        string status_pengajuan
+        string status_penerimaan
+        bigint diajukan_oleh FK
+        bigint disetujui_oleh FK
+    }
+    DISTRIBUSI_DETAILS {
+        bigint id PK
+        bigint distribusi_id FK
+        bigint voucher_id FK
+        int jumlah_diminta
+        int jumlah_dikirim
+        int jumlah_diterima
+    }
+    PENJUALANS {
+        bigint id PK
+        string kode_penjualan UK
+        datetime tanggal_penjualan
+        enum tipe_penjualan "Pusat | Cabang"
+        bigint cabang_id FK
+        bigint user_id FK
+        bigint total_penjualan
+    }
+    PENJUALAN_DETAILS {
+        bigint id PK
+        bigint penjualan_id FK
+        bigint voucher_id FK
+        int jumlah
+        bigint harga_jual
+        bigint subtotal
+    }
+    ACTIVITY_LOGS {
+        bigint id PK
+        bigint user_id FK
+        bigint cabang_id FK
+        string modul
+        string aksi
+    }
+    NOTIFICATION_READS {
+        bigint id PK
+        bigint user_id FK
+        string notification_key
+    }
+```
+
+### Ringkasan Relasi Tabel Utama
+
+| Tabel | Relasi & Foreign Key | Keterangan |
+| :--- | :--- | :--- |
+| `users` | `cabang_id` $\rightarrow$ `cabangs.id` | Menyimpan akun pengguna dan peran (`role`: `Owner`, `Admin Pusat`, `Karyawan Cabang`). |
+| `vouchers` | `provider_id` $\rightarrow$ `jenis_providers.id`, `jenis_voucher_id` $\rightarrow$ `jenis_vouchers.id` | Katalog master voucher beserta `harga_modal` dan `harga_jual`. |
+| `stok_pusat` | `voucher_id` $\rightarrow$ `vouchers.id` *(unique)* | Persediaan fisik gudang pusat (1 baris per voucher). |
+| `stok_cabangs` | `cabang_id` $\rightarrow$ `cabangs.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Persediaan fisik per cabang dan per voucher. |
+| `pembelians` & `pembelian_details` | `pemasok_id` $\rightarrow$ `pemasoks.id`, `user_id` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Pencatatan **Barang Masuk** gudang pusat (dengan `bukti_struk` faktur). |
+| `distribusis` & `distribusi_details` | `cabang_id` $\rightarrow$ `cabangs.id`, `diajukan_oleh` & `disetujui_oleh` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Siklus pengajuan restock cabang $\rightarrow$ pengiriman DO $\rightarrow$ penerimaan fisik cabang. |
+| `penjualans` & `penjualan_details` | `cabang_id` $\rightarrow$ `cabangs.id` *(nullable)*, `user_id` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Pencatatan **Barang Keluar** (Pusat/Cabang) tanpa pembayaran, sumber histori peramalan SES. |
+| `activity_logs` & `notification_reads` | `user_id` $\rightarrow$ `users.id`, `cabang_id` $\rightarrow$ `cabangs.id` | Jejak audit aktivitas pengguna dan status notifikasi topbar yang sudah dibaca. |
+
+---
+
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
