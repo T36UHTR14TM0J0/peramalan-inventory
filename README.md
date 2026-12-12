@@ -433,49 +433,94 @@ Berikut penjelasan hubungan antar-tabel di database dengan bahasa sederhana:
 
 ---
 
-## 🧩 Panduan Menambah Menu & Fitur Baru
+## 🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)
 
-Karena sistem menggunakan pembatasan hak akses langsung (`if / else` melalui `hasRole()`) dan menu sidebar di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), penambahan menu atau fitur baru cukup mengikuti **4 langkah berikut** (misal contoh fitur **Promo**):
+Karena sistem menggunakan pembatasan hak akses langsung (`if / else` melalui `hasRole()`) dan menu sidebar di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), penambahan menu dan fitur **CRUD lengkap** (*Create, Read, Update, Delete*) mengikuti **5 langkah berikut** (contoh fitur **Promo**):
 
-### 1. Daftarkan Route di `routes/web.php`
-Tambahkan route di dalam grup `Route::middleware('auth')->group(...)` (atau di dalam `Route::middleware('role:Owner')->group(...)` jika khusus Owner):
+### 1. Buat Migration & Model (`Promo`)
+Buat migration `php artisan make:migration create_promos_table`:
+
+```php
+// database/migrations/xxxx_xx_xx_create_promos_table.php
+Schema::create('promos', function (Blueprint $table) {
+    $table->id();
+    $table->string('nama_promo');
+    $table->unsignedInteger('diskon_persen')->default(0);
+    $table->text('keterangan')->nullable();
+    $table->timestamps();
+});
+```
+
+Lalu buat Model `app/Models/Promo.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Promo extends Model
+{
+    protected $fillable = [
+        'nama_promo',
+        'diskon_persen',
+        'keterangan',
+    ];
+}
+```
+
+Jalankan migrasi:
+```bash
+php artisan migrate
+```
+
+### 2. Daftarkan Route CRUD di `routes/web.php`
+Tambahkan seluruh route CRUD di dalam grup `Route::middleware('auth')->group(...)` (atau di dalam `Route::middleware('role:Owner')->group(...)` jika khusus Owner):
 
 ```php
 use App\Http\Controllers\PromoController;
 
 Route::middleware('auth')->group(function () {
-    // Contoh fitur baru: Promo
+    // CRUD Promo
     Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
     Route::get('/promo/tambah', [PromoController::class, 'create'])->name('promo.create');
     Route::post('/promo', [PromoController::class, 'store'])->name('promo.store');
+    Route::get('/promo/{id}/edit', [PromoController::class, 'edit'])->name('promo.edit');
+    Route::put('/promo/{id}', [PromoController::class, 'update'])->name('promo.update');
+    Route::delete('/promo/{id}', [PromoController::class, 'destroy'])->name('promo.destroy');
 });
 ```
 
-### 2. Buat Controller & Proteksi Akses dengan `if / else`
-Buat file `app/Http/Controllers/PromoController.php` dan gunakan `auth()->user()->hasRole(...)` untuk membatasi siapa yang boleh mengakses halaman maupun melakukan aksi tambah/ubah/hapus:
+### 3. Buat Controller CRUD & Proteksi `if / else`
+Buat file `app/Http/Controllers/PromoController.php` lengkap dengan validasi, `ActivityLogger::log(...)`, dan pengecekan `hasRole(...)`:
 
 ```php
 <?php
 
 namespace App\Http\Controllers;
 
+use App\Models\Promo;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 
 class PromoController extends Controller
 {
+    // READ: Daftar data promo
     public function index()
     {
-        // Semua peran boleh melihat, selain itu ditolak (403)
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat data promo.');
         }
 
-        return view('promos.index');
+        $promos = Promo::latest()->paginate(15);
+
+        return view('promos.index', compact('promos'));
     }
 
+    // CREATE: Form tambah promo
     public function create()
     {
-        // Hanya Admin Pusat yang boleh menambah promo
         if (! auth()->user()->hasRole('Admin Pusat')) {
             abort(403, 'Anda tidak memiliki hak akses untuk menambah promo.');
         }
@@ -483,20 +528,96 @@ class PromoController extends Controller
         return view('promos.create');
     }
 
+    // CREATE: Simpan promo baru
     public function store(Request $request)
     {
         if (! auth()->user()->hasRole('Admin Pusat')) {
             abort(403, 'Anda tidak memiliki hak akses untuk menyimpan promo.');
         }
 
-        // Validasi & simpan data di sini...
+        $validated = $request->validate([
+            'nama_promo' => 'required|string|max:255',
+            'diskon_persen' => 'required|integer|min:0|max:100',
+            'keterangan' => 'nullable|string',
+        ]);
+
+        $promo = Promo::create($validated);
+
+        ActivityLogger::log(
+            modul: 'Promo',
+            aksi: 'CREATE',
+            deskripsi: "Menambahkan promo: {$promo->nama_promo}",
+            perubahan: $validated
+        );
+
         return redirect()->route('promo.index')
-            ->with('success', 'Promo berhasil ditambahkan.');
+            ->with('success', "Promo {$promo->nama_promo} berhasil ditambahkan.");
+    }
+
+    // UPDATE: Form edit promo
+    public function edit($id)
+    {
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengubah promo.');
+        }
+
+        $promo = Promo::findOrFail($id);
+
+        return view('promos.edit', compact('promo'));
+    }
+
+    // UPDATE: Simpan perubahan promo
+    public function update(Request $request, $id)
+    {
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk memperbarui promo.');
+        }
+
+        $promo = Promo::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_promo' => 'required|string|max:255',
+            'diskon_persen' => 'required|integer|min:0|max:100',
+            'keterangan' => 'nullable|string',
+        ]);
+
+        $promo->update($validated);
+
+        ActivityLogger::log(
+            modul: 'Promo',
+            aksi: 'UPDATE',
+            deskripsi: "Memperbarui promo: {$promo->nama_promo}",
+            perubahan: $validated
+        );
+
+        return redirect()->route('promo.index')
+            ->with('success', "Promo {$promo->nama_promo} berhasil diperbarui.");
+    }
+
+    // DELETE: Hapus promo
+    public function destroy($id)
+    {
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menghapus promo.');
+        }
+
+        $promo = Promo::findOrFail($id);
+        $nama = $promo->nama_promo;
+        $promo->delete();
+
+        ActivityLogger::log(
+            modul: 'Promo',
+            aksi: 'DELETE',
+            deskripsi: "Menghapus promo: {$nama}"
+        );
+
+        return redirect()->route('promo.index')
+            ->with('success', "Promo {$nama} berhasil dihapus.");
     }
 }
 ```
 
-### 3. Tambahkan Menu ke Sidebar (`app/Http/View/Composers/SidebarComposer.php`)
+### 4. Tambahkan Menu ke Sidebar (`app/Http/View/Composers/SidebarComposer.php`)
 Buka method `getMenusForRole(?string $role)` di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), lalu sisipkan menu baru menggunakan `$this->makeMenu(...)` dan kondisi `if`:
 
 ```php
@@ -519,9 +640,10 @@ if ($role === 'Admin Pusat' || $role === 'Owner') {
 > [!TIP]
 > Gunakan nama class ikon dari [Bootstrap Icons](https://icons.getbootstrap.com/) (misal `bi-megaphone`, `bi-tag`, `bi-box-seam`), dan pastikan `route_name` sama persis dengan `->name('...')` di `routes/web.php`.
 
-### 4. Buat View Blade & Sembunyikan Tombol Sesuai Role
-Buat file `resources/views/promos/index.blade.php` yang mewarisi `@extends('layouts.app')`, lalu bungkus tombol aksi dengan `@if(auth()->user()?->hasRole(...))`:
+### 5. Buat View Blade CRUD (`resources/views/promos/`)
+Buat 3 file view di folder `resources/views/promos/`:
 
+**a. `index.blade.php` (Daftar Data + Tombol Tambah, Edit, Hapus):**
 ```blade
 @extends('layouts.app')
 
@@ -529,12 +651,7 @@ Buat file `resources/views/promos/index.blade.php` yang mewarisi `@extends('layo
 @section('topbar_title', 'Data Promo')
 
 @section('content')
-    <x-page-header
-        title="Data Promo"
-        subtitle="Kelola daftar promo voucher aktif."
-        icon="bi-megaphone"
-        category="Operasional"
-    >
+    <x-page-header title="Data Promo" subtitle="Kelola daftar promo voucher." icon="bi-megaphone" category="Operasional">
         @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('promo.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill"></i>
@@ -544,10 +661,75 @@ Buat file `resources/views/promos/index.blade.php` yang mewarisi `@extends('layo
     </x-page-header>
 
     <x-card title="Daftar Promo" icon="bi-table">
-        <p class="text-muted mb-0">Konten tabel promo di sini.</p>
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Promo</th>
+                    <th>Diskon</th>
+                    @if(auth()->user()?->hasRole('Admin Pusat'))
+                        <th class="text-center">Aksi</th>
+                    @endif
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($promos as $promo)
+                    <tr>
+                        <td>{{ $promo->nama_promo }}</td>
+                        <td>{{ $promo->diskon_persen }}%</td>
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
+                            <td class="text-center">
+                                <a href="{{ route('promo.edit', $promo->id) }}" class="btn-action-edit" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form method="POST" action="{{ route('promo.destroy', $promo->id) }}" class="d-inline" id="deletePromoForm-{{ $promo->id }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button" class="btn-action-delete" onclick="confirmDelete('deletePromoForm-{{ $promo->id }}', '{{ $promo->nama_promo }}')" title="Hapus">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        @endif
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">Belum ada data promo.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </x-card>
 @endsection
 ```
+
+**b. `create.blade.php` (Form Tambah) & `edit.blade.php` (Form Edit):**
+```blade
+{{-- resources/views/promos/create.blade.php --}}
+@extends('layouts.app')
+
+@section('title', 'Tambah Promo | Wijaya Inventory')
+@section('topbar_title', 'Tambah Promo')
+
+@section('content')
+    <x-card title="Form Tambah Promo" icon="bi-plus-circle">
+        <form method="POST" action="{{ route('promo.store') }}">
+            @csrf
+            <div class="mb-3">
+                <label class="form-label">Nama Promo</label>
+                <input type="text" name="nama_promo" class="form-control" value="{{ old('nama_promo') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Diskon (%)</label>
+                <input type="number" name="diskon_persen" class="form-control" value="{{ old('diskon_persen', 0) }}" min="0" max="100" required>
+            </div>
+            <button type="submit" class="btn-primary-gradient">Simpan</button>
+            <a href="{{ route('promo.index') }}" class="btn btn-outline-secondary">Kembali</a>
+        </form>
+    </x-card>
+@endsection
+```
+
+Untuk `edit.blade.php`, gunakan struktur form yang sama dengan mengganti `action="{{ route('promo.update', $promo->id) }}"`, menambahkan `@method('PUT')`, dan mengisi nilai awal dengan `old('nama_promo', $promo->nama_promo)`.
 
 ---
 
