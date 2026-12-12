@@ -14,7 +14,9 @@ class StokController extends Controller
     // Menampilkan persediaan stok gudang pusat
     public function pusat(Request $request)
     {
-        abort_if(! auth()->user()->can('stok_pusat.view'), 403, 'Anda tidak memiliki hak akses untuk melihat stok gudang pusat.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat stok gudang pusat.');
+        }
 
         $vouchers = Voucher::with(['provider', 'jenisVoucher'])->get();
 
@@ -75,7 +77,9 @@ class StokController extends Controller
     // Menampilkan stok per cabang
     public function cabang(Request $request)
     {
-        abort_if(! auth()->user()->can('stok_cabang.view'), 403, 'Anda tidak memiliki hak akses untuk melihat stok cabang.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat stok cabang.');
+        }
 
         $user = auth()->user();
         $cabangs = Cabang::orderBy('nama_cabang')->get();

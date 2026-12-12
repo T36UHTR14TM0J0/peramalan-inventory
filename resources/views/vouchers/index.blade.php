@@ -315,7 +315,7 @@
         category="Master Data"
     >
         <div class="d-flex align-items-center gap-2">
-            @can('provider.manage')
+            @if(auth()->user()?->hasRole('Admin Pusat'))
                 <a href="{{ route('provider.index') }}" class="btn-kelola-provider">
                     <i class="bi bi-broadcast"></i>
                     <span>Kelola Provider</span>
@@ -324,13 +324,13 @@
                     <i class="bi bi-tags-fill"></i>
                     <span>Kelola Jenis Voucher</span>
                 </a>
-            @endcan
-            @can('voucher.create')
+            @endif
+            @if(auth()->user()?->hasRole('Admin Pusat'))
                 <a href="{{ route('voucher.create') }}" class="btn-primary-gradient">
                     <i class="bi bi-plus-circle-fill fs-6"></i>
                     <span>Tambah Voucher Baru</span>
                 </a>
-            @endcan
+            @endif
         </div>
     </x-page-header>
 
@@ -389,9 +389,9 @@
                         <th class="text-end" style="width: 130px; min-width: 130px;">Harga Modal</th>
                         <th class="text-end" style="width: 130px; min-width: 130px;">Harga Jual</th>
                         <th class="text-end" style="width: 130px; min-width: 130px;">Margin Laba</th>
-                        @canany(['voucher.edit', 'voucher.delete'])
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                             <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
-                        @endcanany
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -423,7 +423,7 @@
                                         </small>
                                     @endif
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td class="text-end fw-semibold text-secondary">
@@ -437,27 +437,27 @@
                                     + Rp {{ number_format($voucher->harga_jual - $voucher->harga_modal, 0, ',', '.') }}
                                 </span>
                             </td>
-                            @canany(['voucher.edit', 'voucher.delete'])
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                                 <td class="text-center col-aksi">
                                     <div class="action-btn-group">
-                                        @can('voucher.edit')
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <a href="{{ route('voucher.edit', $voucher->id) }}"
                                                class="action-btn-pill action-edit"
                                                title="Edit Voucher">
                                                 <i class="bi bi-pencil-fill"></i>
                                             </a>
-                                        @endcan
-                                        @can('voucher.delete')
+                                        @endif
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <button type="button"
                                                     class="action-btn-pill action-delete"
                                                     title="Hapus Voucher"
                                                     onclick="confirmDelete('{{ route('voucher.destroy', $voucher->id) }}', 'Voucher: {{ $voucher->nama_voucher }}')">
                                                 <i class="bi bi-trash3-fill"></i>
                                             </button>
-                                        @endcan
+                                        @endif
                                     </div>
                                 </td>
-                            @endcanany
+                            @endif
                         </tr>
                     @empty
                         <tr>

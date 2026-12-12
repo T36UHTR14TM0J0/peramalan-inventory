@@ -267,7 +267,7 @@
     </div>
 
     <!-- MAIN CARD TABLE ITEM & OPERATIONAL ACTION -->
-    @if($distribusi->status_pengajuan === 'Menunggu Konfirmasi' && auth()->user()?->can('distribusi.konfirmasi'))
+    @if($distribusi->status_pengajuan === 'Menunggu Konfirmasi' && auth()->user()?->hasRole('Admin Pusat'))
         <!-- FORM PERSETUJUAN OLEH ADMIN PUSAT -->
         <form method="POST" action="{{ route('distribusi.konfirmasi', $distribusi->id) }}" id="konfirmasiForm">
             @csrf
@@ -385,7 +385,7 @@
             </x-card>
         </form>
 
-    @elseif($distribusi->status_pengajuan === 'Dikonfirmasi' && !$distribusi->tanggal_pengiriman && auth()->user()?->can('distribusi.kirim'))
+    @elseif($distribusi->status_pengajuan === 'Dikonfirmasi' && !$distribusi->tanggal_pengiriman && auth()->user()?->hasRole('Admin Pusat'))
         <!-- FORM KIRIM BARANG OLEH PUSAT -->
         <x-card
             title="Rincian Item Permohonan Voucher"
@@ -461,7 +461,7 @@
             </x-slot:footer>
         </x-card>
 
-    @elseif($distribusi->tanggal_pengiriman && $distribusi->status_penerimaan !== 'Sudah Diterima' && auth()->user()?->can('distribusi.terima'))
+    @elseif($distribusi->tanggal_pengiriman && $distribusi->status_penerimaan !== 'Sudah Diterima' && auth()->user()?->hasRole('Karyawan Cabang'))
         <!-- FORM PENERIMAAN FISIK OLEH KARYAWAN CABANG -->
         <form method="POST" action="{{ route('distribusi.terima', $distribusi->id) }}" id="penerimaanForm">
             @csrf
@@ -585,10 +585,10 @@
                                     {{ number_format($item->jumlah_diminta) }} Unit
                                 </td>
                                 <td class="text-center fw-bold text-primary">
-                                    {{ $item->jumlah_dikirim ? number_format($item->jumlah_dikirim) . ' Unit' : '—' }}
+                                    {{ $item->jumlah_dikirim ? number_format($item->jumlah_dikirim) . ' Unit' : 'â€”' }}
                                 </td>
                                 <td class="text-center fw-bold text-success">
-                                    {{ $item->jumlah_diterima ? number_format($item->jumlah_diterima) . ' Unit' : '—' }}
+                                    {{ $item->jumlah_diterima ? number_format($item->jumlah_diterima) . ' Unit' : 'â€”' }}
                                 </td>
                             </tr>
                         @endforeach

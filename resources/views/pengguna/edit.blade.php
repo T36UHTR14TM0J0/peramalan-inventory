@@ -204,15 +204,15 @@
                         <label for="roleSelect" class="form-label fw-semibold text-slate-800 small mb-1" style="font-size: 11.5px;">
                             Peran / Hak Akses (Role) <span class="text-danger">*</span>
                         </label>
-                        <select name="role_id" id="roleSelect" class="form-select @error('role_id') is-invalid @enderror" required>
+                        <select name="role" id="roleSelect" class="form-select @error('role') is-invalid @enderror" required>
                             <option value="">-- Pilih Peran Pengguna --</option>
                             @foreach($roles as $role)
-                                <option value="{{ $role->id }}" data-role="{{ $role->nama_role }}" {{ old('role_id', $pengguna->role_id) == $role->id ? 'selected' : '' }}>
-                                    {{ $role->nama_role }}
+                                <option value="{{ $role }}" data-role="{{ $role }}" {{ old('role', $pengguna->role) == $role ? 'selected' : '' }}>
+                                    {{ $role }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('role_id')
+                        @error('role')
                             <div class="text-danger fw-semibold mt-1" style="font-size: 11px;">{{ $message }}</div>
                         @enderror
                     </div>

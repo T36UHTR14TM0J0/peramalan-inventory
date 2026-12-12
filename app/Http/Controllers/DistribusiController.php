@@ -18,7 +18,9 @@ class DistribusiController extends Controller
     // Menampilkan daftar permohonan & distribusi stok
     public function index(Request $request)
     {
-        abort_if(! auth()->user()->can('distribusi.view'), 403, 'Anda tidak memiliki hak akses untuk melihat distribusi.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat distribusi.');
+        }
 
         $user = auth()->user();
         $query = Distribusi::with(['cabang', 'pemohon', 'penyetujui', 'details.voucher'])->latest('tanggal_pengajuan');
@@ -72,7 +74,9 @@ class DistribusiController extends Controller
     // Formulir pengajuan permohonan stok baru (Cabang)
     public function create()
     {
-        abort_if(! auth()->user()->can('distribusi.ajukan'), 403, 'Anda tidak memiliki hak akses untuk mengajukan permohonan distribusi.');
+        if (! auth()->user()->hasRole('Karyawan Cabang')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengajukan permohonan distribusi.');
+        }
 
         $user = auth()->user();
         $cabangs = Cabang::all();
@@ -86,7 +90,9 @@ class DistribusiController extends Controller
     // Menyimpan pengajuan distribusi multi-voucher
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('distribusi.ajukan'), 403, 'Anda tidak memiliki hak akses untuk mengajukan permohonan distribusi.');
+        if (! auth()->user()->hasRole('Karyawan Cabang')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengajukan permohonan distribusi.');
+        }
 
         $user = auth()->user();
         $cabangId = $user?->cabang_id ?? $request->input('cabang_id');
@@ -174,7 +180,9 @@ class DistribusiController extends Controller
     // Menampilkan detail pengajuan dan form aksi
     public function show($id)
     {
-        abort_if(! auth()->user()->can('distribusi.view'), 403, 'Anda tidak memiliki hak akses untuk melihat detail distribusi.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat detail distribusi.');
+        }
 
         $distribusi = Distribusi::with(['cabang', 'pemohon', 'penyetujui', 'details.voucher.provider'])->findOrFail($id);
         $user = auth()->user();
@@ -189,7 +197,9 @@ class DistribusiController extends Controller
     // Konfirmasi atau tolak pengajuan (Admin Pusat)
     public function konfirmasi(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('distribusi.konfirmasi'), 403, 'Anda tidak memiliki hak akses untuk mengonfirmasi permohonan distribusi.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengonfirmasi permohonan distribusi.');
+        }
 
         $distribusi = Distribusi::with('details')->findOrFail($id);
 
@@ -242,7 +252,9 @@ class DistribusiController extends Controller
     // Pengiriman barang fisik ke cabang (Admin Pusat)
     public function kirim($id)
     {
-        abort_if(! auth()->user()->can('distribusi.kirim'), 403, 'Anda tidak memiliki hak akses untuk mengirim distribusi.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengirim distribusi.');
+        }
 
         $distribusi = Distribusi::with('details')->findOrFail($id);
 
@@ -284,7 +296,9 @@ class DistribusiController extends Controller
     // Konfirmasi penerimaan fisik voucher oleh cabang (Karyawan Cabang)
     public function terima(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('distribusi.terima'), 403, 'Anda tidak memiliki hak akses untuk menerima distribusi.');
+        if (! auth()->user()->hasRole('Karyawan Cabang')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menerima distribusi.');
+        }
 
         $distribusi = Distribusi::with('details')->findOrFail($id);
         $user = auth()->user();

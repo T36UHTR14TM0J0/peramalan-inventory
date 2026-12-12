@@ -397,7 +397,7 @@
         category="Laporan  Rekapitulasi"
     >
         <div class="d-flex align-items-center gap-2">
-            @can('laporan.export')
+            @if(auth()->user()?->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang']))
             <!-- EXPORT DROPDOWN (PDF, EXCEL, WORD, CETAK) -->
             <div class="dropdown">
                 <button class="btn-export-dropdown dropdown-toggle" type="button" id="exportMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -444,7 +444,7 @@
                     </li>
                 </ul>
             </div>
-            @endcan
+            @endif
         </div>
     </x-page-header>
 
@@ -613,8 +613,8 @@
                                     <span class="code-chip">{{ $item->kode_penjualan }}</span>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_penjualan ? $item->tanggal_penjualan->format('d M Y') : '—' }}</div>
-                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ $item->tanggal_penjualan ? $item->tanggal_penjualan->format('H:i') : '—' }} WIB</small>
+                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_penjualan ? $item->tanggal_penjualan->format('d M Y') : 'â€”' }}</div>
+                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ $item->tanggal_penjualan ? $item->tanggal_penjualan->format('H:i') : 'â€”' }} WIB</small>
                                 </td>
                                 <td>
                                     @if($item->tipe_penjualan === 'Pusat')
@@ -680,8 +680,8 @@
                                     <span class="code-chip">{{ $item->kode_pembelian }}</span>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_pembelian ? $item->tanggal_pembelian->format('d M Y') : '—' }}</div>
-                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ $item->tanggal_pembelian ? $item->tanggal_pembelian->format('H:i') : '—' }} WIB</small>
+                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_pembelian ? $item->tanggal_pembelian->format('d M Y') : 'â€”' }}</div>
+                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ $item->tanggal_pembelian ? $item->tanggal_pembelian->format('H:i') : 'â€”' }} WIB</small>
                                 </td>
                                 <td>
                                     <div class="fw-bold text-slate-900">{{ $item->pemasok?->nama ?? '-' }}</div>
@@ -739,7 +739,7 @@
                                     <span class="code-chip">{{ $item->kode_distribusi }}</span>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_pengajuan ? $item->tanggal_pengajuan->format('d M Y') : '—' }}</div>
+                                    <div class="fw-semibold text-slate-800">{{ $item->tanggal_pengajuan ? $item->tanggal_pengajuan->format('d M Y') : 'â€”' }}</div>
                                 </td>
                                 <td>
                                     <span class="badge-cabang-daerah">
@@ -751,7 +751,7 @@
                                     <span class="badge bg-light text-dark border">{{ $item->status_pengajuan }}</span>
                                 </td>
                                 <td>
-                                    <div class="small text-slate-700">{{ $item->tanggal_pengiriman ? $item->tanggal_pengiriman->format('d M Y') : '—' }}</div>
+                                    <div class="small text-slate-700">{{ $item->tanggal_pengiriman ? $item->tanggal_pengiriman->format('d M Y') : 'â€”' }}</div>
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border">{{ $item->status_penerimaan }}</span>
@@ -760,7 +760,7 @@
                                     {{ $item->details->sum('jumlah_diminta') }}
                                 </td>
                                 <td class="text-center fw-bold text-success">
-                                    {{ $item->details->sum('jumlah_diterima') ?: '—' }}
+                                    {{ $item->details->sum('jumlah_diterima') ?: 'â€”' }}
                                 </td>
                             </tr>
                         @empty
@@ -802,9 +802,9 @@
                                 <td class="text-center">
                                     <span class="order-pill">{{ $idx + 1 }}</span>
                                 </td>
-                                <td class="fw-bold text-slate-900">{{ $sp->voucher?->nama_voucher ?? '—' }}</td>
-                                <td>{{ $sp->voucher?->nama_provider ?? '—' }}</td>
-                                <td><span class="badge bg-light text-secondary border">{{ $sp->voucher?->jenisVoucher?->nama_jenis ?? '—' }}</span></td>
+                                <td class="fw-bold text-slate-900">{{ $sp->voucher?->nama_voucher ?? 'â€”' }}</td>
+                                <td>{{ $sp->voucher?->nama_provider ?? 'â€”' }}</td>
+                                <td><span class="badge bg-light text-secondary border">{{ $sp->voucher?->jenisVoucher?->nama_jenis ?? 'â€”' }}</span></td>
                                 <td class="text-center fw-bold text-primary fs-6">{{ number_format($sp->stok) }} Unit</td>
                             </tr>
                         @empty
@@ -846,12 +846,12 @@
                                 <td>
                                     <span class="badge-cabang-daerah">
                                         <i class="bi bi-shop"></i>
-                                        <span>{{ $sc->cabang?->nama_cabang ?? '—' }}</span>
+                                        <span>{{ $sc->cabang?->nama_cabang ?? 'â€”' }}</span>
                                     </span>
                                 </td>
-                                <td class="fw-bold text-slate-900">{{ $sc->voucher?->nama_voucher ?? '—' }}</td>
-                                <td>{{ $sc->voucher?->nama_provider ?? '—' }}</td>
-                                <td><span class="badge bg-light text-secondary border">{{ $sc->voucher?->jenisVoucher?->nama_jenis ?? '—' }}</span></td>
+                                <td class="fw-bold text-slate-900">{{ $sc->voucher?->nama_voucher ?? 'â€”' }}</td>
+                                <td>{{ $sc->voucher?->nama_provider ?? 'â€”' }}</td>
+                                <td><span class="badge bg-light text-secondary border">{{ $sc->voucher?->jenisVoucher?->nama_jenis ?? 'â€”' }}</span></td>
                                 <td class="text-center fw-bold text-success fs-6">{{ number_format($sc->stok) }} Unit</td>
                             </tr>
                         @empty

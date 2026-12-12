@@ -17,7 +17,9 @@ class PembelianController extends Controller
     // Menampilkan riwayat transaksi pembelian restock
     public function index(Request $request)
     {
-        abort_if(! auth()->user()->can('pembelian.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+        }
 
         $query = Pembelian::with(['pemasok', 'user', 'details.voucher'])->latest('tanggal_pembelian');
 
@@ -50,7 +52,9 @@ class PembelianController extends Controller
     // Formulir input transaksi pembelian baru
     public function create()
     {
-        abort_if(! auth()->user()->can('pembelian.create'), 403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+        }
 
         $pemasoks = Pemasok::all();
         $vouchers = Voucher::with('provider')->get();
@@ -61,7 +65,9 @@ class PembelianController extends Controller
     // Menyimpan transaksi pembelian dan menambah stok pusat otomatis
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('pembelian.create'), 403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+        }
 
         $validated = $request->validate([
             'pemasok_id' => 'required|exists:pemasoks,id',
@@ -158,7 +164,9 @@ class PembelianController extends Controller
     // Menampilkan detail transaksi pembelian
     public function show($id)
     {
-        abort_if(! auth()->user()->can('pembelian.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+        }
 
         $pembelian = Pembelian::with(['pemasok', 'user', 'details.voucher.provider'])->findOrFail($id);
 

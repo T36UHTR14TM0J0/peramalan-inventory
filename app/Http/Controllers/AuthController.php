@@ -135,7 +135,7 @@ class AuthController extends Controller
             ActivityLogger::log(
                 modul: 'Auth',
                 aksi: 'LOGIN',
-                deskripsi: "Pengguna {$user->name} ({$user->role?->nama_role}) berhasil masuk ke sistem.",
+                deskripsi: "Pengguna {$user->name} ({$user->role}) berhasil masuk ke sistem.",
                 perubahan: ['ip' => $request->ip(), 'field' => $fieldType]
             );
 
@@ -173,7 +173,7 @@ class AuthController extends Controller
     // Mengarahkan pengguna ke dashboard yang sesuai dengan perannya
     private function redirectBasedOnRole($user)
     {
-        $role = $user->role?->nama_role;
+        $role = $user->role;
 
         return match ($role) {
             'Karyawan Cabang' => redirect()->route('karyawan.dashboard'),

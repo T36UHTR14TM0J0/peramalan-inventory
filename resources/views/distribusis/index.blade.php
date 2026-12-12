@@ -423,14 +423,14 @@
         category="Logistik & Distribusi"
     >
         <div class="d-flex align-items-center gap-2">
-            @can('stok_pusat.view')
+            @if(auth()->user()?->hasRole(['Owner', 'Admin Pusat']))
                 <a href="{{ route('stok-pusat.index') }}" class="btn-kelola-voucher" title="Lihat stok fisik pusat">
                     <i class="bi bi-boxes"></i>
                     <span>Stok Gudang Pusat</span>
                 </a>
-            @endcan
+            @endif
 
-            @can('distribusi.ajukan')
+            @if(auth()->user()?->hasRole('Karyawan Cabang'))
                 @if(!$user || !$user->hasRole('Karyawan Cabang'))
                     <a href="{{ route('distribusi.create') }}" class="btn-primary-gradient" title="Buat pengiriman stok cabang langsung">
                         <i class="bi bi-send-plus-fill fs-6"></i>
@@ -442,7 +442,7 @@
                         <span>+ Buat Pengajuan Baru</span>
                     </a>
                 @endif
-            @endcan
+            @endif
         </div>
     </x-page-header>
 

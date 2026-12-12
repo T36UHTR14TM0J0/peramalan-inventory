@@ -166,12 +166,12 @@
         icon="bi-shop-window"
         category="Master Data Cabang"
     >
-        @can('cabang.create')
+        @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('cabang.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Tambah Cabang Baru</span>
             </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -206,9 +206,9 @@
                         <th class="text-start" style="min-width: 280px;">Alamat Lengkap</th>
                         <th class="text-start" style="min-width: 160px;">Kontak Telepon</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Karyawan</th>
-                        @canany(['cabang.edit', 'cabang.delete'])
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                             <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
-                        @endcanany
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -226,7 +226,7 @@
                             </td>
                             <td>
                                 <div class="text-slate-800 fw-medium" style="line-height: 1.4;">
-                                    {{ $cabang->alamat_lengkap ?: '—' }}
+                                    {{ $cabang->alamat_lengkap ?: 'â€”' }}
                                 </div>
                             </td>
                             <td>
@@ -236,7 +236,7 @@
                                         <span>{{ $cabang->no_telepon }}</span>
                                     </div>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td class="text-center">
@@ -244,27 +244,27 @@
                                     <i class="bi bi-people-fill me-1.5 text-primary"></i>{{ $cabang->users_count }} Karyawan
                                 </span>
                             </td>
-                            @canany(['cabang.edit', 'cabang.delete'])
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                                 <td class="text-center col-aksi">
                                     <div class="action-btn-group">
-                                        @can('cabang.edit')
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <a href="{{ route('cabang.edit', $cabang->id) }}"
                                                class="action-btn-pill action-edit"
                                                title="Edit Cabang">
                                                 <i class="bi bi-pencil-fill"></i>
                                             </a>
-                                        @endcan
-                                        @can('cabang.delete')
+                                        @endif
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <button type="button"
                                                     class="action-btn-pill action-delete"
                                                     title="Hapus Cabang"
                                                     onclick="confirmDelete('{{ route('cabang.destroy', $cabang->id) }}', 'Cabang: {{ $cabang->nama_cabang }}')">
                                                 <i class="bi bi-trash3-fill"></i>
                                             </button>
-                                        @endcan
+                                        @endif
                                     </div>
                                 </td>
-                            @endcanany
+                            @endif
                         </tr>
                     @empty
                         <tr>

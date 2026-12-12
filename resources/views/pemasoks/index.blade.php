@@ -154,12 +154,12 @@
         icon="bi-truck-flatbed"
         category="Master Data Pemasok"
     >
-        @can('pemasok.create')
+        @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('pemasok.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Tambah Pemasok Baru</span>
             </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -193,9 +193,9 @@
                         <th class="text-start" style="min-width: 220px;">Nama Pemasok / Distributor</th>
                         <th class="text-start" style="min-width: 180px;">Nomor Telepon / WhatsApp</th>
                         <th class="text-start" style="min-width: 280px;">Alamat Operasional</th>
-                        @canany(['pemasok.edit', 'pemasok.delete'])
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                             <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
-                        @endcanany
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -214,35 +214,35 @@
                                         <span>{{ $pemasok->no_hp }}</span>
                                     </div>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td>
                                 <div class="text-slate-800 fw-medium" style="line-height: 1.4;">
-                                    {{ $pemasok->alamat ?: '—' }}
+                                    {{ $pemasok->alamat ?: 'â€”' }}
                                 </div>
                             </td>
-                            @canany(['pemasok.edit', 'pemasok.delete'])
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                                 <td class="text-center col-aksi">
                                     <div class="action-btn-group">
-                                        @can('pemasok.edit')
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <a href="{{ route('pemasok.edit', $pemasok->id) }}"
                                                class="action-btn-pill action-edit"
                                                title="Edit Pemasok">
                                                 <i class="bi bi-pencil-fill"></i>
                                             </a>
-                                        @endcan
-                                        @can('pemasok.delete')
+                                        @endif
+                                        @if(auth()->user()?->hasRole('Admin Pusat'))
                                             <button type="button"
                                                     class="action-btn-pill action-delete"
                                                     title="Hapus Pemasok"
                                                     onclick="confirmDelete('{{ route('pemasok.destroy', $pemasok->id) }}', 'Pemasok: {{ $pemasok->nama }}')">
                                                 <i class="bi bi-trash3-fill"></i>
                                             </button>
-                                        @endcan
+                                        @endif
                                     </div>
                                 </td>
-                            @endcanany
+                            @endif
                         </tr>
                     @empty
                         <tr>

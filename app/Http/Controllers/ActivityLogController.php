@@ -12,9 +12,11 @@ class ActivityLogController extends Controller
     // Menampilkan halaman audit trail / log aktivitas
     public function index(Request $request)
     {
-        abort_if(! auth()->user()->can('log.view'), 403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+        }
 
-        $query = ActivityLog::with(['user.role', 'cabang'])->latest('created_at');
+        $query = ActivityLog::with(['user', 'cabang'])->latest('created_at');
 
         if ($modul = $request->input('modul')) {
             $query->where('modul', $modul);
@@ -65,14 +67,16 @@ class ActivityLogController extends Controller
     // Menampilkan detail payload perubahan log dalam format JSON
     public function show($id)
     {
-        abort_if(! auth()->user()->can('log.view'), 403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat log aktivitas.');
+        }
 
-        $log = ActivityLog::with(['user.role', 'cabang'])->findOrFail($id);
+        $log = ActivityLog::with(['user', 'cabang'])->findOrFail($id);
 
         return response()->json([
             'id' => $log->id,
             'aktor' => $log->user?->name ?? 'Sistem / Tamu',
-            'role' => $log->user?->role?->nama_role ?? 'Sistem',
+            'role' => $log->user?->role ?? 'Sistem',
             'cabang' => $log->cabang?->nama_cabang ?? 'Kantor Pusat',
             'modul' => $log->modul ?? '-',
             'aksi' => $log->aksi ?? '-',

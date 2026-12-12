@@ -151,7 +151,7 @@
         </div>
         <div class="text-white-50 mt-1">
             @if(auth()->check())
-                Role: <strong>{{ auth()->user()->role?->nama_role ?? 'Karyawan' }}</strong>
+                Role: <strong>{{ auth()->user()->role ?? 'Karyawan' }}</strong>
             @else
                 Versi 1.0 (Terpadu)
             @endif

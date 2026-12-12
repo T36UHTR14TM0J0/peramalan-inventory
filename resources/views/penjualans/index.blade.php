@@ -181,12 +181,12 @@
         icon="bi-box-arrow-up-right"
         category="Transaksi & Logistik"
     >
-        @can('penjualan.create')
+        @if(auth()->user()?->hasRole(['Admin Pusat', 'Karyawan Cabang']))
             <a href="{{ route('penjualan.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Catat Barang Keluar Baru</span>
             </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- METRICS KPI CARDS -->

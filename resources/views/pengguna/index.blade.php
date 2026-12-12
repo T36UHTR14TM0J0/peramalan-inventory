@@ -411,12 +411,12 @@
         icon="bi-people-fill"
         category="Pengaturan Sistem"
     >
-        @can('pengguna.create')
+        @if(auth()->user()?->hasRole('Owner'))
             <a href="{{ route('pengguna.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-person-plus-fill fs-6"></i>
                 <span>Tambah Pengguna Baru</span>
             </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- MAIN CARD TABLE -->
@@ -431,11 +431,11 @@
             <form method="GET" action="{{ route('pengguna.index') }}" class="pengguna-toolbar-form">
                 <!-- Dropdown Filter Role (Select2) -->
                 <div class="filter-role-container">
-                    <select name="role_id" id="filterRoleSelect" class="form-select form-select-sm">
+                    <select name="role" id="filterRoleSelect" class="form-select form-select-sm">
                         <option value="">-- Semua Peran --</option>
                         @foreach($roles as $role)
-                            <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
-                                {{ $role->nama_role }}
+                            <option value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>
+                                {{ $role }}
                             </option>
                         @endforeach
                     </select>
@@ -454,7 +454,7 @@
                 </div>
 
                 <!-- Search Input Box (Sejajar ke Samping) -->
-                <div class="input-group input-group-sm search-input-box {{ (request('search') || request('q') || request('role_id') || request('cabang_id')) ? 'has-reset-btn' : '' }}">
+                <div class="input-group input-group-sm search-input-box {{ (request('search') || request('q') || request('role') || request('cabang_id')) ? 'has-reset-btn' : '' }}">
                     <span class="input-group-text search-icon-prepend">
                         <i class="bi bi-search"></i>
                     </span>
@@ -466,7 +466,7 @@
                         value="{{ request('search') ?: request('q') }}"
                         autocomplete="off"
                     >
-                    @if(request('search') || request('q') || request('role_id') || request('cabang_id'))
+                    @if(request('search') || request('q') || request('role') || request('cabang_id'))
                         <a href="{{ route('pengguna.index') }}" class="btn btn-outline-secondary btn-reset-filter" title="Reset filter">
                             <i class="bi bi-x-lg"></i>
                         </a>
@@ -484,15 +484,15 @@
                         <th class="text-center" style="min-width: 220px;">Kontak  Email</th>
                         <th class="text-center" style="min-width: 170px;">Peran (Role)</th>
                         <th class="text-center" style="min-width: 190px;">Penempatan Cabang</th>
-                        @canany(['pengguna.edit', 'pengguna.delete'])
+                        @if(auth()->user()?->hasRole('Owner'))
                         <th style="width: 120px; min-width: 120px;" class="text-center col-aksi">Aksi</th>
-                        @endcanany
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($penggunas as $user)
                         @php
-                            $roleBadgeType = match($user->role?->nama_role) {
+                            $roleBadgeType = match($user->role) {
                                 'Owner' => 'purple',
                                 'Admin Pusat' => 'primary',
                                 'Karyawan Cabang' => 'info',
@@ -511,7 +511,7 @@
                                             <span class="employee-chip">{{ $user->no_karyawan }}</span>
                                         @endif
                                         <span class="badge-gender">
-                                            {{ $user->jenis_kelamin === 'L' ? 'Laki-laki' : ($user->jenis_kelamin === 'P' ? 'Perempuan' : '—') }}
+                                            {{ $user->jenis_kelamin === 'L' ? 'Laki-laki' : ($user->jenis_kelamin === 'P' ? 'Perempuan' : 'â€”') }}
                                         </span>
                                     </div>
                                 </div>
@@ -532,7 +532,7 @@
                             </td>
                             <td class="text-center">
                                 <x-badge :type="$roleBadgeType">
-                                    {{ $user->role?->nama_role ?? 'Tanpa Role' }}
+                                    {{ $user->role ?? 'Tanpa Role' }}
                                 </x-badge>
                             </td>
                             <td class="text-center">
@@ -548,18 +548,18 @@
                                     </span>
                                 @endif
                             </td>
-                            @canany(['pengguna.edit', 'pengguna.delete'])
+                            @if(auth()->user()?->hasRole('Owner'))
                             <td class="text-center col-aksi">
                                 <div class="action-btn-group">
-                                    @can('pengguna.edit')
+                                    @if(auth()->user()?->hasRole('Owner'))
                                     <a href="{{ route('pengguna.edit', $user->id) }}"
                                        class="action-btn-pill action-edit"
                                        title="Edit Data Pengguna">
                                         <i class="bi bi-pencil-fill"></i>
                                     </a>
-                                    @endcan
+                                    @endif
 
-                                    @can('pengguna.delete')
+                                    @if(auth()->user()?->hasRole('Owner'))
                                     @if(auth()->id() !== $user->id)
                                         <button type="button"
                                                 class="action-btn-pill action-delete"
@@ -572,10 +572,10 @@
                                             <i class="bi bi-lock-fill"></i>
                                         </span>
                                     @endif
-                                    @endcan
+                                    @endif
                                 </div>
                             </td>
-                            @endcanany
+                            @endif
                         </tr>
                     @empty
                         <tr>

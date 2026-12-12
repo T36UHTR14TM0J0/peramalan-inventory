@@ -577,7 +577,7 @@
                                 'LOGOUT' => 'badge-aksi-logout',
                                 default  => 'badge-aksi-default',
                             };
-                            $roleBadgeType = match($log->user?->role?->nama_role) {
+                            $roleBadgeType = match($log->user?->role) {
                                 'Owner' => 'purple',
                                 'Admin Pusat' => 'primary',
                                 'Karyawan Cabang' => 'info',
@@ -603,7 +603,7 @@
                                 </div>
                                 <div>
                                     <x-badge :type="$roleBadgeType">
-                                        {{ $log->user?->role?->nama_role ?? 'Sistem' }}
+                                        {{ $log->user?->role ?? 'Sistem' }}
                                     </x-badge>
                                 </div>
                             </td>

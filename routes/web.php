@@ -8,15 +8,12 @@ use App\Http\Controllers\DistribusiController;
 use App\Http\Controllers\JenisProviderController;
 use App\Http\Controllers\JenisVoucherController;
 use App\Http\Controllers\LaporanController;
-use App\Http\Controllers\MenuController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\PeramalanController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\VoucherController;
 use Illuminate\Support\Facades\Route;
@@ -131,7 +128,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/export/excel', [LaporanController::class, 'exportExcel'])->name('laporan.export.excel');
     Route::get('/laporan/export/word', [LaporanController::class, 'exportWord'])->name('laporan.export.word');
 
-    // 10. Modul Administrasi Inti & Pengaturan Sistem (Role: Owner Only sesuai matriks RBAC)
+    // 10. Modul Administrasi Inti & Pengaturan Sistem (Role: Owner Only)
     Route::middleware('role:Owner')->group(function () {
         // Manajemen Pengguna
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
@@ -140,30 +137,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengguna/{id}/edit', [PenggunaController::class, 'edit'])->name('pengguna.edit');
         Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('pengguna.update');
         Route::delete('/pengguna/{id}', [PenggunaController::class, 'destroy'])->name('pengguna.destroy');
-
-        // Manajemen Role & Hak Akses
-        Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
-        Route::get('/roles/tambah', [RoleController::class, 'create'])->name('roles.create');
-        Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
-        Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->name('roles.edit');
-        Route::put('/roles/{id}', [RoleController::class, 'update'])->name('roles.update');
-        Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
-
-        // Manajemen Master Permission
-        Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
-        Route::get('/permissions/tambah', [PermissionController::class, 'create'])->name('permissions.create');
-        Route::post('/permissions', [PermissionController::class, 'store'])->name('permissions.store');
-        Route::get('/permissions/{id}/edit', [PermissionController::class, 'edit'])->name('permissions.edit');
-        Route::put('/permissions/{id}', [PermissionController::class, 'update'])->name('permissions.update');
-        Route::delete('/permissions/{id}', [PermissionController::class, 'destroy'])->name('permissions.destroy');
-
-        // Manajemen Menu Dinamis
-        Route::get('/menus', [MenuController::class, 'index'])->name('menus.index');
-        Route::get('/menus/tambah', [MenuController::class, 'create'])->name('menus.create');
-        Route::post('/menus', [MenuController::class, 'store'])->name('menus.store');
-        Route::get('/menus/{id}/edit', [MenuController::class, 'edit'])->name('menus.edit');
-        Route::put('/menus/{id}', [MenuController::class, 'update'])->name('menus.update');
-        Route::delete('/menus/{id}', [MenuController::class, 'destroy'])->name('menus.destroy');
 
         // Monitoring Log Aktivitas
         Route::get('/logs', [ActivityLogController::class, 'index'])->name('logs.index');

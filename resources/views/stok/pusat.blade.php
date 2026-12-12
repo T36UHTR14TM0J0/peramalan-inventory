@@ -448,12 +448,12 @@
         icon="bi-boxes"
         category="Inventori & Gudang"
     >
-        @can('pembelian.create')
+        @if(auth()->user()?->hasRole('Admin Pusat'))
         <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient" title="Buat pengadaan restock voucher baru dari pemasok">
             <i class="bi bi-cart-plus-fill fs-6"></i>
             <span>+ Restock Pembelian</span>
         </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- KPI STAT CARDS (RINGKASAN OPERASIONAL) -->
@@ -564,9 +564,9 @@
                         <th class="text-center" style="width: 130px; min-width: 130px;">Masa Aktif</th>
                         <th class="text-center" style="width: 150px; min-width: 150px;">Sisa Stok Fisik</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Status Stok</th>
-                        @can('pembelian.create')
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                         <th style="width: 105px; min-width: 105px;" class="text-center col-aksi">Aksi</th>
-                        @endcan
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -605,7 +605,7 @@
                                         @endif
                                     </div>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td class="text-center">
@@ -614,7 +614,7 @@
                                         <i class="bi bi-clock-history me-1"></i>{{ $stok->voucher->jenisVoucher->masa_aktif }} Hari
                                     </span>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td class="text-center">
@@ -647,7 +647,7 @@
                                     </span>
                                 @endif
                             </td>
-                            @can('pembelian.create')
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                             <td class="text-center col-aksi">
                                 <a href="{{ route('pembelian.create', ['voucher_id' => $stok->voucher_id]) }}"
                                    class="action-btn-pill action-restock"
@@ -655,7 +655,7 @@
                                     <i class="bi bi-cart-plus me-1"></i>Restock
                                 </a>
                             </td>
-                            @endcan
+                            @endif
                         </tr>
                     @empty
                         <tr>

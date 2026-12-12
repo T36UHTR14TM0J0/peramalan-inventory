@@ -1192,14 +1192,14 @@
                         $authUser = auth()->user();
                         $initial = strtoupper(substr($authUser->name ?? 'U', 0, 1));
                     @endphp
-                    <div class="user-capsule" title="{{ $authUser->name }} ({{ $authUser->role?->nama_role ?? 'Pengguna' }})">
+                    <div class="user-capsule" title="{{ $authUser->name }} ({{ $authUser->role ?? 'Pengguna' }})">
                         <div class="user-avatar-circle">
                             {{ $initial }}
                         </div>
                         <div class="user-meta-info d-none d-sm-flex">
                             <span class="user-name-text">{{ $authUser->name }}</span>
                             <span class="user-role-text">
-                                {{ $authUser->role?->nama_role ?? 'Pengguna' }}
+                                {{ $authUser->role ?? 'Pengguna' }}
                                 @if($authUser->cabang)
                                     &middot; {{ $authUser->cabang->nama_cabang }}
                                 @endif

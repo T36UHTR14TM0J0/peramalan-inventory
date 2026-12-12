@@ -438,12 +438,12 @@
         icon="bi-shop"
         category="Inventori & Cabang"
     >
-        @can('distribusi.ajukan')
+        @if(auth()->user()?->hasRole('Karyawan Cabang'))
         <a href="{{ route('distribusi.create') }}" class="btn-primary-gradient" title="Buat permohonan pengajuan restock stok ke kantor pusat">
             <i class="bi bi-send-plus-fill fs-6"></i>
             <span>+ Ajukan Permohonan Stok</span>
         </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- KPI STAT CARDS (RINGKASAN OPERASIONAL CABANG) -->
@@ -569,9 +569,9 @@
                         <th class="text-end" style="width: 140px; min-width: 140px;">Harga Jual Resmi</th>
                         <th class="text-center" style="width: 150px; min-width: 150px;">Sisa Stok Cabang</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Status Stok</th>
-                        @can('distribusi.ajukan')
+                        @if(auth()->user()?->hasRole('Karyawan Cabang'))
                         <th style="width: 110px; min-width: 110px;" class="text-center col-aksi">Aksi</th>
-                        @endcan
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -610,7 +610,7 @@
                                         @endif
                                     </div>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td class="text-end fw-bold text-slate-900">
@@ -646,7 +646,7 @@
                                     </span>
                                 @endif
                             </td>
-                            @can('distribusi.ajukan')
+                            @if(auth()->user()?->hasRole('Karyawan Cabang'))
                             <td class="text-center col-aksi">
                                 <a href="{{ route('distribusi.create', ['voucher_id' => $stok->voucher_id]) }}"
                                    class="action-btn-pill action-ajukan"
@@ -654,11 +654,11 @@
                                     <i class="bi bi-send me-1"></i>Ajukan
                                 </a>
                             </td>
-                            @endcan
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ auth()->user()->can('distribusi.ajukan') ? 8 : 7 }}" class="text-center py-5 text-muted small">
+                            <td colspan="{{ auth()->user()?->hasRole('Karyawan Cabang') ? 8 : 7 }}" class="text-center py-5 text-muted small">
                                 <i class="bi bi-shop fs-2 d-block mb-2 text-secondary opacity-50"></i>
                                 Tidak ditemukan data persediaan stok voucher di cabang ini sesuai kriteria filter.
                             </td>

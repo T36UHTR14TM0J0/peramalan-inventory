@@ -12,7 +12,9 @@ class JenisProviderController extends Controller
     // Menampilkan daftar provider
     public function index()
     {
-        abort_if(! auth()->user()->can('provider.view') && ! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk melihat data provider.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data provider.');
+        }
 
         $providers = JenisProvider::withCount('vouchers')->get();
         $totalCount = $providers->count();
@@ -23,7 +25,9 @@ class JenisProviderController extends Controller
     // Formulir tambah provider
     public function create()
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        }
 
         return view('providers.create');
     }
@@ -31,7 +35,9 @@ class JenisProviderController extends Controller
     // Menyimpan provider baru
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        }
 
         $validated = $request->validate([
             'nama_provider' => 'required|string|max:100|unique:jenis_providers,nama_provider',
@@ -57,7 +63,9 @@ class JenisProviderController extends Controller
     // Formulir edit provider
     public function edit($id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        }
 
         $provider = JenisProvider::findOrFail($id);
 
@@ -67,7 +75,9 @@ class JenisProviderController extends Controller
     // Memperbarui provider
     public function update(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        }
 
         $provider = JenisProvider::findOrFail($id);
 
@@ -95,7 +105,9 @@ class JenisProviderController extends Controller
     // Menghapus provider
     public function destroy($id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola provider.');
+        }
 
         $provider = JenisProvider::withCount('vouchers')->findOrFail($id);
 

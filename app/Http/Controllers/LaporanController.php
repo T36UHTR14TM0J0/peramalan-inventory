@@ -28,7 +28,9 @@ class LaporanController extends Controller
     // Halaman pusat laporan operasional terpadu
     public function index(Request $request)
     {
-        abort_if(! auth()->user()->can('laporan.view'), 403, 'Anda tidak memiliki hak akses untuk melihat modul laporan.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat modul laporan.');
+        }
 
         $data = $this->getReportData($request);
 
@@ -38,7 +40,9 @@ class LaporanController extends Controller
     // Ekspor dokumen format PDF
     public function exportPdf(Request $request)
     {
-        abort_if(! auth()->user()->can('laporan.export'), 403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        }
 
         $data = $this->getReportData($request);
 
@@ -53,7 +57,9 @@ class LaporanController extends Controller
     // Ekspor dokumen format Excel (.xlsx)
     public function exportExcel(Request $request): StreamedResponse
     {
-        abort_if(! auth()->user()->can('laporan.export'), 403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        }
 
         $data = $this->getReportData($request);
         $spreadsheet = new Spreadsheet;
@@ -280,7 +286,9 @@ class LaporanController extends Controller
     // Ekspor dokumen format Word (.docx)
     public function exportWord(Request $request): StreamedResponse
     {
-        abort_if(! auth()->user()->can('laporan.export'), 403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengekspor laporan.');
+        }
 
         PhpWordSettings::setOutputEscapingEnabled(true);
 

@@ -555,14 +555,14 @@
                 <i class="bi bi-calculator"></i>
                 <span>Metodologi & Rumus SES</span>
             </a>
-            @can('pembelian.create')
+            @if(auth()->user()?->hasRole('Admin Pusat'))
                 @if($selectedVoucher && $suggestedOrderQty > 0)
                     <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
                         <i class="bi bi-cart-plus"></i>
                         <span>Buat Draft Restock ({{ number_format($suggestedOrderQty) }} Unit)</span>
                     </a>
                 @endif
-            @endcan
+            @endif
         </div>
     </x-page-header>
 
@@ -617,20 +617,20 @@
 
                 <!-- Actionable Buttons -->
                 <div class="d-flex align-items-center gap-2 flex-wrap pt-1">
-                    @can('pembelian.create')
+                    @if(auth()->user()?->hasRole('Admin Pusat'))
                         <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
                             <i class="bi bi-cart-plus"></i>
                             <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
                         </a>
-                    @endcan
-                    @can('distribusi.ajukan')
+                    @endif
+                    @if(auth()->user()?->hasRole('Karyawan Cabang'))
                         @if($selectedCabangId && $selectedCabangId !== 'pusat')
                             <a href="{{ $actionUrls['distribusi'] }}" class="btn-action-distribusi">
                                 <i class="bi bi-truck"></i>
                                 <span>Ajukan Distribusi Cabang</span>
                             </a>
                         @endif
-                    @endcan
+                    @endif
                     <a href="#metodologiSesSection" class="btn-explain-ses">
                         <i class="bi bi-journal-code"></i>
                         <span>Rincian Rumus SES</span>
@@ -750,7 +750,7 @@
                     {{ number_format($currentStock) }} Unit
                 </div>
                 <div class="kpi-subtext">
-                    Laju Keluar: <strong>{{ $dailyBurnRate }} Unit/Hari</strong> &middot; Tahan: &plusmn; <strong>{{ $daysUntilStockout >= 900 ? '∞' : $daysUntilStockout }} Hari</strong>
+                    Laju Keluar: <strong>{{ $dailyBurnRate }} Unit/Hari</strong> &middot; Tahan: &plusmn; <strong>{{ $daysUntilStockout >= 900 ? 'âˆž' : $daysUntilStockout }} Hari</strong>
                 </div>
             </div>
         </div>
@@ -766,11 +766,11 @@
                     @if(count($peramalanData) >= 2)
                         {{ number_format($mapeAverage, 2) }}% <small class="text-success fw-semibold" style="font-size: 11.5px;">({{ $tingkatAkurasi }}% Akurat)</small>
                     @else
-                        —
+                        â€”
                     @endif
                 </div>
                 <div class="kpi-subtext text-truncate" title="{{ $kategoriAkurasi }}">
-                    α = <strong>{{ $fmtAlpha($alpha) }}</strong> ({{ $alphaMode === 'auto' ? 'Otomatis' : 'Manual' }}) &middot; {{ $kategoriAkurasi }}
+                    Î± = <strong>{{ $fmtAlpha($alpha) }}</strong> ({{ $alphaMode === 'auto' ? 'Otomatis' : 'Manual' }}) &middot; {{ $kategoriAkurasi }}
                 </div>
             </div>
         </div>
@@ -1000,9 +1000,9 @@
                                         type="button"
                                         class="alpha-candidate-pill {{ $isOptimal ? 'is-optimal' : '' }} {{ $isSelected ? 'is-selected' : '' }} js-pick-alpha"
                                         data-alpha="{{ $candLabel }}"
-                                        title="Gunakan α = {{ $candLabel }} (Prediksi: {{ number_format($cand['next_forecast'], 2) }} Unit)"
+                                        title="Gunakan Î± = {{ $candLabel }} (Prediksi: {{ number_format($cand['next_forecast'], 2) }} Unit)"
                                     >
-                                        <span class="fw-bold">&alpha; = {{ $candLabel }}{{ $isOptimal ? ' ★' : '' }}</span>
+                                        <span class="fw-bold">&alpha; = {{ $candLabel }}{{ $isOptimal ? ' â˜…' : '' }}</span>
                                         <span class="text-muted" style="font-size: 10px;">MAPE {{ number_format($cand['mape'], 1) }}%</span>
                                     </button>
                                 @endforeach
@@ -1099,12 +1099,12 @@
                                 {{ number_format(round($row['forecast']), 0, ',', '.') }} Unit
                             </td>
                             <td class="text-end text-muted">
-                                {{ !empty($row['is_initial']) ? '—' : number_format(round($row['error']), 0, ',', '.') }}
+                                {{ !empty($row['is_initial']) ? 'â€”' : number_format(round($row['error']), 0, ',', '.') }}
                             </td>
                             <td class="text-center">
                                 @if(!empty($row['is_initial']))
                                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Inisialisasi (F₁ = A₁)
+                                        Inisialisasi (Fâ‚ = Aâ‚)
                                     </span>
                                 @elseif($row['mape'] <= 10)
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
@@ -1240,7 +1240,7 @@
                             fill: false
                         },
                         {
-                            label: 'Peramalan SES (F_t, α = {{ rtrim(rtrim(number_format((float) $alpha, 2, '.', ''), '0'), '.') }})',
+                            label: 'Peramalan SES (F_t, Î± = {{ rtrim(rtrim(number_format((float) $alpha, 2, '.', ''), '0'), '.') }})',
                             data: chartData.ses,
                             borderColor: '#059669',
                             backgroundColor: 'rgba(5, 150, 105, 0.08)',

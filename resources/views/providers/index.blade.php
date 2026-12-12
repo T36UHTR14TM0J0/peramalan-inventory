@@ -163,12 +163,12 @@
                 <i class="bi bi-tags-fill"></i>
                 <span>Kelola Jenis Voucher</span>
             </a>
-            @can('provider.manage')
+            @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('provider.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Tambah Provider Baru</span>
             </a>
-            @endcan
+            @endif
         </div>
     </x-page-header>
 
@@ -203,9 +203,9 @@
                         <th class="text-start" style="min-width: 250px;">Nama Provider / Operator</th>
                         <th class="text-center" style="width: 140px; min-width: 140px;">Warna Grafik</th>
                         <th class="text-center" style="width: 200px; min-width: 200px;">Jumlah Voucher Terhubung</th>
-                        @can('provider.manage')
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                         <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
-                        @endcan
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -236,7 +236,7 @@
                                     <i class="bi bi-ticket-perforated-fill me-1.5 text-primary"></i>{{ $prov->vouchers_count }} Produk Voucher
                                 </span>
                             </td>
-                            @can('provider.manage')
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                             <td class="text-center col-aksi">
                                 <div class="action-btn-group">
                                     <a href="{{ route('provider.edit', $prov->id) }}"
@@ -252,7 +252,7 @@
                                     </button>
                                 </div>
                             </td>
-                            @endcan
+                            @endif
                         </tr>
                     @empty
                         <tr>

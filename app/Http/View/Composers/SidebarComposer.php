@@ -2,7 +2,7 @@
 
 namespace App\Http\View\Composers;
 
-use App\Models\Menu;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -11,52 +11,68 @@ class SidebarComposer
     public function compose(View $view): void
     {
         $user = Auth::user();
-        $menus = $this->getMenusForRole($user?->role_id);
+        $menus = $this->getMenusForRole($user?->role);
 
         $view->with('sidebarMenus', $menus);
         $view->with('currentUser', $user);
     }
 
     /**
-     * Ambil menu berdasarkan hak akses role user.
+     * Ambil daftar menu berdasarkan role user menggunakan if / else.
      */
-    public function getMenusForRole(?int $roleId)
+    public function getMenusForRole(?string $role): Collection
     {
-        if ($roleId) {
-            // Ambil menu berdasarkan hak akses role user yang sedang login.
-            // Menu induk (topLevel) ditampilkan jika role user memiliki akses langsung ke menu tersebut
-            // ATAU memiliki akses ke salah satu sub-menu (children) aktif di dalamnya.
-            return Menu::with(['children' => function ($q) use ($roleId) {
-                $q->active()
-                    ->whereHas('roles', fn ($rq) => $rq->where('roles.id', $roleId))
-                    ->orderBy('urutan');
-            }])
-                ->topLevel()
-                ->active()
-                ->where(function ($query) use ($roleId) {
-                    $query->whereHas('roles', fn ($q) => $q->where('roles.id', $roleId))
-                        ->orWhereHas('children', function ($cq) use ($roleId) {
-                            $cq->active()->whereHas('roles', fn ($rq) => $rq->where('roles.id', $roleId));
-                        });
-                })
-                ->orderBy('urutan')
-                ->get()
-                ->filter(function ($menu) {
-                    // Jika menu adalah kategori/induk tanpa rute langsung dan seluruh sub-menunya kosong untuk role ini, sembunyikan
-                    if (empty($menu->route_name) && $menu->children->isEmpty()) {
-                        return false;
-                    }
+        $items = [
+            $this->makeMenu('Dashboard', 'dashboard', 'bi-grid-1x2'),
+        ];
 
-                    return true;
-                });
+        $masterChildren = [];
+        $masterChildren[] = $this->makeMenu('Data Voucher', 'voucher.index', 'bi-ticket-perforated');
+        if ($role === 'Admin Pusat' || $role === 'Owner') {
+            $masterChildren[] = $this->makeMenu('Data Cabang', 'cabang.index', 'bi-shop');
+        }
+        $masterChildren[] = $this->makeMenu('Jenis Provider', 'provider.index', 'bi-broadcast');
+        $masterChildren[] = $this->makeMenu('Jenis Voucher', 'jenis-voucher.index', 'bi-tags');
+        if ($role === 'Admin Pusat' || $role === 'Owner') {
+            $masterChildren[] = $this->makeMenu('Data Pemasok', 'pemasok.index', 'bi-truck');
+        }
+        $items[] = $this->makeMenu('Master Data', null, 'bi-database', $masterChildren);
+
+        $stokChildren = [];
+        if ($role === 'Admin Pusat' || $role === 'Owner') {
+            $stokChildren[] = $this->makeMenu('Stok Gudang Pusat', 'stok-pusat.index', 'bi-building-check');
+        }
+        $stokChildren[] = $this->makeMenu('Stok Cabang', 'stok-cabang.index', 'bi-boxes');
+        $stokChildren[] = $this->makeMenu('Distribusi Stok', 'distribusi.index', 'bi-arrow-left-right');
+        $items[] = $this->makeMenu('Inventori & Distribusi', null, 'bi-box-seam', $stokChildren);
+
+        $transaksiChildren = [];
+        if ($role === 'Admin Pusat' || $role === 'Owner') {
+            $transaksiChildren[] = $this->makeMenu('Barang Masuk (Pusat)', 'pembelian.index', 'bi-box-arrow-in-down');
+        }
+        $transaksiChildren[] = $this->makeMenu('Barang Keluar', 'penjualan.index', 'bi-box-arrow-up-right');
+        $items[] = $this->makeMenu('Transaksi', null, 'bi-cash-coin', $transaksiChildren);
+
+        $items[] = $this->makeMenu('Peramalan', 'peramalan.index', 'bi-graph-up-arrow');
+        $items[] = $this->makeMenu('Laporan & Audit', 'laporan.index', 'bi-file-earmark-bar-graph');
+
+        if ($role === 'Owner') {
+            $items[] = $this->makeMenu('Pengaturan Sistem', null, 'bi-gear-wide-connected', [
+                $this->makeMenu('Manajemen Pengguna', 'pengguna.index', 'bi-people'),
+                $this->makeMenu('Log Aktivitas', 'logs.index', 'bi-journal-text'),
+            ]);
         }
 
-        // Jika guest / publik, tampilkan menu top-level aktif
-        return Menu::with(['children' => function ($q) {
-            $q->active()->orderBy('urutan');
-        }])
-            ->topLevel()
-            ->active()
-            ->get();
+        return collect($items);
+    }
+
+    private function makeMenu(string $namaMenu, ?string $routeName, string $icon, array $children = []): object
+    {
+        return (object) [
+            'nama_menu' => $namaMenu,
+            'route_name' => $routeName,
+            'icon' => $icon,
+            'children' => collect($children),
+        ];
     }
 }

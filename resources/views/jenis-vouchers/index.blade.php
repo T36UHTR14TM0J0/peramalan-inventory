@@ -163,12 +163,12 @@
                 <i class="bi bi-broadcast"></i>
                 <span>Kelola Provider</span>
             </a>
-            @can('provider.manage')
+            @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('jenis-voucher.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Tambah Jenis Voucher</span>
             </a>
-            @endcan
+            @endif
         </div>
     </x-page-header>
 
@@ -205,9 +205,9 @@
                         <th class="text-center" style="width: 140px; min-width: 140px;">Masa Aktif</th>
                         <th class="text-start" style="min-width: 220px;">Deskripsi</th>
                         <th class="text-center" style="width: 150px; min-width: 150px;">Jumlah Produk</th>
-                        @can('provider.manage')
+                        @if(auth()->user()?->hasRole('Admin Pusat'))
                         <th style="width: 100px; min-width: 100px;" class="text-center col-aksi">Aksi</th>
-                        @endcan
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -221,7 +221,7 @@
                             </td>
                             <td>
                                 <span class="badge-kuota-info">
-                                    <i class="bi bi-hdd-network-fill me-1.5" style="color: #059669;"></i>{{ $jenis->jumlah ?: '—' }}
+                                    <i class="bi bi-hdd-network-fill me-1.5" style="color: #059669;"></i>{{ $jenis->jumlah ?: 'â€”' }}
                                 </span>
                             </td>
                             <td class="text-center">
@@ -230,12 +230,12 @@
                                         <i class="bi bi-clock-history me-1"></i>{{ $jenis->masa_aktif }} Hari
                                     </span>
                                 @else
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">â€”</span>
                                 @endif
                             </td>
                             <td>
                                 <div class="text-slate-700 small" style="line-height: 1.4;">
-                                    {{ $jenis->deskripsi ?: '—' }}
+                                    {{ $jenis->deskripsi ?: 'â€”' }}
                                 </div>
                             </td>
                             <td class="text-center">
@@ -243,7 +243,7 @@
                                     <i class="bi bi-ticket-perforated-fill me-1.5 text-primary"></i>{{ $jenis->vouchers_count }} Produk
                                 </span>
                             </td>
-                            @can('provider.manage')
+                            @if(auth()->user()?->hasRole('Admin Pusat'))
                             <td class="text-center col-aksi">
                                 <div class="action-btn-group">
                                     <a href="{{ route('jenis-voucher.edit', $jenis->id) }}"
@@ -259,7 +259,7 @@
                                     </button>
                                 </div>
                             </td>
-                            @endcan
+                            @endif
                         </tr>
                     @empty
                         <tr>

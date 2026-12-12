@@ -29,9 +29,9 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
    - **Barang Masuk (Pusat)** (`/pembelian`): Pencatatan penerimaan stok dari pemasok untuk menambah persediaan gudang pusat, lengkap dengan **upload bukti faktur** dan perhitungan otomatis nilai barang.
    - **Barang Keluar (Pusat & Cabang)** (`/penjualan`): Pencatatan pengeluaran stok voucher di gudang pusat maupun outlet cabang **tanpa proses pembayaran** (tanpa metode bayar, uang bayar, maupun kembalian), dilengkapi **cetak struk barang keluar** (`80mm` / `58mm`) dan kalkulasi nilai barang (Rp) otomatis dari master voucher.
 
-5. **Keamanan & Tata Kelola (RBAC & Audit Trail)**:
-   - Role-Based Access Control (*Owner*, *Admin Pusat*, *Karyawan Cabang*).
-   - Dynamic Navigation Menu berbasis hak akses.
+5. **Keamanan & Kontrol Akses Berbasis Role (`if / else`) & Audit Trail**:
+   - Kontrol akses langsung berdasarkan kolom `users.role` (*Owner*, *Admin Pusat*, *Karyawan Cabang*) menggunakan pengecekan `hasRole()` / `if-else` di controller, view, dan sidebar.
+   - Isolasi data otomatis untuk *Karyawan Cabang* agar hanya mengakses data cabangnya sendiri.
    - Log Aktivitas & Jejak Audit (*Audit Trail*) lengkap dengan alamat IP, user-agent, dan payload transaksi.
    - Ekspor Laporan ke format PDF, Excel (.xlsx), dan Word (.docx).
 
@@ -171,13 +171,43 @@ Buka browser dan akses aplikasi pada URL:
 
 ---
 
+## 🔄 Cara Update Aplikasi di Lokal (Jika Sudah Pernah Install)
+
+Jika Anda sudah pernah meng-clone repository ini dan ingin memperbarui ke versi terbaru:
+
+1. **Tarik perubahan terbaru dari GitHub:**
+   ```bash
+   git pull origin main
+   ```
+2. **Perbarui dependensi PHP (jika ada perubahan di `composer.json`):**
+   ```bash
+   composer install
+   ```
+3. **Jalankan migrasi database terbaru:**
+   ```bash
+   php artisan migrate --force
+   ```
+   *(Catatan: migrasi terbaru akan otomatis memindahkan data role pengguna ke kolom `users.role` dan membersihkan kolom/tabel lama yang sudah tidak dipakai.)*
+4. **Build ulang asset front-end & bersihkan cache:**
+   ```bash
+   npm install
+   npm run build
+   php artisan optimize:clear
+   ```
+5. *(Opsional)* Jika ingin reset ulang database ke data awal bersih:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+
+---
+
 ## 👤 Akun Pengguna Demo (Default Credentials)
 
 Setelah proses seeding selesai, Anda dapat login menggunakan salah satu akun berikut:
 
 | Peran (Role) | Email / No. Karyawan | Password | Deskripsi Hak Akses |
 | :--- | :--- | :--- | :--- |
-| **Owner** | `owner@wijaya.test` | `owner123` | Akses penuh dashboard monitoring eksekutif, peramalan SES, laporan operasional, manajemen pengguna/role/menu, dan audit trail. |
+| **Owner** | `owner@wijaya.test` | `owner123` | Akses penuh dashboard monitoring eksekutif, peramalan SES, laporan operasional, manajemen pengguna, dan audit trail. |
 | **Admin Pusat** | `admin@wijaya.test` | `admin123` | Kelola master data, barang masuk dari pemasok, barang keluar pusat, stok pusat, serta persetujuan & pengiriman distribusi stok cabang. |
 | **Karyawan Cabang** | `karyawan1@wijaya.test` *(atau `KRY-001`)* | `karyawan123` | Pencatatan barang keluar cabang + cetak struk, pengajuan restock cabang, serta penerimaan fisik kiriman DO pusat. |
 
@@ -203,7 +233,7 @@ Jika Anda memiliki Docker & Docker Compose:
 
 Project ini memiliki cakupan pengujian fitur yang lengkap menggunakan **Pest 3**:
 ```bash
-# Jalankan seluruh test suite (64 Feature & Unit Tests)
+# Jalankan seluruh test suite (60 Feature & Unit Tests)
 composer test
 
 # Atau jalankan langsung dengan artisan test
@@ -221,7 +251,7 @@ php artisan test --filter=PeramalanTest
 - `app/Services/ForecastingService.php` — Algoritma inti kalkulasi SES, Grid Search Auto-Tuning $\alpha$, evaluasi MAPE, Safety Stock, dan ROP.
 - `app/Models/` — Model Eloquent dan relasi data persediaan.
 - `resources/views/peramalans/` — Tampilan antarmuka analitik peramalan, parameter input, dan visualisasi Chart.js.
-- `routes/web.php` — Definisi rute aplikasi terintegrasi middleware RBAC.
+- `routes/web.php` — Definisi rute aplikasi terintegrasi middleware autentikasi dan pembatasan peran (`role:Owner`).
 - `docker/` & `docker-compose.yml` — Konfigurasi orkestrasi container FrankenPHP dan MySQL 8.0.
 
 ---

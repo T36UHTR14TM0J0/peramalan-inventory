@@ -148,12 +148,12 @@
         icon="bi-box-arrow-in-down"
         category="Pengadaan & Inventori"
     >
-        @can('pembelian.create')
+        @if(auth()->user()?->hasRole('Admin Pusat'))
             <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
                 <span>Input Barang Masuk Baru</span>
             </a>
-        @endcan
+        @endif
     </x-page-header>
 
     <!-- METRICS KPI CARDS -->
@@ -298,7 +298,7 @@
                                         <i class="bi bi-image me-1"></i> Lihat File
                                     </a>
                                 @else
-                                    <span class="text-muted" style="font-size: 11px;">—</span>
+                                    <span class="text-muted" style="font-size: 11px;">â€”</span>
                                 @endif
                             </td>
                             <td class="col-aksi">

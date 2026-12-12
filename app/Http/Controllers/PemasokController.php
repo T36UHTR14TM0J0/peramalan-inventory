@@ -11,7 +11,9 @@ class PemasokController extends Controller
     // Menampilkan daftar pemasok / supplier
     public function index()
     {
-        abort_if(! auth()->user()->can('pemasok.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data pemasok.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pemasok.');
+        }
 
         $pemasoks = Pemasok::latest()->get();
         $totalCount = $pemasoks->count();
@@ -22,7 +24,9 @@ class PemasokController extends Controller
     // Formulir tambah pemasok baru
     public function create()
     {
-        abort_if(! auth()->user()->can('pemasok.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pemasok.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah data pemasok.');
+        }
 
         return view('pemasoks.create');
     }
@@ -30,7 +34,9 @@ class PemasokController extends Controller
     // Menyimpan data pemasok baru
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('pemasok.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pemasok.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah data pemasok.');
+        }
 
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
@@ -55,7 +61,9 @@ class PemasokController extends Controller
     // Formulir edit data pemasok
     public function edit($id)
     {
-        abort_if(! auth()->user()->can('pemasok.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pemasok.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengubah data pemasok.');
+        }
 
         $pemasok = Pemasok::findOrFail($id);
 
@@ -65,7 +73,9 @@ class PemasokController extends Controller
     // Memperbarui data pemasok
     public function update(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('pemasok.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pemasok.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengubah data pemasok.');
+        }
 
         $pemasok = Pemasok::findOrFail($id);
 
@@ -92,7 +102,9 @@ class PemasokController extends Controller
     // Menghapus data pemasok
     public function destroy($id)
     {
-        abort_if(! auth()->user()->can('pemasok.delete'), 403, 'Anda tidak memiliki hak akses untuk menghapus data pemasok.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menghapus data pemasok.');
+        }
 
         $pemasok = Pemasok::findOrFail($id);
         $nama = $pemasok->nama;

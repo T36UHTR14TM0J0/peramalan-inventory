@@ -30,7 +30,7 @@ class User extends Authenticatable
         'tanggal_lahir',
         'alamat',
         'no_hp',
-        'role_id',
+        'role',
         'cabang_id',
     ];
 
@@ -58,11 +58,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function role(): BelongsTo
-    {
-        return $this->belongsTo(Role::class);
-    }
-
     public function cabang(): BelongsTo
     {
         return $this->belongsTo(Cabang::class);
@@ -83,23 +78,9 @@ class User extends Authenticatable
         }
 
         if (is_array($roles)) {
-            return in_array($this->role->nama_role, $roles, true);
+            return in_array($this->role, $roles, true);
         }
 
-        return $this->role->nama_role === $roles;
-    }
-
-    /**
-     * Cek apakah user memiliki permission tertentu (melalui role).
-     */
-    public function hasPermission(string $permission): bool
-    {
-        if (! $this->role) {
-            return false;
-        }
-
-        return $this->role->permissions()
-            ->where('nama_permission', $permission)
-            ->exists();
+        return $this->role === $roles;
     }
 }

@@ -125,7 +125,7 @@
             <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                 <h2 class="h4 fw-bold mb-0">Selamat Datang, {{ $user?->name ?? 'Pengguna Sistem' }}!</h2>
                 <span class="badge bg-primary bg-opacity-75 border border-primary border-opacity-50 px-2 py-1" style="font-size: 11px;">
-                    <i class="bi bi-shield-check me-1"></i>{{ $user?->role?->nama_role ?? 'Pengguna Sistem' }}
+                    <i class="bi bi-shield-check me-1"></i>{{ $user?->role ?? 'Pengguna Sistem' }}
                 </span>
                 @if($user?->cabang)
                     <span class="badge bg-info bg-opacity-75 text-dark border border-info border-opacity-50 px-2 py-1" style="font-size: 11px;">
@@ -134,7 +134,7 @@
                 @endif
             </div>
             <p class="mb-0 text-light opacity-75 small">
-                Peran: <strong>{{ $user?->role?->nama_role ?? 'Staf Operasional' }}</strong>
+                Peran: <strong>{{ $user?->role ?? 'Staf Operasional' }}</strong>
                 @if($user?->cabang)
                     &middot; Lokasi Penugasan: <strong>{{ $user->cabang->nama_cabang }}</strong>
                 @else
@@ -235,7 +235,7 @@
                     <div class="kpi-value text-success">
                         Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
                     </div>
-                    <div class="kpi-subtitle" title="Pusat · Seluruh Cabang">
+                    <div class="kpi-subtitle" title="Pusat Â· Seluruh Cabang">
                         <i class="bi bi-arrow-up-right text-success me-1"></i>Pusat &middot; Seluruh Cabang
                     </div>
                 </div>
@@ -271,7 +271,7 @@
                     <div class="kpi-value text-primary">
                         Rp {{ number_format($labaKotorBulanIni, 0, ',', '.') }}
                     </div>
-                    <div class="kpi-subtitle" title="Margin: {{ $marginPersen }}% · {{ number_format($unitTerjualBulanIni) }} Unit">
+                    <div class="kpi-subtitle" title="Margin: {{ $marginPersen }}% Â· {{ number_format($unitTerjualBulanIni) }} Unit">
                         Margin: <span class="badge bg-purple-subtle text-purple fw-semibold">{{ $marginPersen }}%</span> &middot; {{ number_format($unitTerjualBulanIni) }} Unit
                     </div>
                 </div>
@@ -387,7 +387,7 @@
                     <div class="kpi-value text-primary">
                         Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
                     </div>
-                    <div class="kpi-subtitle" title="Pusat · Seluruh Cabang">
+                    <div class="kpi-subtitle" title="Pusat Â· Seluruh Cabang">
                         <i class="bi bi-arrow-up-right text-success me-1"></i>Pusat &middot; Seluruh Cabang
                     </div>
                 </div>
@@ -441,7 +441,7 @@
                     <div class="kpi-value text-dark">
                         {{ number_format($totalUnitStokPusat) }} Unit
                     </div>
-                    <div class="kpi-subtitle" title="Di Gudang Pusat · {{ $totalCabang }} Cabang">
+                    <div class="kpi-subtitle" title="Di Gudang Pusat Â· {{ $totalCabang }} Cabang">
                         Di Gudang Pusat &middot; {{ $totalCabang }} Cabang
                     </div>
                 </div>
@@ -460,11 +460,11 @@
                         Terdapat <strong>{{ $stokPusatMenipis->count() }}</strong> jenis voucher di gudang pusat dengan persediaan di bawah batas aman (&le; 20 unit). Segera lakukan restock pengadaan dari pemasok.
                     </span>
                 </div>
-                @can('stok_pusat.view')
+                @if(auth()->user()?->hasRole(['Owner', 'Admin Pusat']))
                 <a href="{{ route('stok-pusat.index') }}" class="btn btn-sm btn-warning text-dark fw-bold ms-3 text-nowrap">
                     <i class="bi bi-eye me-1"></i> Cek Stok Gudang
                 </a>
-                @endcan
+                @endif
             </div>
         </div>
     @endif
@@ -559,16 +559,16 @@
                     </p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    @can('penjualan.create')
+                    @if(auth()->user()?->hasRole(['Admin Pusat', 'Karyawan Cabang']))
                     <a href="{{ route('penjualan.create') }}" class="btn btn-sm btn-primary">
                         <i class="bi bi-cart-plus me-1"></i> + Catat Penjualan
                     </a>
-                    @endcan
-                    @can('distribusi.ajukan')
+                    @endif
+                    @if(auth()->user()?->hasRole('Karyawan Cabang'))
                     <a href="{{ route('distribusi.create') }}" class="btn btn-sm btn-outline-primary">
                         <i class="bi bi-send me-1"></i> Minta Stok ke Pusat
                     </a>
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>

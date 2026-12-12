@@ -12,7 +12,9 @@ class JenisVoucherController extends Controller
     // Menampilkan daftar jenis voucher
     public function index()
     {
-        abort_if(! auth()->user()->can('provider.view') && ! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk melihat jenis voucher.');
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat jenis voucher.');
+        }
 
         $jenisVouchers = JenisVoucher::withCount('vouchers')->get();
         $totalCount = $jenisVouchers->count();
@@ -23,7 +25,9 @@ class JenisVoucherController extends Controller
     // Formulir tambah jenis voucher
     public function create()
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        }
 
         return view('jenis-vouchers.create');
     }
@@ -31,7 +35,9 @@ class JenisVoucherController extends Controller
     // Menyimpan jenis voucher baru
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        }
 
         $validated = $request->validate([
             'nama_jenis' => 'required|string|max:100|unique:jenis_vouchers,nama_jenis',
@@ -58,7 +64,9 @@ class JenisVoucherController extends Controller
     // Formulir edit jenis voucher
     public function edit($id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        }
 
         $jenisVoucher = JenisVoucher::findOrFail($id);
         $jenis = $jenisVoucher;
@@ -69,7 +77,9 @@ class JenisVoucherController extends Controller
     // Memperbarui jenis voucher
     public function update(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        }
 
         $jenis = JenisVoucher::findOrFail($id);
 
@@ -95,7 +105,9 @@ class JenisVoucherController extends Controller
     // Menghapus jenis voucher
     public function destroy($id)
     {
-        abort_if(! auth()->user()->can('provider.manage'), 403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengelola jenis voucher.');
+        }
 
         $jenis = JenisVoucher::withCount('vouchers')->findOrFail($id);
 

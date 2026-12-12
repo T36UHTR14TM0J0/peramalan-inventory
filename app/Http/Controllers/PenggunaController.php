@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cabang;
-use App\Models\Role;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
@@ -12,12 +11,16 @@ use Illuminate\Validation\Rule;
 
 class PenggunaController extends Controller
 {
+    private const ROLES = ['Owner', 'Admin Pusat', 'Karyawan Cabang'];
+
     // Menampilkan daftar pengguna / karyawan
     public function index(Request $request)
     {
-        abort_if(! auth()->user()->can('pengguna.view'), 403, 'Anda tidak memiliki hak akses untuk melihat data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pengguna.');
+        }
 
-        $query = User::with(['role', 'cabang'])->latest();
+        $query = User::with(['cabang'])->latest();
 
         if ($search = ($request->input('search') ?: $request->input('q'))) {
             $keyword = trim($search);
@@ -28,8 +31,8 @@ class PenggunaController extends Controller
             });
         }
 
-        if ($roleId = $request->input('role_id')) {
-            $query->where('role_id', $roleId);
+        if ($role = $request->input('role')) {
+            $query->where('role', $role);
         }
 
         if ($cabangId = $request->input('cabang_id')) {
@@ -38,7 +41,7 @@ class PenggunaController extends Controller
 
         $penggunas = $query->paginate(15)->withQueryString();
         $totalCount = User::count();
-        $roles = Role::all();
+        $roles = self::ROLES;
         $cabangs = Cabang::all();
 
         return view('pengguna.index', compact('penggunas', 'roles', 'cabangs', 'totalCount'));
@@ -47,9 +50,11 @@ class PenggunaController extends Controller
     // Formulir tambah pengguna baru
     public function create()
     {
-        abort_if(! auth()->user()->can('pengguna.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+        }
 
-        $roles = Role::all();
+        $roles = self::ROLES;
         $cabangs = Cabang::all();
 
         return view('pengguna.create', compact('roles', 'cabangs'));
@@ -58,14 +63,16 @@ class PenggunaController extends Controller
     // Menyimpan data pengguna baru
     public function store(Request $request)
     {
-        abort_if(! auth()->user()->can('pengguna.create'), 403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah data pengguna.');
+        }
 
         $validated = $request->validate([
             'no_karyawan' => 'nullable|string|max:50|unique:users,no_karyawan',
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6',
-            'role_id' => 'required|exists:roles,id',
+            'role' => ['required', Rule::in(self::ROLES)],
             'cabang_id' => 'nullable|exists:cabangs,id',
             'jenis_kelamin' => 'nullable|in:L,P',
             'tempat_lahir' => 'nullable|string|max:100',
@@ -79,12 +86,11 @@ class PenggunaController extends Controller
             'no_karyawan.unique' => 'Nomor karyawan ini sudah digunakan.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal terdiri dari 6 karakter.',
-            'role_id.required' => 'Peran (Role) wajib dipilih.',
+            'role.required' => 'Peran (Role) wajib dipilih.',
         ]);
 
         // Jika role Karyawan Cabang, cabang_id wajib diisi
-        $role = Role::find($validated['role_id']);
-        if ($role && $role->nama_role === 'Karyawan Cabang' && empty($validated['cabang_id'])) {
+        if ($validated['role'] === 'Karyawan Cabang' && empty($validated['cabang_id'])) {
             return back()->withInput()->withErrors(['cabang_id' => 'Cabang penugasan wajib dipilih untuk Karyawan Cabang.']);
         }
 
@@ -94,8 +100,8 @@ class PenggunaController extends Controller
         ActivityLogger::log(
             modul: 'Pengguna',
             aksi: 'CREATE',
-            deskripsi: "Menambahkan pengguna baru: {$user->name} ({$role?->nama_role})",
-            perubahan: ['user_id' => $user->id, 'email' => $user->email, 'role' => $role?->nama_role]
+            deskripsi: "Menambahkan pengguna baru: {$user->name} ({$user->role})",
+            perubahan: ['user_id' => $user->id, 'email' => $user->email, 'role' => $user->role]
         );
 
         return redirect()->route('pengguna.index')
@@ -105,10 +111,12 @@ class PenggunaController extends Controller
     // Formulir edit data pengguna
     public function edit($id)
     {
-        abort_if(! auth()->user()->can('pengguna.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+        }
 
         $pengguna = User::findOrFail($id);
-        $roles = Role::all();
+        $roles = self::ROLES;
         $cabangs = Cabang::all();
 
         return view('pengguna.edit', compact('pengguna', 'roles', 'cabangs'));
@@ -117,7 +125,9 @@ class PenggunaController extends Controller
     // Memperbarui data pengguna
     public function update(Request $request, $id)
     {
-        abort_if(! auth()->user()->can('pengguna.edit'), 403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengubah data pengguna.');
+        }
 
         $pengguna = User::findOrFail($id);
 
@@ -126,7 +136,7 @@ class PenggunaController extends Controller
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($pengguna->id)],
             'password' => 'nullable|string|min:6',
-            'role_id' => 'required|exists:roles,id',
+            'role' => ['required', Rule::in(self::ROLES)],
             'cabang_id' => 'nullable|exists:cabangs,id',
             'jenis_kelamin' => 'nullable|in:L,P',
             'tempat_lahir' => 'nullable|string|max:100',
@@ -139,11 +149,10 @@ class PenggunaController extends Controller
             'email.unique' => 'Email ini sudah terdaftar oleh pengguna lain.',
             'no_karyawan.unique' => 'Nomor karyawan ini sudah digunakan oleh pengguna lain.',
             'password.min' => 'Password minimal terdiri dari 6 karakter.',
-            'role_id.required' => 'Peran (Role) wajib dipilih.',
+            'role.required' => 'Peran (Role) wajib dipilih.',
         ]);
 
-        $role = Role::find($validated['role_id']);
-        if ($role && $role->nama_role === 'Karyawan Cabang' && empty($validated['cabang_id'])) {
+        if ($validated['role'] === 'Karyawan Cabang' && empty($validated['cabang_id'])) {
             return back()->withInput()->withErrors(['cabang_id' => 'Cabang penugasan wajib dipilih untuk Karyawan Cabang.']);
         }
 
@@ -159,7 +168,7 @@ class PenggunaController extends Controller
             modul: 'Pengguna',
             aksi: 'UPDATE',
             deskripsi: "Memperbarui data pengguna: {$pengguna->name}",
-            perubahan: ['user_id' => $pengguna->id, 'email' => $pengguna->email, 'role' => $role?->nama_role]
+            perubahan: ['user_id' => $pengguna->id, 'email' => $pengguna->email, 'role' => $pengguna->role]
         );
 
         return redirect()->route('pengguna.index')
@@ -169,7 +178,9 @@ class PenggunaController extends Controller
     // Menghapus data pengguna
     public function destroy($id)
     {
-        abort_if(! auth()->user()->can('pengguna.delete'), 403, 'Anda tidak memiliki hak akses untuk menghapus data pengguna.');
+        if (! auth()->user()->hasRole('Owner')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menghapus data pengguna.');
+        }
 
         $pengguna = User::findOrFail($id);
 
