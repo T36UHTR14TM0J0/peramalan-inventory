@@ -66,6 +66,7 @@ class PeramalanController extends Controller
         $leadTimeDays = $analysis['lead_time_days'];
         $peramalanData = $analysis['peramalan_data'];
         $nextPeriodForecast = $analysis['ses_next_forecast'];
+        $nextPeriodDateRange = $analysis['next_period_date_range'];
         $mapeAverage = $analysis['mape_average'];
         $kategoriAkurasi = $analysis['kategori_akurasi'];
         $tingkatAkurasi = $analysis['tingkat_akurasi'];
@@ -119,6 +120,7 @@ class PeramalanController extends Controller
             'leadTimeDays',
             'peramalanData',
             'nextPeriodForecast',
+            'nextPeriodDateRange',
             'mapeAverage',
             'tingkatAkurasi',
             'kategoriAkurasi',

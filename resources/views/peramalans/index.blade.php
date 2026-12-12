@@ -590,6 +590,17 @@
             </div>
         </div>
 
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 mb-3 rounded-2" style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);">
+            <div class="small text-white">
+                <i class="bi bi-calendar-event text-info me-1"></i>
+                <strong>Peramalan Minggu Berikutnya ({{ $nextPeriodDateRange }}):</strong>
+            </div>
+            <div class="fw-bold text-info" style="font-size: 14px;">
+                {{ number_format($finalPredictedDemand) }} Unit
+                <span class="text-white-50 fw-normal" style="font-size: 12px;">({{ number_format($nextPeriodForecast, 2, ',', '.') }} unit)</span>
+            </div>
+        </div>
+
         <div class="row g-3.5 align-items-center mb-1">
             <!-- Sisi Kiri: Ringkasan Analitis Statistik SES -->
             <div class="col-lg-6">
@@ -639,6 +650,9 @@
                             <div class="ses-stat-val" style="color: #0369A1;">
                                 {{ number_format($finalPredictedDemand) }}
                                 <span class="ses-stat-unit">Unit ({{ number_format($nextPeriodForecast, 2, ',', '.') }})</span>
+                            </div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">
+                                <i class="bi bi-calendar3 me-1"></i>Periode: {{ $nextPeriodDateRange }}
                             </div>
                         </div>
                     </div>

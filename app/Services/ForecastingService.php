@@ -6,6 +6,7 @@ use App\Models\PenjualanDetail;
 use App\Models\StokCabang;
 use App\Models\StokPusat;
 use App\Models\Voucher;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -189,6 +190,14 @@ class ForecastingService
             $reorderPoint
         );
 
+        // 13. Periode & rentang tanggal untuk peramalan minggu berikutnya (t+1)
+        $lastPeriode = ! empty($peramalanData) ? end($peramalanData) : null;
+        $nextWeekStart = $lastPeriode
+            ? Carbon::parse($lastPeriode['tanggal'])->addWeek()
+            : now()->startOfWeek()->addWeek();
+        $nextWeekEnd = $nextWeekStart->copy()->addDays(6);
+        $nextPeriodDateRange = $nextWeekStart->format('d M Y').' – '.$nextWeekEnd->format('d M Y');
+
         return [
             'voucher' => $voucher,
             'cabang_id' => $cabangId,
@@ -201,6 +210,7 @@ class ForecastingService
             'current_stock' => $currentStock,
             'peramalan_data' => $peramalanData,
             'ses_next_forecast' => $sesNextForecast,
+            'next_period_date_range' => $nextPeriodDateRange,
             'final_predicted_demand' => $finalPredictedDemand,
             'safety_stock' => $safetyStock,
             'reorder_point' => $reorderPoint,
