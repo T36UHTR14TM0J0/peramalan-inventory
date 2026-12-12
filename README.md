@@ -390,19 +390,35 @@ erDiagram
 
 ### Ringkasan Relasi & Kardinalitas Tabel Utama
 
-| Tabel | Jenis Relasi (Kardinalitas) | Relasi & Foreign Key | Keterangan |
+Berikut penjelasan hubungan antar-tabel di database dengan bahasa sederhana:
+
+- **One-to-One (`1:1`)**: Satu data di tabel A hanya terhubung ke **maksimal 1 data** di tabel B.
+- **One-to-Many (`1:N`)**: Satu data di tabel A bisa terhubung ke **banyak data** di tabel B.
+- **Many-to-Many (`M:N`)**: Banyak data di tabel A bisa terhubung ke banyak data di tabel B (dihubungkan lewat tabel perantara/detail).
+
+| Hubungan Tabel | Jenis Relasi | Penghubung (Foreign Key) | Penjelasan Sederhana |
 | :--- | :--- | :--- | :--- |
-| `cabangs` $\leftrightarrow$ `users` | **One-to-Many (1:N)** *(opsional)* | `users.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang memiliki banyak karyawan; `null` untuk `Owner` & `Admin Pusat`. |
-| `jenis_providers` & `jenis_vouchers` $\leftrightarrow$ `vouchers` | **One-to-Many (1:N)** | `vouchers.provider_id` $\rightarrow$ `jenis_providers.id`, `vouchers.jenis_voucher_id` $\rightarrow$ `jenis_vouchers.id` | 1 provider / jenis voucher memiliki banyak produk voucher. |
-| `vouchers` $\leftrightarrow$ `stok_pusat` | **One-to-One (1:1)** | `stok_pusat.voucher_id` $\rightarrow$ `vouchers.id` *(unique)* | 1 voucher memiliki tepat 1 catatan stok di gudang pusat. |
-| `cabangs` & `vouchers` $\leftrightarrow$ `stok_cabangs` | **One-to-Many (1:N)** *(relasi Many-to-Many via pivot stok)* | `stok_cabangs.cabang_id` $\rightarrow$ `cabangs.id`, `stok_cabangs.voucher_id` $\rightarrow$ `vouchers.id` | 1 cabang & 1 voucher memiliki banyak kombinasi stok cabang. |
-| `pemasoks` & `users` $\leftrightarrow$ `pembelians` | **One-to-Many (1:N)** | `pembelians.pemasok_id` $\rightarrow$ `pemasoks.id`, `pembelians.user_id` $\rightarrow$ `users.id` | 1 pemasok / 1 petugas mencatat banyak transaksi **Barang Masuk**. |
-| `pembelians` $\leftrightarrow$ `pembelian_details` | **One-to-Many (1:N)** | `pembelian_details.pembelian_id` $\rightarrow$ `pembelians.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 faktur barang masuk terdiri dari banyak item voucher. |
-| `cabangs` & `users` $\leftrightarrow$ `distribusis` | **One-to-Many (1:N)** | `distribusis.cabang_id` $\rightarrow$ `cabangs.id`, `diajukan_oleh` & `disetujui_oleh` $\rightarrow$ `users.id` | 1 cabang / petugas memiliki banyak pengajuan distribusi stok. |
-| `distribusis` $\leftrightarrow$ `distribusi_details` | **One-to-Many (1:N)** | `distribusi_details.distribusi_id` $\rightarrow$ `distribusis.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 pengajuan distribusi berisi banyak item voucher. |
-| `cabangs` & `users` $\leftrightarrow$ `penjualans` | **One-to-Many (1:N)** | `penjualans.cabang_id` $\rightarrow$ `cabangs.id` *(nullable)*, `penjualans.user_id` $\rightarrow$ `users.id` | 1 cabang / petugas mencatat banyak transaksi **Barang Keluar** tanpa pembayaran. |
-| `penjualans` $\leftrightarrow$ `penjualan_details` | **One-to-Many (1:N)** | `penjualan_details.penjualan_id` $\rightarrow$ `penjualans.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 struk barang keluar berisi banyak item voucher; sumber histori peramalan SES. |
-| `users` & `cabangs` $\leftrightarrow$ `activity_logs`, `notification_reads` | **One-to-Many (1:N)** | `user_id` $\rightarrow$ `users.id`, `cabang_id` $\rightarrow$ `cabangs.id` | 1 pengguna memiliki banyak catatan log aktivitas dan status notifikasi terbaca. |
+| `cabangs` $\rightarrow$ `users` | **One-to-Many (1:N)** | `users.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang bisa punya banyak karyawan. Khusus *Owner* & *Admin Pusat*, `cabang_id` kosong (`null`). |
+| `jenis_providers` $\rightarrow$ `vouchers` | **One-to-Many (1:N)** | `vouchers.provider_id` $\rightarrow$ `jenis_providers.id` | 1 operator/provider (misal Telkomsel, XL) punya banyak produk voucher. |
+| `jenis_vouchers` $\rightarrow$ `vouchers` | **One-to-Many (1:N)** | `vouchers.jenis_voucher_id` $\rightarrow$ `jenis_vouchers.id` | 1 kategori jenis voucher (misal Paket Data, Pulsa) dipakai oleh banyak produk voucher. |
+| `vouchers` $\leftrightarrow$ `stok_pusat` | **One-to-One (1:1)** | `stok_pusat.voucher_id` $\rightarrow$ `vouchers.id` | 1 produk voucher hanya punya **1 baris jumlah stok** di gudang pusat. |
+| `cabangs` & `vouchers` $\leftrightarrow$ `stok_cabangs` | **Many-to-Many (M:N)** *(via `stok_cabangs`)* | `stok_cabangs.cabang_id` $\rightarrow$ `cabangs.id`, `stok_cabangs.voucher_id` $\rightarrow$ `vouchers.id` | 1 cabang bisa menyimpan stok banyak jenis voucher, dan 1 voucher bisa ada di banyak cabang. |
+| `pemasoks` $\rightarrow$ `pembelians` | **One-to-Many (1:N)** | `pembelians.pemasok_id` $\rightarrow$ `pemasoks.id` | 1 pemasok bisa mengirim banyak faktur **Barang Masuk** ke gudang pusat. |
+| `users` $\rightarrow$ `pembelians` | **One-to-Many (1:N)** | `pembelians.user_id` $\rightarrow$ `users.id` | 1 petugas pusat bisa mencatat banyak transaksi **Barang Masuk**. |
+| `pembelians` $\rightarrow$ `pembelian_details` | **One-to-Many (1:N)** | `pembelian_details.pembelian_id` $\rightarrow$ `pembelians.id` | 1 faktur **Barang Masuk** bisa berisi banyak baris produk voucher. |
+| `vouchers` $\rightarrow$ `pembelian_details` | **One-to-Many (1:N)** | `pembelian_details.voucher_id` $\rightarrow$ `vouchers.id` | 1 produk voucher bisa muncul di banyak rincian **Barang Masuk**. |
+| `cabangs` $\rightarrow$ `distribusis` | **One-to-Many (1:N)** | `distribusis.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang bisa mengajukan banyak permohonan distribusi stok ke pusat. |
+| `users` $\rightarrow$ `distribusis` *(pemohon)* | **One-to-Many (1:N)** | `distribusis.diajukan_oleh` $\rightarrow$ `users.id` | 1 karyawan cabang bisa membuat banyak pengajuan distribusi stok. |
+| `users` $\rightarrow$ `distribusis` *(penyetuju)* | **One-to-Many (1:N)** | `distribusis.disetujui_oleh` $\rightarrow$ `users.id` | 1 admin pusat bisa menyetujui atau menolak banyak pengajuan distribusi. |
+| `distribusis` $\rightarrow$ `distribusi_details` | **One-to-Many (1:N)** | `distribusi_details.distribusi_id` $\rightarrow$ `distribusis.id` | 1 pengajuan distribusi bisa berisi banyak jenis voucher yang diminta. |
+| `vouchers` $\rightarrow$ `distribusi_details` | **One-to-Many (1:N)** | `distribusi_details.voucher_id` $\rightarrow$ `vouchers.id` | 1 produk voucher bisa diminta di banyak rincian pengajuan distribusi. |
+| `cabangs` $\rightarrow$ `penjualans` | **One-to-Many (1:N)** | `penjualans.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang bisa mencatat banyak transaksi **Barang Keluar** (untuk Gudang Pusat, `cabang_id` bernilai `null`). |
+| `users` $\rightarrow$ `penjualans` | **One-to-Many (1:N)** | `penjualans.user_id` $\rightarrow$ `users.id` | 1 petugas bisa mencatat banyak transaksi **Barang Keluar** tanpa pembayaran. |
+| `penjualans` $\rightarrow$ `penjualan_details` | **One-to-Many (1:N)** | `penjualan_details.penjualan_id` $\rightarrow$ `penjualans.id` | 1 struk **Barang Keluar** bisa berisi banyak item voucher. |
+| `vouchers` $\rightarrow$ `penjualan_details` | **One-to-Many (1:N)** | `penjualan_details.voucher_id` $\rightarrow$ `vouchers.id` | 1 produk voucher bisa tercatat di banyak rincian **Barang Keluar** (dipakai juga sebagai histori peramalan SES). |
+| `users` $\rightarrow$ `activity_logs` | **One-to-Many (1:N)** | `activity_logs.user_id` $\rightarrow$ `users.id` | 1 pengguna memiliki banyak riwayat aktivitas (*audit trail*) di sistem. |
+| `cabangs` $\rightarrow$ `activity_logs` | **One-to-Many (1:N)** | `activity_logs.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang terhubung ke banyak catatan log aktivitas yang terjadi di cabang tersebut. |
+| `users` $\rightarrow$ `notification_reads` | **One-to-Many (1:N)** | `notification_reads.user_id` $\rightarrow$ `users.id` | 1 pengguna bisa menandai banyak notifikasi topbar sebagai sudah dibaca. |
 
 ---
 
