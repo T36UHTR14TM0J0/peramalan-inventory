@@ -433,6 +433,124 @@ Berikut penjelasan hubungan antar-tabel di database dengan bahasa sederhana:
 
 ---
 
+## 🧩 Panduan Menambah Menu & Fitur Baru
+
+Karena sistem menggunakan pembatasan hak akses langsung (`if / else` melalui `hasRole()`) dan menu sidebar di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), penambahan menu atau fitur baru cukup mengikuti **4 langkah berikut** (misal contoh fitur **Promo**):
+
+### 1. Daftarkan Route di `routes/web.php`
+Tambahkan route di dalam grup `Route::middleware('auth')->group(...)` (atau di dalam `Route::middleware('role:Owner')->group(...)` jika khusus Owner):
+
+```php
+use App\Http\Controllers\PromoController;
+
+Route::middleware('auth')->group(function () {
+    // Contoh fitur baru: Promo
+    Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
+    Route::get('/promo/tambah', [PromoController::class, 'create'])->name('promo.create');
+    Route::post('/promo', [PromoController::class, 'store'])->name('promo.store');
+});
+```
+
+### 2. Buat Controller & Proteksi Akses dengan `if / else`
+Buat file `app/Http/Controllers/PromoController.php` dan gunakan `auth()->user()->hasRole(...)` untuk membatasi siapa yang boleh mengakses halaman maupun melakukan aksi tambah/ubah/hapus:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class PromoController extends Controller
+{
+    public function index()
+    {
+        // Semua peran boleh melihat, selain itu ditolak (403)
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data promo.');
+        }
+
+        return view('promos.index');
+    }
+
+    public function create()
+    {
+        // Hanya Admin Pusat yang boleh menambah promo
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah promo.');
+        }
+
+        return view('promos.create');
+    }
+
+    public function store(Request $request)
+    {
+        if (! auth()->user()->hasRole('Admin Pusat')) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menyimpan promo.');
+        }
+
+        // Validasi & simpan data di sini...
+        return redirect()->route('promo.index')
+            ->with('success', 'Promo berhasil ditambahkan.');
+    }
+}
+```
+
+### 3. Tambahkan Menu ke Sidebar (`app/Http/View/Composers/SidebarComposer.php`)
+Buka method `getMenusForRole(?string $role)` di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), lalu sisipkan menu baru menggunakan `$this->makeMenu(...)` dan kondisi `if`:
+
+```php
+// Contoh 1: Menu tunggal (tampil untuk semua role)
+$items[] = $this->makeMenu('Promo', 'promo.index', 'bi-megaphone');
+
+// Contoh 2: Menu hanya tampil untuk Admin Pusat & Owner
+if ($role === 'Admin Pusat' || $role === 'Owner') {
+    $items[] = $this->makeMenu('Promo', 'promo.index', 'bi-megaphone');
+}
+
+// Contoh 3: Menu dengan sub-menu (dropdown/section)
+if ($role === 'Admin Pusat' || $role === 'Owner') {
+    $items[] = $this->makeMenu('Promosi', null, 'bi-megaphone', [
+        $this->makeMenu('Daftar Promo', 'promo.index', 'bi-list-ul'),
+        $this->makeMenu('Tambah Promo', 'promo.create', 'bi-plus-circle'),
+    ]);
+}
+```
+> [!TIP]
+> Gunakan nama class ikon dari [Bootstrap Icons](https://icons.getbootstrap.com/) (misal `bi-megaphone`, `bi-tag`, `bi-box-seam`), dan pastikan `route_name` sama persis dengan `->name('...')` di `routes/web.php`.
+
+### 4. Buat View Blade & Sembunyikan Tombol Sesuai Role
+Buat file `resources/views/promos/index.blade.php` yang mewarisi `@extends('layouts.app')`, lalu bungkus tombol aksi dengan `@if(auth()->user()?->hasRole(...))`:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Data Promo | Wijaya Inventory')
+@section('topbar_title', 'Data Promo')
+
+@section('content')
+    <x-page-header
+        title="Data Promo"
+        subtitle="Kelola daftar promo voucher aktif."
+        icon="bi-megaphone"
+        category="Operasional"
+    >
+        @if(auth()->user()?->hasRole('Admin Pusat'))
+            <a href="{{ route('promo.create') }}" class="btn-primary-gradient">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Tambah Promo Baru</span>
+            </a>
+        @endif
+    </x-page-header>
+
+    <x-card title="Daftar Promo" icon="bi-table">
+        <p class="text-muted mb-0">Konten tabel promo di sini.</p>
+    </x-card>
+@endsection
+```
+
+---
+
 ## 📄 Lisensi
 
 Aplikasi ini dikembangkan untuk kebutuhan operasional internal Wijaya Inventory dan dilisensikan di bawah lisensi [MIT](LICENSE).
