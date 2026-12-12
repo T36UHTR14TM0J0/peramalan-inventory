@@ -85,7 +85,6 @@ test('rumus matematis single exponential smoothing dan mape dihitung secara akur
             'cabang_id' => null,
             'user_id' => $admin->id,
             'total_penjualan' => $qty * 12000,
-            'metode_pembayaran' => 'Tunai',
         ]);
 
         PenjualanDetail::create([

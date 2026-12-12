@@ -177,7 +177,6 @@ test('penjualan langsung pusat memotong stok gudang pusat', function () {
 
     $response = $this->actingAs($admin)->post(route('penjualan.store'), [
         'tanggal_penjualan' => now()->toDateTimeString(),
-        'metode_pembayaran' => 'Tunai',
         'items' => [
             [
                 'voucher_id' => $voucher->id,
@@ -206,7 +205,6 @@ test('penjualan di cabang memotong stok cabang yang bersangkutan', function () {
 
     $response = $this->actingAs($karyawan)->post(route('penjualan.store'), [
         'tanggal_penjualan' => now()->toDateTimeString(),
-        'metode_pembayaran' => 'QRIS',
         'items' => [
             [
                 'voucher_id' => $voucher->id,
@@ -288,10 +286,7 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
     $penjualanPusat = Penjualan::latest('id')->first();
     $storeResponse->assertRedirect(route('penjualan.struk', $penjualanPusat->id));
 
-    expect($penjualanPusat->total_penjualan)->toBe(60000)
-        ->and($penjualanPusat->jumlah_bayar)->toBe(0)
-        ->and($penjualanPusat->kembalian)->toBe(0)
-        ->and($penjualanPusat->metode_pembayaran)->toBeNull();
+    expect($penjualanPusat->total_penjualan)->toBe(60000);
 
     $this->actingAs($admin)->get(route('penjualan.index'))
         ->assertOk()

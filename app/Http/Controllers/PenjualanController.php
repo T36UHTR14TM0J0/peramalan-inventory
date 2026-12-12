@@ -137,9 +137,6 @@ class PenjualanController extends Controller
                 'cabang_id' => $isPusat ? null : $user->cabang_id,
                 'user_id' => $user?->id ?? 1,
                 'total_penjualan' => $total,
-                'jumlah_bayar' => 0,
-                'kembalian' => 0,
-                'metode_pembayaran' => null,
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 

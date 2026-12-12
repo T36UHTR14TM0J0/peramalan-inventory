@@ -290,7 +290,6 @@ class MasterDataSeeder extends Seeder
                 'cabang_id' => $cabangSby?->id,
                 'user_id' => $karyawan1->id,
                 'total_penjualan' => $qtySby * $firstVoucher->harga_jual,
-                'metode_pembayaran' => ($weekNum % 2 === 0) ? 'QRIS' : 'Tunai',
             ]);
 
             PenjualanDetail::create([
@@ -310,7 +309,6 @@ class MasterDataSeeder extends Seeder
                     'cabang_id' => $cabangMlg->id,
                     'user_id' => $karyawan2->id,
                     'total_penjualan' => $qtyMlg * $firstVoucher->harga_jual,
-                    'metode_pembayaran' => ($weekNum % 3 === 0) ? 'Transfer Bank' : 'Tunai',
                 ]);
 
                 PenjualanDetail::create([

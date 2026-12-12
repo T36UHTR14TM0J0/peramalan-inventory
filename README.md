@@ -1,33 +1,33 @@
 # Wijaya Inventory — Peramalan Stok & Distribusi Voucher
 
-Sistem Informasi Manajemen Persediaan (*Inventory Management*) dan Peramalan Kebutuhan Stok Voucher Berbasis AI terintegrasi untuk jaringan outlet multi-cabang dan gudang logistik pusat.
+Sistem Informasi Manajemen Persediaan (*Inventory Management*) dan Peramalan Kebutuhan Stok Voucher terintegrasi untuk jaringan outlet multi-cabang dan gudang logistik pusat.
 
-Dilengkapi dengan algoritma **Single Exponential Smoothing (SES)** dengan **Auto-Tuning Grid Search Alpha**, pembanding model **Double Exponential Smoothing (Holt's Linear Trend)** dan **Simple Moving Average (SMA-3)**, kalkulasi waktu tunggu pengiriman (**Lead Time**) dan Titik Pemesanan Kembali (**Reorder Point / ROP**), persediaan pengaman dinamis (**Safety Stock**), serta aksi pengadaan instan (*1-Click Auto Restock Proposal*).
+Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tuning Grid Search Alpha** (atau input $\alpha$ manual), evaluasi akurasi **MAPE**, kalkulasi waktu tunggu pengiriman (**Lead Time**) dan Titik Pemesanan Kembali (**Reorder Point / ROP**), persediaan pengaman dinamis (**Safety Stock**), serta aksi pengadaan instan (*1-Click Auto Restock Proposal*).
 
 ---
 
 ## 🚀 Fitur Utama Sistem
 
 1. **Dashboard Operasional & Eksekutif**:
-   - Perspektif khusus untuk **Owner**, **Admin Pusat**, dan **Karyawan Cabang**.
-   - Ringkasan KPI *real-time* (estimasi omset, laba kotor, sisa stok gudang pusat & cabang, status ROP).
-   - Grafik deret waktu dan visualisasi distribusi penjualan.
+   - Perspektif khusus untuk **Owner**, **Admin Pusat**, dan **Karyawan Cabang** dengan filter global (Bulan, Tahun, Lokasi/Cabang, Operator/Provider).
+   - Ringkasan KPI *real-time* (nilai barang keluar, nilai barang masuk, estimasi laba kotor, sisa stok gudang pusat & cabang).
+   - Visualisasi Chart.js variatif (**Area/Line Chart**, **Grouped & Horizontal Bar**, **Doughnut**, **Pie**, dan **Polar Area**).
 
-2. **Mesin Peramalan Stok (AI & Multi-Model Forecasting)**:
-   - **Auto-Optimization Grid Search $\alpha$**: Menguji secara otomatis rentang $\alpha \in [0.05, 0.95]$ untuk memilih $\alpha$ dengan nilai MAPE (*Mean Absolute Percentage Error*) terendah per masing-masing voucher.
-   - **Evaluasi Multi-Model**: Membandingkan akurasi SES, Holt's Linear Trend, dan SMA 3-Minggu untuk memilih rekomendasi terbaik secara adaptif.
-   - **Kalkulasi Lead Time & ROP Dinamis**:
+2. **Mesin Peramalan Stok (Single Exponential Smoothing / SES)**:
+   - **Mode Ganda Alpha ($\alpha$)**: **Auto-Optimization Grid Search** ($\alpha \in [0.1, 0.9]$ dengan MAPE terkecil) maupun **Manual** pilihan pengguna.
+   - **Evaluasi Akurasi MAPE**: Menghitung *Mean Absolute Percentage Error* per periode uji untuk memvalidasi kelayakan model.
+   - **Kalkulasi Lead Time, Safety Stock & ROP Dinamis**:
      $$\text{ROP} = (\text{Daily Demand} \times \text{Lead Time}) + \text{Safety Stock}$$
-     $$\text{Safety Stock} = \max(10, \, 1.65 \times \sigma_d \times \sqrt{\text{Lead Time}})$$
-   - **1-Click Restock Proposal**: Tombol otomatis untuk membuat draft pembelian ke supplier atau draft distribusi antar-cabang dengan kuantitas yang direkomendasikan sistem.
+   - **1-Click Restock Proposal**: Tombol otomatis untuk membuat draft barang masuk ke pemasok atau draft pengajuan distribusi cabang sesuai rekomendasi kuantitas sistem.
 
 3. **Manajemen Logistik & Distribusi Multi-Cabang**:
-   - Siklus distribusi terpadu: Pengajuan Cabang $\rightarrow$ Persetujuan Pusat $\rightarrow$ Pengiriman DO $\rightarrow$ Penerimaan Fisik di Cabang (dengan toleransi pencatatan selisih barang).
+   - Siklus distribusi terpadu: Pengajuan Cabang (validasi stok otomatis & konfirmasi langsung) $\rightarrow$ Pengiriman DO $\rightarrow$ Penerimaan Fisik di Cabang (dengan toleransi pencatatan selisih barang).
+   - **Proteksi Stok Gudang Pusat**: Pengajuan jumlah `0` atau saat stok pusat kosong (`0`) ditolak, dan setiap pengajuan wajib menyisakan minimal **20% dari stok tersedia** di gudang pusat (maksimal pengajuan **80%** dari stok tersedia).
    - Pengurangan stok fisik gudang pusat dan penambahan stok cabang secara otomatis dan aman (transaksional DB).
 
-4. **Transaksi Pembelian & Penjualan**:
-   - Pembelian stok dari pemasok (restock gudang pusat) dengan upload bukti struk/faktur.
-   - Penjualan langsung di kasir pusat maupun kasir outlet cabang.
+4. **Pencatatan Barang Masuk & Barang Keluar (Tanpa Pembayaran)**:
+   - **Barang Masuk (Pusat)** (`/pembelian`): Pencatatan penerimaan stok dari pemasok untuk menambah persediaan gudang pusat, lengkap dengan **upload bukti faktur** dan perhitungan otomatis nilai barang.
+   - **Barang Keluar (Pusat & Cabang)** (`/penjualan`): Pencatatan pengeluaran stok voucher di gudang pusat maupun outlet cabang **tanpa proses pembayaran** (tanpa metode bayar, uang bayar, maupun kembalian), dilengkapi **cetak struk barang keluar** (`80mm` / `58mm`) dan kalkulasi nilai barang (Rp) otomatis dari master voucher.
 
 5. **Keamanan & Tata Kelola (RBAC & Audit Trail)**:
    - Role-Based Access Control (*Owner*, *Admin Pusat*, *Karyawan Cabang*).
@@ -177,9 +177,9 @@ Setelah proses seeding selesai, Anda dapat login menggunakan salah satu akun ber
 
 | Peran (Role) | Email / No. Karyawan | Password | Deskripsi Hak Akses |
 | :--- | :--- | :--- | :--- |
-| **Owner** | `owner@wijaya.test` | `owner123` | Akses penuh dashboard monitoring eksekutif, peramalan AI, laporan omset/laba, dan audit trail. |
-| **Admin Pusat** | `admin@wijaya.test` | `admin123` | Kelola master data, pembelian supplier, stok pusat, persetujuan & pengiriman distribusi stok cabang. |
-| **Karyawan Cabang** | `karyawan1@wijaya.test` *(atau `KRY-001`)* | `karyawan123` | Kasir penjualan cabang, pengajuan mutasi/restock cabang, penerimaan fisik kiriman DO pusat. |
+| **Owner** | `owner@wijaya.test` | `owner123` | Akses penuh dashboard monitoring eksekutif, peramalan SES, laporan operasional, manajemen pengguna/role/menu, dan audit trail. |
+| **Admin Pusat** | `admin@wijaya.test` | `admin123` | Kelola master data, barang masuk dari pemasok, barang keluar pusat, stok pusat, serta persetujuan & pengiriman distribusi stok cabang. |
+| **Karyawan Cabang** | `karyawan1@wijaya.test` *(atau `KRY-001`)* | `karyawan123` | Pencatatan barang keluar cabang + cetak struk, pengajuan restock cabang, serta penerimaan fisik kiriman DO pusat. |
 
 ---
 
@@ -203,7 +203,10 @@ Jika Anda memiliki Docker & Docker Compose:
 
 Project ini memiliki cakupan pengujian fitur yang lengkap menggunakan **Pest 3**:
 ```bash
-# Jalankan seluruh test suite (46 Feature & Unit Tests)
+# Jalankan seluruh test suite (64 Feature & Unit Tests)
+composer test
+
+# Atau jalankan langsung dengan artisan test
 php artisan test
 
 # Atau jalankan khusus pengujian modul peramalan
@@ -214,8 +217,8 @@ php artisan test --filter=PeramalanTest
 
 ## 📂 Struktur Direktori Utama
 
-- `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, Pembelian, Penjualan, Peramalan).
-- `app/Services/ForecastingService.php` — Algoritma inti kalkulasi SES, Grid Search Auto-Tuning $\alpha$, Holt's Linear Trend, SMA-3, Lead Time, dan ROP.
+- `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
+- `app/Services/ForecastingService.php` — Algoritma inti kalkulasi SES, Grid Search Auto-Tuning $\alpha$, evaluasi MAPE, Safety Stock, dan ROP.
 - `app/Models/` — Model Eloquent dan relasi data persediaan.
 - `resources/views/peramalans/` — Tampilan antarmuka analitik peramalan, parameter input, dan visualisasi Chart.js.
 - `routes/web.php` — Definisi rute aplikasi terintegrasi middleware RBAC.
