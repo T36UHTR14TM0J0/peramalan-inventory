@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pencatatan Penjualan | Wijaya Inventory')
-@section('topbar_title', 'Pencatatan Penjualan Internal')
+@section('title', 'Pencatatan Barang Keluar | Wijaya Inventory')
+@section('topbar_title', 'Pencatatan Barang Keluar')
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -176,15 +176,15 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Pencatatan Penjualan Internal"
-        subtitle="Log dan rekapitulasi data pengurangan stok voucher melalui transaksi penjualan internal (Pusat & Cabang)."
-        icon="bi-cart-check-fill"
+        title="Pencatatan Barang Keluar"
+        subtitle="Log dan rekapitulasi data pengurangan stok voucher melalui pencatatan barang keluar (Pusat & Cabang)."
+        icon="bi-box-arrow-up-right"
         category="Transaksi & Logistik"
     >
         @can('penjualan.create')
             <a href="{{ route('penjualan.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
-                <span>Catat Penjualan Baru</span>
+                <span>Catat Barang Keluar Baru</span>
             </a>
         @endcan
     </x-page-header>
@@ -217,7 +217,7 @@
             </div>
             <div>
                 <div class="kpi-value">Rp {{ number_format($totalNilai, 0, ',', '.') }}</div>
-                <div class="kpi-label">Akumulasi Nilai Penjualan</div>
+                <div class="kpi-label">Akumulasi Nilai Barang Keluar</div>
             </div>
         </div>
 
@@ -234,8 +234,8 @@
 
     <!-- MAIN CARD TABLE -->
     <x-card
-        title="Daftar Log Penjualan Voucher"
-        subtitle="Riwayat lengkap seluruh transaksi pengurangan stok voucher yang tercatat resmi di sistem."
+        title="Daftar Log Barang Keluar Voucher"
+        subtitle="Riwayat lengkap seluruh pencatatan pengurangan stok voucher yang tercatat resmi di sistem."
         icon="bi-table"
         :badge="$penjualans->total() . ' Data'"
     >
@@ -245,7 +245,7 @@
                 @if(!$user || !$user->hasRole('Karyawan Cabang'))
                     <div class="col-md-4 col-sm-6">
                         <select name="cabang_id" id="filterCabang" class="form-select select2-filter">
-                            <option value="">-- Semua Lokasi Penjualan --</option>
+                            <option value="">-- Semua Lokasi Barang Keluar --</option>
                             <option value="pusat" {{ request('cabang_id') === 'pusat' ? 'selected' : '' }}>Kantor Pusat (Stok Pusat)</option>
                             @foreach($cabangs as $c)
                                 <option value="{{ $c->id }}" {{ request('cabang_id') == $c->id ? 'selected' : '' }}>
@@ -262,7 +262,7 @@
                             type="text"
                             name="search"
                             class="form-control"
-                            placeholder="Cari kode transaksi penjualan..."
+                            placeholder="Cari kode barang keluar..."
                             value="{{ request('search') }}"
                             style="border-color: #CBD5E1; font-size: 12.5px;"
                         >
@@ -287,7 +287,7 @@
                 <thead>
                     <tr>
                         <th style="width: 50px;" class="text-center">NO</th>
-                        <th style="min-width: 140px;">KODE PENJUALAN</th>
+                        <th style="min-width: 140px;">KODE BARANG KELUAR</th>
                         <th style="min-width: 150px;">WAKTU PENCATATAN</th>
                         <th style="min-width: 150px;">LOKASI / STOK</th>
                         <th style="min-width: 140px;">PETUGAS</th>
@@ -334,10 +334,10 @@
                             </td>
                             <td class="col-aksi">
                                 <div class="d-inline-flex align-items-center justify-content-center gap-1">
-                                    <a href="{{ route('penjualan.show', $pj->id) }}" class="btn-action-view" title="Lihat Rincian Penjualan">
+                                    <a href="{{ route('penjualan.show', $pj->id) }}" class="btn-action-view" title="Lihat Rincian Barang Keluar">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <a href="{{ route('penjualan.struk', $pj->id) }}" target="_blank" class="btn-action-print" title="Cetak Struk POS">
+                                    <a href="{{ route('penjualan.struk', $pj->id) }}" target="_blank" class="btn-action-print" title="Cetak Struk Barang Keluar">
                                         <i class="bi bi-printer"></i>
                                     </a>
                                 </div>
@@ -347,7 +347,7 @@
                         <tr>
                             <td colspan="8" class="text-center py-5 text-muted">
                                 <i class="bi bi-cart-x fs-1 d-block mb-2 text-slate-400"></i>
-                                <span class="fw-semibold">Belum ada riwayat transaksi penjualan yang tercatat.</span>
+                                <span class="fw-semibold">Belum ada riwayat barang keluar yang tercatat.</span>
                             </td>
                         </tr>
                     @endforelse
@@ -358,7 +358,7 @@
         <x-slot:footer>
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
                 <div class="small text-muted" style="font-size: 11.5px;">
-                    Menampilkan <strong>{{ $penjualans->firstItem() ?? 0 }}</strong> - <strong>{{ $penjualans->lastItem() ?? 0 }}</strong> dari <strong>{{ $penjualans->total() }}</strong> transaksi penjualan
+                    Menampilkan <strong>{{ $penjualans->firstItem() ?? 0 }}</strong> - <strong>{{ $penjualans->lastItem() ?? 0 }}</strong> dari <strong>{{ $penjualans->total() }}</strong> catatan barang keluar
                 </div>
                 <div class="pagination-wrapper">
                     @if($penjualans->hasPages())
@@ -383,7 +383,7 @@
     $(document).ready(function () {
         if ($('#filterCabang').length) {
             $('#filterCabang').select2({
-                placeholder: '-- Semua Lokasi Penjualan --',
+                placeholder: '-- Semua Lokasi Barang Keluar --',
                 width: '100%'
             });
         }

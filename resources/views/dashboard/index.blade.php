@@ -664,9 +664,9 @@
         </div>
         <div class="col-lg-5">
             <x-card
-                title="Metode Pembayaran Penjualan Bulan Ini"
-                subtitle="Sebaran omset kasir cabang berdasarkan metode pembayaran"
-                icon="bi-credit-card-2-front-fill"
+                title="Nilai Barang Keluar per Operator"
+                subtitle="Sebaran nilai barang keluar cabang berdasarkan operator voucher"
+                icon="bi-pie-chart-fill"
             >
                 <div class="chart-container-box" style="height: 240px;">
                     <canvas id="cabangMetodeBayarChart"></canvas>

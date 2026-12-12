@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Struk Penjualan - {{ $penjualan->kode_penjualan }} | Wijaya Inventory</title>
+    <title>Struk Barang Keluar - {{ $penjualan->kode_penjualan }} | Wijaya Inventory</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         * {
@@ -276,11 +276,11 @@
 
     <div class="print-toolbar">
         <div class="toolbar-group">
-            <a href="{{ route('penjualan.index') }}" class="btn-toolbar" title="Kembali ke Riwayat Penjualan">
+            <a href="{{ route('penjualan.index') }}" class="btn-toolbar" title="Kembali ke Riwayat Barang Keluar">
                 <i class="bi bi-list-ul"></i>
                 <span>Riwayat</span>
             </a>
-            <a href="{{ route('penjualan.show', $penjualan->id) }}" class="btn-toolbar" title="Lihat Detail Penjualan">
+            <a href="{{ route('penjualan.show', $penjualan->id) }}" class="btn-toolbar" title="Lihat Detail Barang Keluar">
                 <i class="bi bi-eye"></i>
                 <span>Detail</span>
             </a>
@@ -333,14 +333,9 @@
                 <td class="meta-val">{{ $penjualan->tanggal_penjualan->format('d/m/Y H:i') }} WIB</td>
             </tr>
             <tr>
-                <td class="meta-label">Kasir</td>
+                <td class="meta-label">Petugas</td>
                 <td class="meta-sep">:</td>
                 <td class="meta-val">{{ $penjualan->kasir?->name ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td class="meta-label">Pembayaran</td>
-                <td class="meta-sep">:</td>
-                <td class="meta-val">{{ $penjualan->metode_pembayaran ?? 'Tunai' }}</td>
             </tr>
         </table>
 
@@ -372,26 +367,14 @@
         <hr class="divider">
 
         <!-- RINGKASAN TOTAL -->
-        @php
-            $bayarNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->jumlah_bayar : $penjualan->total_penjualan;
-            $kembalianNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->kembalian : 0;
-        @endphp
         <table class="summary-table">
             <tr>
                 <td>Total Item</td>
                 <td class="text-right">{{ $penjualan->details->count() }} Jenis ({{ number_format($penjualan->details->sum('jumlah'), 0, ',', '.') }} Unit)</td>
             </tr>
             <tr class="grand-total-row">
-                <td>TOTAL</td>
+                <td>TOTAL NILAI</td>
                 <td class="text-right">Rp {{ number_format($penjualan->total_penjualan, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>{{ $penjualan->metode_pembayaran ?? 'Tunai' }}</td>
-                <td class="text-right">Rp {{ number_format($bayarNominal, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td class="fw-bold">KEMBALIAN</td>
-                <td class="text-right fw-bold">Rp {{ number_format($kembalianNominal, 0, ',', '.') }}</td>
             </tr>
         </table>
 
@@ -404,11 +387,11 @@
 
         <hr class="divider-double">
 
-        <!-- FOOTER POS -->
+        <!-- FOOTER STRUK -->
         <div class="receipt-footer">
-            <div class="thanks">TERIMA KASIH</div>
-            <div>Struk ini merupakan bukti transaksi resmi.</div>
-            <div>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.</div>
+            <div class="thanks">BUKTI BARANG KELUAR</div>
+            <div>Struk ini merupakan bukti pencatatan barang keluar resmi.</div>
+            <div>Harap periksa kesesuaian jumlah dan jenis voucher.</div>
             <div class="print-time">Dicetak: {{ now()->format('d/m/Y H:i:s') }} WIB</div>
         </div>
     </div>

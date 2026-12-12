@@ -70,8 +70,8 @@ class RbacSeeder extends Seeder
                 'urutan' => 4,
                 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang'],
                 'children' => [
-                    ['nama_menu' => 'Pembelian (Pusat)', 'route_name' => 'pembelian.index', 'icon' => 'bi-cart-plus', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
-                    ['nama_menu' => 'Penjualan', 'route_name' => 'penjualan.index', 'icon' => 'bi-cart-check', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
+                    ['nama_menu' => 'Barang Masuk (Pusat)', 'route_name' => 'pembelian.index', 'icon' => 'bi-box-arrow-in-down', 'urutan' => 1, 'roles' => ['Admin Pusat', 'Owner']],
+                    ['nama_menu' => 'Barang Keluar', 'route_name' => 'penjualan.index', 'icon' => 'bi-box-arrow-up-right', 'urutan' => 2, 'roles' => ['Admin Pusat', 'Owner', 'Karyawan Cabang']],
                 ],
             ],
             [

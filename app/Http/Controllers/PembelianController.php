@@ -144,14 +144,14 @@ class PembelianController extends Controller
             }
 
             ActivityLogger::log(
-                modul: 'Pembelian',
+                modul: 'Barang Masuk',
                 aksi: 'CREATE',
-                deskripsi: "Mencatat pembelian restock {$kode} senilai Rp ".number_format($total, 0, ',', '.'),
+                deskripsi: "Mencatat barang masuk {$kode} senilai Rp ".number_format($total, 0, ',', '.'),
                 perubahan: $perubahan
             );
 
             return redirect()->route('pembelian.index')
-                ->with('success', "Transaksi pembelian {$kode} berhasil dicatat dan stok gudang pusat telah bertambah.");
+                ->with('success', "Catatan barang masuk {$kode} berhasil disimpan dan stok gudang pusat telah bertambah.");
         });
     }
 

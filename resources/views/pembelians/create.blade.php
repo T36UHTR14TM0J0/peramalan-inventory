@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Input Pembelian Restock | Wijaya Inventory')
-@section('topbar_title', 'Form Pengadaan Restock Pusat')
+@section('title', 'Input Barang Masuk | Wijaya Inventory')
+@section('topbar_title', 'Form Pencatatan Barang Masuk Pusat')
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -97,9 +97,9 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Input Pembelian Restock Baru"
-        subtitle="Catat faktur pengadaan voucher dari supplier resmi untuk menambah kuantitas stok persediaan gudang pusat otomatis."
-        icon="bi-bag-plus-fill"
+        title="Input Barang Masuk Baru"
+        subtitle="Catat penerimaan barang masuk dari pemasok beserta upload bukti faktur untuk menambah persediaan gudang pusat."
+        icon="bi-box-arrow-in-down"
         category="Pengadaan & Inventori"
     />
 
@@ -109,7 +109,7 @@
 
         <x-card
             title="Informasi Faktur Pengadaan"
-            subtitle="Pilih mitra supplier dan tanggal faktur pembelian dengan teliti."
+            subtitle="Pilih mitra pemasok dan tanggal barang masuk dengan teliti."
             icon="bi-file-earmark-text-fill"
         >
             <div class="row g-3 g-md-4 mb-4">
@@ -134,7 +134,7 @@
                 <!-- Tanggal Pembelian -->
                 <div class="col-md-4">
                     <label class="form-label fw-semibold text-slate-800 small mb-1">
-                        Tanggal Faktur Pembelian <span class="text-danger">*</span>
+                        Tanggal Barang Masuk <span class="text-danger">*</span>
                     </label>
                     <div class="input-group">
                         <span class="input-group-text bg-light text-muted" style="border-color: #CBD5E1;"><i class="bi bi-calendar3"></i></span>
@@ -173,7 +173,7 @@
                         type="text"
                         name="catatan"
                         class="form-control"
-                        placeholder="Contoh: Pembelian invoice #PO-1029, restock berkala kuartal II, bonus kuota provider..."
+                        placeholder="Contoh: Faktur #PO-1029, barang masuk berkala kuartal II, bonus kuota provider..."
                         value="{{ old('catatan') }}"
                         style="border-color: #CBD5E1; font-size: 13px;"
                     >
@@ -278,7 +278,7 @@
                     </a>
                     <button type="submit" form="pembelianCreateForm" class="btn-primary-gradient">
                         <i class="bi bi-check2-circle fs-6"></i>
-                        <span>Simpan Transaksi Pembelian</span>
+                        <span>Simpan Barang Masuk</span>
                     </button>
                 </div>
             </x-slot:footer>
@@ -421,10 +421,10 @@
             e.preventDefault();
             const form = this;
             window.confirmAction({
-                title: 'Simpan Transaksi Pembelian?',
-                message: 'Stok voucher di gudang pusat akan langsung bertambah otomatis sesuai kuantitas yang diinput.',
+                title: 'Simpan Catatan Barang Masuk?',
+                message: 'Stok voucher di gudang pusat akan langsung bertambah otomatis sesuai kuantitas barang masuk yang diinput.',
                 icon: 'question',
-                confirmText: '<i class="bi bi-check2-circle"></i> Ya, Simpan Pembelian',
+                confirmText: '<i class="bi bi-check2-circle"></i> Ya, Simpan Barang Masuk',
                 cancelText: 'Periksa Lagi',
                 isSuccess: true,
                 onConfirm: function () {

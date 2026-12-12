@@ -100,15 +100,15 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Rincian Transaksi: {{ $penjualan->kode_penjualan }}"
-        subtitle="Data detail transaksi pencatatan penjualan internal dan pengurangan persediaan stok."
+        title="Rincian Barang Keluar: {{ $penjualan->kode_penjualan }}"
+        subtitle="Data detail pencatatan barang keluar dan pengurangan persediaan stok."
         icon="bi-file-text-fill"
         category="Transaksi & Logistik"
     >
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="{{ route('penjualan.struk', $penjualan->id) }}" target="_blank" class="btn-primary-gradient">
                 <i class="bi bi-printer-fill"></i>
-                <span>Cetak Struk POS</span>
+                <span>Cetak Struk Barang Keluar</span>
             </a>
             <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
                 <i class="bi bi-arrow-left"></i>
@@ -121,7 +121,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-3 col-sm-6">
             <div class="info-stat-card">
-                <div class="info-label">Kode Penjualan</div>
+                <div class="info-label">Kode Barang Keluar</div>
                 <div class="info-value font-monospace text-primary fs-6">{{ $penjualan->kode_penjualan }}</div>
             </div>
         </div>
@@ -168,7 +168,7 @@
     <!-- MAIN CARD ITEM TABLE -->
     <x-card
         title="Daftar Item Voucher Dikeluarkan"
-        subtitle="Rincian kuantitas produk voucher dan kalkulasi nilai transaksi penjualan."
+        subtitle="Rincian kuantitas produk voucher dan kalkulasi nilai barang keluar."
         icon="bi-box-seam-fill"
         :badge="$penjualan->details->count() . ' Item'"
     >
@@ -215,32 +215,14 @@
                     @endforeach
                 </tbody>
                 <tfoot>
-                    @php
-                        $bayarNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->jumlah_bayar : $penjualan->total_penjualan;
-                        $kembalianNominal = $penjualan->jumlah_bayar > 0 ? $penjualan->kembalian : 0;
-                    @endphp
                     <tr style="background: #F8FAFC;">
                         <th colspan="3" class="text-end fw-bold text-slate-700 py-3">Total Kuantitas:</th>
                         <th class="text-center fw-extrabold text-primary py-3 fs-6">
                             {{ number_format($penjualan->details->sum('jumlah')) }} Unit
                         </th>
-                        <th class="text-end fw-bold text-slate-700 py-3">Grand Total Penjualan:</th>
+                        <th class="text-end fw-bold text-slate-700 py-3">Grand Total Nilai Barang:</th>
                         <th class="text-end fw-extrabold text-success py-3 fs-5">
                             Rp {{ number_format($penjualan->total_penjualan, 0, ',', '.') }}
-                        </th>
-                    </tr>
-                    <tr style="background: #FFFFFF;">
-                        <th colspan="4" class="text-end text-muted py-2">Metode Pembayaran:</th>
-                        <th class="text-end fw-semibold text-slate-700 py-2">{{ $penjualan->metode_pembayaran ?? 'Tunai' }}:</th>
-                        <th class="text-end fw-bold text-slate-900 py-2">
-                            Rp {{ number_format($bayarNominal, 0, ',', '.') }}
-                        </th>
-                    </tr>
-                    <tr style="background: #ECFDF5;">
-                        <th colspan="4"></th>
-                        <th class="text-end fw-bold text-success py-2">Kembalian:</th>
-                        <th class="text-end fw-extrabold text-success py-2 fs-6">
-                            Rp {{ number_format($kembalianNominal, 0, ',', '.') }}
                         </th>
                     </tr>
                 </tfoot>
@@ -251,11 +233,11 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 py-1">
                 <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
                     <i class="bi bi-arrow-left"></i>
-                    <span>Kembali ke Riwayat Penjualan</span>
+                    <span>Kembali ke Riwayat Barang Keluar</span>
                 </a>
                 <a href="{{ route('penjualan.struk', $penjualan->id) }}" target="_blank" class="btn-primary-gradient">
                     <i class="bi bi-printer-fill"></i>
-                    <span>Cetak Struk POS</span>
+                    <span>Cetak Struk Barang Keluar</span>
                 </a>
             </div>
         </x-slot:footer>

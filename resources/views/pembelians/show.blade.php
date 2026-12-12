@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pembelian | Wijaya Inventory')
-@section('topbar_title', 'Detail Pembelian Restock')
+@section('title', 'Detail Barang Masuk | Wijaya Inventory')
+@section('topbar_title', 'Detail Barang Masuk Pusat')
 
 @push('styles')
 <style>
@@ -94,7 +94,7 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Detail Pembelian: {{ $pembelian->kode_pembelian }}"
+        title="Detail Barang Masuk: {{ $pembelian->kode_pembelian }}"
         subtitle="Rincian faktur pengadaan restock voucher pusat dan penambahan persediaan stok gudang."
         icon="bi-bag-check-fill"
         category="Pengadaan & Inventori"
@@ -109,7 +109,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-3 col-sm-6">
             <div class="info-stat-card">
-                <div class="info-label">Kode Pembelian</div>
+                <div class="info-label">Kode Barang Masuk</div>
                 <div class="info-value font-monospace text-primary fs-6">{{ $pembelian->kode_pembelian }}</div>
             </div>
         </div>
@@ -205,7 +205,7 @@
                                 <th class="text-center fw-extrabold text-primary py-3 fs-6">
                                     + {{ number_format($pembelian->details->sum('jumlah')) }} Unit
                                 </th>
-                                <th class="text-end fw-bold text-slate-700 py-3">Grand Total Pembelian:</th>
+                                <th class="text-end fw-bold text-slate-700 py-3">Grand Total Nilai Barang:</th>
                                 <th class="text-end fw-extrabold text-success py-3 fs-5">
                                     Rp {{ number_format($pembelian->total_pembelian, 0, ',', '.') }}
                                 </th>
@@ -218,7 +218,7 @@
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 py-1">
                         <a href="{{ route('pembelian.index') }}" class="btn-danger-gradient">
                             <i class="bi bi-arrow-left"></i>
-                            <span>Kembali ke Riwayat Pembelian</span>
+                            <span>Kembali ke Riwayat Barang Masuk</span>
                         </a>
                     </div>
                 </x-slot:footer>
@@ -229,14 +229,14 @@
         @if($pembelian->bukti_struk)
             <div class="col-lg-4">
                 <x-card
-                    title="Bukti Faktur Pembelian"
+                    title="Bukti Faktur Barang Masuk"
                     subtitle="Dokumen lampiran fisik atau struk resmi dari supplier."
                     icon="bi-paperclip"
                 >
                     <div class="receipt-preview-card p-3 text-center mb-3">
                         <img
                             src="{{ asset('storage/' . $pembelian->bukti_struk) }}"
-                            alt="Bukti Faktur Pembelian"
+                            alt="Bukti Faktur Barang Masuk"
                             class="img-fluid rounded border"
                             style="max-height: 280px; width: auto; object-fit: contain;"
                         >

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pembelian Restock | Wijaya Inventory')
-@section('topbar_title', 'Pengadaan & Pembelian Restock')
+@section('title', 'Barang Masuk Pusat | Wijaya Inventory')
+@section('topbar_title', 'Pencatatan Barang Masuk Pusat')
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -143,15 +143,15 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Pengadaan & Pembelian Restock"
-        subtitle="Pencatatan faktur pengadaan restock voucher dari pemasok untuk menambah persediaan gudang pusat."
-        icon="bi-bag-check-fill"
+        title="Barang Masuk Gudang Pusat"
+        subtitle="Pencatatan barang masuk voucher dari pemasok beserta bukti faktur untuk menambah persediaan gudang pusat."
+        icon="bi-box-arrow-in-down"
         category="Pengadaan & Inventori"
     >
         @can('pembelian.create')
             <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient">
                 <i class="bi bi-plus-circle-fill fs-6"></i>
-                <span>Input Pembelian Baru</span>
+                <span>Input Barang Masuk Baru</span>
             </a>
         @endcan
     </x-page-header>
@@ -201,8 +201,8 @@
 
     <!-- MAIN CARD TABLE -->
     <x-card
-        title="Daftar Riwayat Pembelian Restock"
-        subtitle="Daftar lengkap transaksi pengadaan produk voucher yang telah masuk ke gudang pusat."
+        title="Daftar Riwayat Barang Masuk"
+        subtitle="Daftar lengkap catatan barang masuk produk voucher yang telah diterima di gudang pusat."
         icon="bi-table"
         :badge="$pembelians->total() . ' Data'"
     >
@@ -226,7 +226,7 @@
                             type="text"
                             name="search"
                             class="form-control"
-                            placeholder="Cari kode pembelian restock..."
+                            placeholder="Cari kode barang masuk..."
                             value="{{ request('search') }}"
                             style="border-color: #CBD5E1; font-size: 12.5px;"
                         >
@@ -251,7 +251,7 @@
                 <thead>
                     <tr>
                         <th style="width: 50px;" class="text-center">NO</th>
-                        <th style="min-width: 140px;">KODE PEMBELIAN</th>
+                        <th style="min-width: 140px;">KODE BARANG MASUK</th>
                         <th style="min-width: 150px;">WAKTU TRANSAKSI</th>
                         <th style="min-width: 170px;">PEMASOK / SUPPLIER</th>
                         <th class="text-center" style="min-width: 130px;">KUANTITAS</th>
@@ -302,7 +302,7 @@
                                 @endif
                             </td>
                             <td class="col-aksi">
-                                <a href="{{ route('pembelian.show', $pembelian->id) }}" class="btn-action-view" title="Lihat Detail Pembelian">
+                                <a href="{{ route('pembelian.show', $pembelian->id) }}" class="btn-action-view" title="Lihat Detail Barang Masuk">
                                     <i class="bi bi-eye"></i>
                                 </a>
                             </td>
@@ -311,7 +311,7 @@
                         <tr>
                             <td colspan="9" class="text-center py-5 text-muted">
                                 <i class="bi bi-bag-x fs-1 d-block mb-2 text-slate-400"></i>
-                                <span class="fw-semibold">Belum ada riwayat transaksi pembelian restock yang tercatat.</span>
+                                <span class="fw-semibold">Belum ada riwayat barang masuk yang tercatat.</span>
                             </td>
                         </tr>
                     @endforelse
@@ -322,7 +322,7 @@
         <x-slot:footer>
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
                 <div class="small text-muted" style="font-size: 11.5px;">
-                    Menampilkan <strong>{{ $pembelians->firstItem() ?? 0 }}</strong> - <strong>{{ $pembelians->lastItem() ?? 0 }}</strong> dari <strong>{{ $pembelians->total() }}</strong> transaksi pembelian
+                    Menampilkan <strong>{{ $pembelians->firstItem() ?? 0 }}</strong> - <strong>{{ $pembelians->lastItem() ?? 0 }}</strong> dari <strong>{{ $pembelians->total() }}</strong> catatan barang masuk
                 </div>
                 <div class="pagination-wrapper">
                     @if($pembelians->hasPages())

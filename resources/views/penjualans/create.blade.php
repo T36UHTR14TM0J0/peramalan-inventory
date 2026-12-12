@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Kasir Penjualan POS | Wijaya Inventory')
-@section('topbar_title', 'Kasir Penjualan (Point of Sale)')
+@section('title', 'Catat Barang Keluar | Wijaya Inventory')
+@section('topbar_title', 'Pencatatan Barang Keluar')
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -186,9 +186,9 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Kasir Penjualan (Point of Sale)"
-        subtitle="Input transaksi penjualan voucher lengkap dengan perhitungan bayar, kembalian, dan cetak struk otomatis."
-        icon="bi-cart-plus-fill"
+        title="Catat Barang Keluar"
+        subtitle="Input pencatatan barang keluar voucher beserta perhitungan nilai barang dan cetak struk otomatis."
+        icon="bi-box-arrow-up-right"
         category="Transaksi & Logistik"
     >
         <a href="{{ route('penjualan.index') }}" class="btn-danger-gradient">
@@ -205,8 +205,8 @@
             <!-- KOLOM KIRI: INFORMASI & KERANJANG ITEM -->
             <div class="col-lg-8">
                 <x-card
-                    title="Keranjang Belanja Voucher"
-                    subtitle="Pilih produk voucher, tentukan kuantitas, dan periksa harga jual satuan."
+                    title="Daftar Barang Keluar Voucher"
+                    subtitle="Pilih produk voucher, tentukan kuantitas, dan periksa nilai satuan."
                     icon="bi-basket2-fill"
                 >
                     <div class="row g-3 mb-4">
@@ -245,10 +245,10 @@
                             </div>
                         </div>
 
-                        <!-- Kasir -->
+                        <!-- Petugas -->
                         <div class="col-md-4">
                             <label class="form-label fw-semibold text-slate-800 small mb-1">
-                                Kasir / Petugas
+                                Petugas Pencatat
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted" style="border-color: #CBD5E1;"><i class="bi bi-person-badge"></i></span>
@@ -262,16 +262,16 @@
                             </div>
                         </div>
 
-                        <!-- Catatan Penjualan -->
+                        <!-- Catatan Barang Keluar -->
                         <div class="col-12">
                             <label class="form-label fw-semibold text-slate-800 small mb-1">
-                                Catatan Transaksi (Opsional)
+                                Catatan Barang Keluar (Opsional)
                             </label>
                             <input
                                 type="text"
                                 name="catatan"
                                 class="form-control"
-                                placeholder="Contoh: Pembeli counter, promo paket data, atau catatan kasir..."
+                                placeholder="Contoh: Pengambilan counter, kebutuhan operasional, atau catatan barang keluar..."
                                 value="{{ old('catatan') }}"
                                 style="border-color: #CBD5E1; font-size: 12.5px;"
                             >
@@ -358,11 +358,11 @@
                 </x-card>
             </div>
 
-            <!-- KOLOM KANAN: LAYAR PEMBAYARAN KASIR ALA ALFAMART -->
+            <!-- KOLOM KANAN: RINGKASAN NILAI BARANG KELUAR (TANPA PEMBAYARAN) -->
             <div class="col-lg-4">
                 <div class="pos-payment-card">
                     <div class="pos-total-display">
-                        <div class="pos-total-label">Total Belanja</div>
+                        <div class="pos-total-label">Total Nilai Barang</div>
                         <div class="pos-total-amount" id="grandTotalDisplay">Rp 0</div>
                         <div class="pos-total-meta">
                             <span id="totalJenisText">0 Jenis Produk</span>
@@ -371,54 +371,9 @@
                     </div>
 
                     <div class="pos-payment-body">
-                        <!-- Metode Pembayaran -->
-                        <div class="mb-3">
-                            <label class="form-label fw-bold text-slate-800 small mb-1">
-                                Metode Pembayaran
-                            </label>
-                            <select name="metode_pembayaran" id="metodePembayaran" class="form-select fw-semibold" style="border-color: #CBD5E1; font-size: 13px; height: 38px;" onchange="handleMetodeChange()">
-                                <option value="Tunai" {{ old('metode_pembayaran', 'Tunai') === 'Tunai' ? 'selected' : '' }}>Tunai (Cash)</option>
-                                <option value="QRIS" {{ old('metode_pembayaran') === 'QRIS' ? 'selected' : '' }}>QRIS</option>
-                                <option value="Transfer Bank" {{ old('metode_pembayaran') === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
-                                <option value="Debit" {{ old('metode_pembayaran') === 'Debit' ? 'selected' : '' }}>Kartu Debit</option>
-                            </select>
-                        </div>
-
-                        <!-- Input Uang Bayar -->
-                        <div class="mb-3">
-                            <label for="jumlahBayarInput" class="form-label fw-bold text-slate-800 small mb-1">
-                                Uang Diterima / Bayar <span class="text-danger">*</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light fw-bold text-slate-700" style="border-color: #CBD5E1;">Rp</span>
-                                <input
-                                    type="number"
-                                    name="jumlah_bayar"
-                                    id="jumlahBayarInput"
-                                    class="form-control text-end fw-extrabold fs-5 text-primary"
-                                    value="{{ old('jumlah_bayar', 0) }}"
-                                    min="0"
-                                    required
-                                    oninput="calcKembalian()"
-                                    style="border-color: #CBD5E1; height: 44px;"
-                                >
-                            </div>
-
-                            <!-- Tombol Pecahan Uang Cepat -->
-                            <div class="pos-quick-cash" id="quickCashButtons">
-                                <button type="button" class="btn-quick-cash pas" onclick="setBayarPas()">Uang Pas</button>
-                                <button type="button" class="btn-quick-cash" onclick="setNominalBayar(10000)">10.000</button>
-                                <button type="button" class="btn-quick-cash" onclick="setNominalBayar(20000)">20.000</button>
-                                <button type="button" class="btn-quick-cash" onclick="setNominalBayar(50000)">50.000</button>
-                                <button type="button" class="btn-quick-cash" onclick="setNominalBayar(100000)">100.000</button>
-                                <button type="button" class="btn-quick-cash" onclick="setNominalBayar(200000)">200.000</button>
-                            </div>
-                        </div>
-
-                        <!-- Kotak Kembalian -->
-                        <div class="pos-change-box mb-3" id="kembalianBox">
-                            <span class="pos-change-label" id="kembalianLabel">Kembalian</span>
-                            <span class="pos-change-value" id="kembalianDisplay">Rp 0</span>
+                        <div class="alert alert-light border mb-3 py-2 px-3" style="font-size: 12px; color: #475569;">
+                            <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                            Pencatatan barang keluar tanpa proses pembayaran. Nilai barang dihitung otomatis berdasarkan harga voucher dan stok langsung terpotong.
                         </div>
 
                         <!-- Tombol Simpan & Cetak Struk -->
@@ -544,51 +499,6 @@
         document.getElementById('grandTotalDisplay').innerText = 'Rp ' + grandTotal.toLocaleString('id-ID');
         document.getElementById('totalJenisText').innerText = jenisCount + ' Jenis Produk';
         document.getElementById('totalUnitText').innerText = totalUnit.toLocaleString('id-ID') + ' Unit';
-
-        // Jika metode non-tunai, uang bayar otomatis menyesuaikan total belanja
-        const metode = document.getElementById('metodePembayaran').value;
-        if (metode !== 'Tunai') {
-            document.getElementById('jumlahBayarInput').value = grandTotal;
-        }
-
-        calcKembalian();
-    }
-
-    function handleMetodeChange() {
-        const metode = document.getElementById('metodePembayaran').value;
-        const bayarInput = document.getElementById('jumlahBayarInput');
-        if (metode !== 'Tunai') {
-            bayarInput.value = currentGrandTotal;
-        }
-        calcKembalian();
-    }
-
-    function setBayarPas() {
-        document.getElementById('jumlahBayarInput').value = currentGrandTotal;
-        calcKembalian();
-    }
-
-    function setNominalBayar(nominal) {
-        document.getElementById('jumlahBayarInput').value = nominal;
-        calcKembalian();
-    }
-
-    function calcKembalian() {
-        const bayar = parseInt(document.getElementById('jumlahBayarInput').value) || 0;
-        const selisih = bayar - currentGrandTotal;
-        const box = document.getElementById('kembalianBox');
-        const label = document.getElementById('kembalianLabel');
-        const display = document.getElementById('kembalianDisplay');
-
-        if (selisih < 0) {
-            box.classList.add('kurang');
-            label.innerText = 'Kurang Bayar';
-            display.innerText = 'Rp ' + Math.abs(selisih).toLocaleString('id-ID');
-        } else {
-            box.classList.remove('kurang');
-            label.innerText = 'Kembalian';
-            display.innerText = 'Rp ' + selisih.toLocaleString('id-ID');
-        }
     }
 
     function removeRow(btn) {
@@ -597,7 +507,7 @@
             btn.closest('tr').remove();
             calcSubtotal(0);
         } else {
-            window.showAlert('Minimal harus menyisakan satu baris item penjualan.', 'Peringatan Transaksi', 'warning');
+            window.showAlert('Minimal harus menyisakan satu baris item barang keluar.', 'Peringatan Pencatatan', 'warning');
         }
     }
 
@@ -606,25 +516,12 @@
             return;
         }
 
-        const bayar = parseInt(document.getElementById('jumlahBayarInput').value) || 0;
-        if (bayar < currentGrandTotal) {
-            e.preventDefault();
-            const kurang = currentGrandTotal - bayar;
-            window.showAlert(
-                'Nominal uang bayar masih kurang sebesar Rp ' + kurang.toLocaleString('id-ID') + '. Silakan lengkapi pembayaran terlebih dahulu.',
-                'Pembayaran Kurang',
-                'warning'
-            );
-            return;
-        }
-
         if (!this.dataset.confirmed) {
             e.preventDefault();
             const form = this;
-            const kembalian = bayar - currentGrandTotal;
             window.confirmAction({
                 title: 'Simpan & Cetak Struk?',
-                message: 'Total: Rp ' + currentGrandTotal.toLocaleString('id-ID') + ' | Bayar: Rp ' + bayar.toLocaleString('id-ID') + ' | Kembalian: Rp ' + kembalian.toLocaleString('id-ID') + '. Stok voucher akan langsung terpotong.',
+                message: 'Total Nilai Barang: Rp ' + currentGrandTotal.toLocaleString('id-ID') + '. Stok voucher akan langsung terpotong.',
                 icon: 'question',
                 confirmText: '<i class="bi bi-printer-fill"></i> Ya, Simpan & Tampilkan Struk',
                 cancelText: 'Periksa Lagi',

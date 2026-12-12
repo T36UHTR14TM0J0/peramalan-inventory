@@ -90,19 +90,17 @@ class PenjualanController extends Controller
 
         $validated = $request->validate([
             'tanggal_penjualan' => 'required|date',
-            'metode_pembayaran' => 'nullable|string|max:50',
-            'jumlah_bayar' => 'nullable|integer|min:0',
             'catatan' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.voucher_id' => 'required|exists:vouchers,id',
             'items.*.jumlah' => 'required|integer|min:1',
             'items.*.harga_jual' => 'required|integer|min:0',
         ], [
-            'items.required' => 'Minimal harus menambahkan satu voucher yang dijual.',
+            'items.required' => 'Minimal harus menambahkan satu voucher untuk barang keluar.',
         ]);
 
         return DB::transaction(function () use ($validated, $user, $isPusat) {
-            $prefix = $isPusat ? 'PJ-PST-' : 'PJ-CAB-';
+            $prefix = $isPusat ? 'BK-PST-' : 'BK-CAB-';
             $kode = $prefix.now()->format('Ym').'-'.strtoupper(Str::random(4));
 
             // 1. Validasi ketersediaan stok sebelum transaksi
@@ -126,21 +124,11 @@ class PenjualanController extends Controller
                 }
             }
 
-            // 2. Hitung Total, Validasi Pembayaran & Simpan Header Penjualan
+            // 2. Hitung Total Nilai Barang & Simpan Header Barang Keluar (tanpa pembayaran)
             $total = 0;
             foreach ($validated['items'] as $item) {
                 $total += $item['jumlah'] * $item['harga_jual'];
             }
-
-            $jumlahBayar = array_key_exists('jumlah_bayar', $validated) && $validated['jumlah_bayar'] !== null
-                ? (int) $validated['jumlah_bayar']
-                : $total;
-
-            if ($jumlahBayar < $total) {
-                return back()->withInput()->with('error', 'Nominal uang bayar (Rp '.number_format($jumlahBayar, 0, ',', '.').') kurang dari total penjualan (Rp '.number_format($total, 0, ',', '.').').');
-            }
-
-            $kembalian = $jumlahBayar - $total;
 
             $penjualan = Penjualan::create([
                 'kode_penjualan' => $kode,
@@ -149,9 +137,9 @@ class PenjualanController extends Controller
                 'cabang_id' => $isPusat ? null : $user->cabang_id,
                 'user_id' => $user?->id ?? 1,
                 'total_penjualan' => $total,
-                'jumlah_bayar' => $jumlahBayar,
-                'kembalian' => $kembalian,
-                'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Tunai',
+                'jumlah_bayar' => 0,
+                'kembalian' => 0,
+                'metode_pembayaran' => null,
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
@@ -177,14 +165,14 @@ class PenjualanController extends Controller
             }
 
             ActivityLogger::log(
-                modul: 'Penjualan',
+                modul: 'Barang Keluar',
                 aksi: 'CREATE',
-                deskripsi: "Transaksi penjualan {$kode} senilai Rp ".number_format($total, 0, ',', '.').' ('.($isPusat ? 'Penjualan Pusat' : 'Cabang '.$user->cabang?->nama_cabang).')',
+                deskripsi: "Catatan barang keluar {$kode} senilai Rp ".number_format($total, 0, ',', '.').' ('.($isPusat ? 'Gudang Pusat' : 'Cabang '.$user->cabang?->nama_cabang).')',
                 perubahan: ['kode' => $kode, 'total' => $total, 'tipe' => $penjualan->tipe_penjualan]
             );
 
             return redirect()->route('penjualan.struk', $penjualan->id)
-                ->with('success', "Transaksi penjualan {$kode} berhasil disimpan dan stok telah otomatis terpotong.");
+                ->with('success', "Catatan barang keluar {$kode} berhasil disimpan dan stok telah otomatis terpotong.");
         });
     }
 

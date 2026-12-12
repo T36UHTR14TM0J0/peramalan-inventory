@@ -18,10 +18,10 @@ test('transaksi pembelian dari pemasok menambah persediaan stok pusat otomatis',
     // Verifikasi tombol tambah pembelian dan footer pagination tersedia di halaman index
     $indexResponse = $this->actingAs($admin)->get(route('pembelian.index'));
     $indexResponse->assertOk();
-    $indexResponse->assertSee('Input Pembelian Baru');
+    $indexResponse->assertSee('Input Barang Masuk Baru');
     $indexResponse->assertSee(route('pembelian.create'));
     $indexResponse->assertSee('pagination-wrapper');
-    $indexResponse->assertSee('transaksi pembelian');
+    $indexResponse->assertSee('catatan barang masuk');
 
     $pemasok = Pemasok::first();
     $voucher = Voucher::first();
@@ -168,7 +168,7 @@ test('penjualan langsung pusat memotong stok gudang pusat', function () {
     // Verifikasi tombol tambah penjualan tersedia di halaman index
     $indexResponse = $this->actingAs($admin)->get(route('penjualan.index'));
     $indexResponse->assertOk();
-    $indexResponse->assertSee('Catat Penjualan Baru');
+    $indexResponse->assertSee('Catat Barang Keluar Baru');
     $indexResponse->assertSee(route('penjualan.create'));
 
     $voucher = Voucher::first();
@@ -272,12 +272,10 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
 
     StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 20]);
 
-    // Simpan dengan uang bayar Rp 100.000 untuk total Rp 60.000 -> kembalian Rp 40.000
+    // Simpan barang keluar tanpa pembayaran (nilai barang Rp 60.000 otomatis dihitung)
     $storeResponse = $this->actingAs($admin)->post(route('penjualan.store'), [
         'tanggal_penjualan' => now()->toDateTimeString(),
-        'metode_pembayaran' => 'Tunai',
-        'jumlah_bayar' => 100000,
-        'catatan' => 'Pembeli counter utama',
+        'catatan' => 'Pengambilan counter utama',
         'items' => [
             [
                 'voucher_id' => $voucher->id,
@@ -290,8 +288,10 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
     $penjualanPusat = Penjualan::latest('id')->first();
     $storeResponse->assertRedirect(route('penjualan.struk', $penjualanPusat->id));
 
-    expect($penjualanPusat->jumlah_bayar)->toBe(100000)
-        ->and($penjualanPusat->kembalian)->toBe(40000);
+    expect($penjualanPusat->total_penjualan)->toBe(60000)
+        ->and($penjualanPusat->jumlah_bayar)->toBe(0)
+        ->and($penjualanPusat->kembalian)->toBe(0)
+        ->and($penjualanPusat->metode_pembayaran)->toBeNull();
 
     $this->actingAs($admin)->get(route('penjualan.index'))
         ->assertOk()
@@ -300,8 +300,9 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
     $this->actingAs($admin)->get(route('penjualan.show', $penjualanPusat->id))
         ->assertOk()
         ->assertSee(route('penjualan.struk', $penjualanPusat->id))
-        ->assertSee('Rp 100.000')
-        ->assertSee('Rp 40.000');
+        ->assertSee('Rp 60.000')
+        ->assertDontSee('Metode Pembayaran')
+        ->assertDontSee('Kembalian:');
 
     $this->actingAs($admin)->get(route('penjualan.struk', $penjualanPusat->id))
         ->assertOk()
@@ -309,27 +310,12 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
         ->assertSee('No. Struk')
         ->assertSee($penjualanPusat->kode_penjualan)
         ->assertSee($voucher->nama_voucher)
+        ->assertSee('TOTAL NILAI')
         ->assertSee('Rp 60.000')
-        ->assertSee('Rp 100.000')
-        ->assertSee('KEMBALIAN')
-        ->assertSee('Rp 40.000')
-        ->assertSee('TERIMA KASIH');
+        ->assertSee('BUKTI BARANG KELUAR')
+        ->assertDontSee('KEMBALIAN');
 
-    // Validasi uang bayar kurang dari total ditolak
-    $this->actingAs($admin)->post(route('penjualan.store'), [
-        'tanggal_penjualan' => now()->toDateTimeString(),
-        'metode_pembayaran' => 'Tunai',
-        'jumlah_bayar' => 10000,
-        'items' => [
-            [
-                'voucher_id' => $voucher->id,
-                'jumlah' => 2,
-                'harga_jual' => 30000,
-            ],
-        ],
-    ])->assertSessionHas('error');
-
-    // Karyawan cabang tidak boleh mencetak struk transaksi Pusat / cabang lain
+    // Karyawan cabang tidak boleh mencetak struk barang keluar Pusat / cabang lain
     $this->actingAs($karyawan)->get(route('penjualan.struk', $penjualanPusat->id))
         ->assertForbidden();
 });

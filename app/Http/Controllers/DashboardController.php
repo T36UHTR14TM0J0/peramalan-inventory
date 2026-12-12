@@ -443,18 +443,21 @@ class DashboardController extends Controller
             $topVoucherLabels = $topVouchers->map(fn ($t) => $t->voucher?->nama_voucher ?? 'Voucher #'.$t->voucher_id)->values()->all();
             $topVoucherUnitData = $topVouchers->pluck('total_terjual')->map(fn ($v) => (int) $v)->values()->all();
 
-            // Chart Cabang 4: Komposisi Metode Pembayaran Bulan Ini
-            $metodeSales = $applyDateScope(
-                Penjualan::where('cabang_id', $selectedCabangId)
-                    ->when($filterProviderId, fn ($q) => $q->whereHas('details.voucher', fn ($vq) => $vq->where('provider_id', $filterProviderId)))
-            )
-                ->selectRaw('COALESCE(NULLIF(metode_pembayaran, ""), "Tunai") as metode, SUM(total_penjualan) as total')
-                ->groupBy('metode')
+            // Chart Cabang 4: Komposisi Nilai Barang Keluar per Operator
+            $operatorSales = PenjualanDetail::join('penjualans', 'penjualan_details.penjualan_id', '=', 'penjualans.id')
+                ->join('vouchers', 'penjualan_details.voucher_id', '=', 'vouchers.id')
+                ->leftJoin('jenis_providers', 'vouchers.provider_id', '=', 'jenis_providers.id')
+                ->where('penjualans.cabang_id', $selectedCabangId)
+                ->when($filterTahun, fn ($q) => $q->whereYear('penjualans.tanggal_penjualan', $filterTahun))
+                ->when($filterBulan, fn ($q) => $q->whereMonth('penjualans.tanggal_penjualan', $filterBulan))
+                ->when($filterProviderId, fn ($q) => $q->where('vouchers.provider_id', $filterProviderId))
+                ->selectRaw('COALESCE(jenis_providers.nama_provider, "Lainnya") as provider, SUM(penjualan_details.subtotal) as total')
+                ->groupBy('provider')
                 ->orderByDesc('total')
                 ->get();
 
-            $cabangMetodeLabels = $metodeSales->pluck('metode')->values()->all();
-            $cabangMetodeData = $metodeSales->pluck('total')->map(fn ($v) => (int) $v)->values()->all();
+            $cabangMetodeLabels = $operatorSales->pluck('provider')->values()->all();
+            $cabangMetodeData = $operatorSales->pluck('total')->map(fn ($v) => (int) $v)->values()->all();
         }
 
         // Kompatibilitas variabel lama untuk tes Feature
