@@ -331,7 +331,29 @@
     }
 
     document.getElementById('distribusiCreateForm')?.addEventListener('submit', function (e) {
+        const rows = this.querySelectorAll('.dist-row');
+        for (const row of rows) {
+            const voucherSelect = row.querySelector('select[name*="[voucher_id]"]');
+            const qtyInput = row.querySelector('input[name*="[jumlah_diminta]"]');
+
+            if (!voucherSelect || !voucherSelect.value) {
+                e.preventDefault();
+                window.showAlert('Silakan pilih produk voucher terlebih dahulu pada semua baris.', 'Peringatan Pengajuan', 'warning');
+                return;
+            }
+
+            const qty = parseInt(qtyInput?.value ?? '', 10);
+            if (!qtyInput || isNaN(qty) || qty < 1) {
+                e.preventDefault();
+                qtyInput?.focus();
+                window.showAlert('Jumlah pengajuan tidak boleh 0 atau kurang dari 1 unit.', 'Peringatan Pengajuan', 'warning');
+                return;
+            }
+        }
+
         if (!this.checkValidity()) {
+            e.preventDefault();
+            this.reportValidity();
             return;
         }
         if (!this.dataset.confirmed) {

@@ -99,6 +99,10 @@ class DistribusiController extends Controller
             'items.*.jumlah_diminta' => 'required|integer|min:1',
         ], [
             'items.required' => 'Minimal pilih satu voucher yang diajukan.',
+            'items.*.voucher_id.required' => 'Produk voucher wajib dipilih.',
+            'items.*.jumlah_diminta.required' => 'Jumlah pengajuan wajib diisi.',
+            'items.*.jumlah_diminta.integer' => 'Jumlah pengajuan harus berupa angka bulat.',
+            'items.*.jumlah_diminta.min' => 'Jumlah pengajuan tidak boleh 0 atau kurang dari 1 unit.',
         ]);
 
         return DB::transaction(function () use ($validated, $user, $cabangId) {
@@ -113,13 +117,22 @@ class DistribusiController extends Controller
                 $voucher = Voucher::find($voucherId);
                 $stokPusat = StokPusat::firstOrCreate(['voucher_id' => $voucherId], ['stok' => 0]);
                 $stokTersedia = (int) $stokPusat->stok;
-                $maksimalPengajuan = intdiv(5 * $stokTersedia, 6);
 
-                // Minimal sisa stok pusat setelah pengajuan harus >= 20% dari jumlah pengajuan (5 * (S - Q) >= Q)
+                if ($stokTersedia <= 0) {
+                    return back()->withInput()->with(
+                        'error',
+                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] sedang kosong (0)."
+                    );
+                }
+
+                // Minimal sisa stok pusat setelah pengajuan >= 20% dari stok tersedia (maksimal pengajuan 80%: 4 * S / 5)
+                $maksimalPengajuan = intdiv(4 * $stokTersedia, 5);
+                $minimalSisa = $stokTersedia - $maksimalPengajuan;
+
                 if ($totalDiminta > $maksimalPengajuan) {
                     return back()->withInput()->with(
                         'error',
-                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] tidak memenuhi batas minimal sisa stok 20% dari pengajuan (Stok tersedia: {$stokTersedia}, Maksimal pengajuan: {$maksimalPengajuan}, Diminta: {$totalDiminta})."
+                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] harus menyisakan minimal 20% dari stok tersedia agar tidak kosong (Stok tersedia: {$stokTersedia}, Minimal sisa: {$minimalSisa}, Maksimal pengajuan: {$maksimalPengajuan}, Diminta: {$totalDiminta})."
                     );
                 }
             }

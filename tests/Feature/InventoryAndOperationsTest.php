@@ -61,30 +61,59 @@ test('siklus lengkap distribusi: pengajuan cabang validasi stok otomatis -> lang
     StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 200]);
     $stokCabangAwal = StokCabang::firstOrCreate(['cabang_id' => $cabang->id, 'voucher_id' => $voucher->id], ['stok' => 0])->stok;
 
-    // 2a. Jika stok pusat 50 dan diajukan 50 (atau melebihi batas sisa 20%), pengajuan langsung ditolak sistem
-    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 50]);
+    // 2a. Pengajuan dengan jumlah 0 harus ditolak validasi
     $jumlahDistribusiSebelum = Distribusi::where('cabang_id', $cabang->id)->count();
 
-    $pengajuanDitolakHabis = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+    $pengajuanNol = $this->actingAs($karyawan)->post(route('distribusi.store'), [
         'cabang_id' => $cabang->id,
-        'catatan' => 'Minta habiskan stok',
+        'catatan' => 'Minta jumlah 0',
         'items' => [
             [
                 'voucher_id' => $voucher->id,
-                'jumlah_diminta' => 50,
+                'jumlah_diminta' => 0,
             ],
         ],
     ]);
-    $pengajuanDitolakHabis->assertSessionHas('error');
+    $pengajuanNol->assertSessionHasErrors('items.0.jumlah_diminta');
+    expect(Distribusi::where('cabang_id', $cabang->id)->count())->toBe($jumlahDistribusiSebelum);
 
-    // Stok 50 -> maksimal pengajuan adalah 41 (sisa 9 >= 20% * 41 = 8.2); 42 harus ditolak (sisa 8 < 8.4)
-    $pengajuanDitolakBatas20 = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+    // 2b. Jika stok pusat kosong (0), atau stok 1, atau pengajuan melebihi 80% stok tersedia (sisa < 20%), pengajuan ditolak sistem
+
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 0]);
+    $pengajuanStokKosong = $this->actingAs($karyawan)->post(route('distribusi.store'), [
         'cabang_id' => $cabang->id,
-        'catatan' => 'Minta 42 dari stok 50',
+        'catatan' => 'Minta saat stok kosong',
         'items' => [
             [
                 'voucher_id' => $voucher->id,
-                'jumlah_diminta' => 42,
+                'jumlah_diminta' => 1,
+            ],
+        ],
+    ]);
+    $pengajuanStokKosong->assertSessionHas('error');
+
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 1]);
+    $pengajuanStokSatu = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+        'cabang_id' => $cabang->id,
+        'catatan' => 'Minta habiskan stok 1',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah_diminta' => 1,
+            ],
+        ],
+    ]);
+    $pengajuanStokSatu->assertSessionHas('error');
+
+    // Stok 50 -> sisa minimal 20% dari 50 = 10, maksimal pengajuan = 40; 41 harus ditolak
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 50]);
+    $pengajuanDitolakBatas20 = $this->actingAs($karyawan)->post(route('distribusi.store'), [
+        'cabang_id' => $cabang->id,
+        'catatan' => 'Minta 41 dari stok 50',
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah_diminta' => 41,
             ],
         ],
     ]);
