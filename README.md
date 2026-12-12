@@ -251,32 +251,32 @@ Skema database sudah dinormalisasi (tabel `roles`, `permissions`, dan `menus` di
 
 ```mermaid
 erDiagram
-    CABANGS ||--o{ USERS : "penugasan (cabang_id)"
-    CABANGS ||--o{ STOK_CABANGS : "memiliki (cabang_id)"
-    CABANGS ||--o{ DISTRIBUSIS : "tujuan (cabang_id)"
-    CABANGS ||--o{ PENJUALANS : "lokasi cabang (cabang_id)"
-    CABANGS ||--o{ ACTIVITY_LOGS : "konteks (cabang_id)"
+    CABANGS ||--o{ USERS : "1:N penugasan (cabang_id)"
+    CABANGS ||--o{ STOK_CABANGS : "1:N memiliki (cabang_id)"
+    CABANGS ||--o{ DISTRIBUSIS : "1:N tujuan (cabang_id)"
+    CABANGS ||--o{ PENJUALANS : "1:N lokasi cabang (cabang_id)"
+    CABANGS ||--o{ ACTIVITY_LOGS : "1:N konteks (cabang_id)"
 
-    USERS ||--o{ PEMBELIANS : "mencatat (user_id)"
-    USERS ||--o{ PENJUALANS : "mencatat (user_id)"
-    USERS ||--o{ DISTRIBUSIS : "mengajukan (diajukan_oleh)"
-    USERS ||--o{ DISTRIBUSIS : "menyetujui (disetujui_oleh)"
-    USERS ||--o{ ACTIVITY_LOGS : "pelaku (user_id)"
-    USERS ||--o{ NOTIFICATION_READS : "membaca (user_id)"
+    USERS ||--o{ PEMBELIANS : "1:N mencatat (user_id)"
+    USERS ||--o{ PENJUALANS : "1:N mencatat (user_id)"
+    USERS ||--o{ DISTRIBUSIS : "1:N mengajukan (diajukan_oleh)"
+    USERS ||--o{ DISTRIBUSIS : "1:N menyetujui (disetujui_oleh)"
+    USERS ||--o{ ACTIVITY_LOGS : "1:N pelaku (user_id)"
+    USERS ||--o{ NOTIFICATION_READS : "1:N membaca (user_id)"
 
-    JENIS_PROVIDERS ||--o{ VOUCHERS : "kategori (provider_id)"
-    JENIS_VOUCHERS ||--o{ VOUCHERS : "jenis (jenis_voucher_id)"
+    JENIS_PROVIDERS ||--o{ VOUCHERS : "1:N kategori (provider_id)"
+    JENIS_VOUCHERS ||--o{ VOUCHERS : "1:N jenis (jenis_voucher_id)"
 
-    VOUCHERS ||--o| STOK_PUSAT : "stok pusat (voucher_id)"
-    VOUCHERS ||--o{ STOK_CABANGS : "stok cabang (voucher_id)"
-    VOUCHERS ||--o{ PEMBELIAN_DETAILS : "item masuk (voucher_id)"
-    VOUCHERS ||--o{ DISTRIBUSI_DETAILS : "item distribusi (voucher_id)"
-    VOUCHERS ||--o{ PENJUALAN_DETAILS : "item keluar (voucher_id)"
+    VOUCHERS ||--o| STOK_PUSAT : "1:1 stok pusat (voucher_id)"
+    VOUCHERS ||--o{ STOK_CABANGS : "1:N stok cabang (voucher_id)"
+    VOUCHERS ||--o{ PEMBELIAN_DETAILS : "1:N item masuk (voucher_id)"
+    VOUCHERS ||--o{ DISTRIBUSI_DETAILS : "1:N item distribusi (voucher_id)"
+    VOUCHERS ||--o{ PENJUALAN_DETAILS : "1:N item keluar (voucher_id)"
 
-    PEMASOKS ||--o{ PEMBELIANS : "pemasok (pemasok_id)"
-    PEMBELIANS ||--|{ PEMBELIAN_DETAILS : "rincian (pembelian_id)"
-    DISTRIBUSIS ||--|{ DISTRIBUSI_DETAILS : "rincian (distribusi_id)"
-    PENJUALANS ||--|{ PENJUALAN_DETAILS : "rincian (penjualan_id)"
+    PEMASOKS ||--o{ PEMBELIANS : "1:N pemasok (pemasok_id)"
+    PEMBELIANS ||--|{ PEMBELIAN_DETAILS : "1:N rincian (pembelian_id)"
+    DISTRIBUSIS ||--|{ DISTRIBUSI_DETAILS : "1:N rincian (distribusi_id)"
+    PENJUALANS ||--|{ PENJUALAN_DETAILS : "1:N rincian (penjualan_id)"
 
     USERS {
         bigint id PK
@@ -388,18 +388,21 @@ erDiagram
     }
 ```
 
-### Ringkasan Relasi Tabel Utama
+### Ringkasan Relasi & Kardinalitas Tabel Utama
 
-| Tabel | Relasi & Foreign Key | Keterangan |
-| :--- | :--- | :--- |
-| `users` | `cabang_id` $\rightarrow$ `cabangs.id` | Menyimpan akun pengguna dan peran (`role`: `Owner`, `Admin Pusat`, `Karyawan Cabang`). |
-| `vouchers` | `provider_id` $\rightarrow$ `jenis_providers.id`, `jenis_voucher_id` $\rightarrow$ `jenis_vouchers.id` | Katalog master voucher beserta `harga_modal` dan `harga_jual`. |
-| `stok_pusat` | `voucher_id` $\rightarrow$ `vouchers.id` *(unique)* | Persediaan fisik gudang pusat (1 baris per voucher). |
-| `stok_cabangs` | `cabang_id` $\rightarrow$ `cabangs.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Persediaan fisik per cabang dan per voucher. |
-| `pembelians` & `pembelian_details` | `pemasok_id` $\rightarrow$ `pemasoks.id`, `user_id` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Pencatatan **Barang Masuk** gudang pusat (dengan `bukti_struk` faktur). |
-| `distribusis` & `distribusi_details` | `cabang_id` $\rightarrow$ `cabangs.id`, `diajukan_oleh` & `disetujui_oleh` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Siklus pengajuan restock cabang $\rightarrow$ pengiriman DO $\rightarrow$ penerimaan fisik cabang. |
-| `penjualans` & `penjualan_details` | `cabang_id` $\rightarrow$ `cabangs.id` *(nullable)*, `user_id` $\rightarrow$ `users.id`, `voucher_id` $\rightarrow$ `vouchers.id` | Pencatatan **Barang Keluar** (Pusat/Cabang) tanpa pembayaran, sumber histori peramalan SES. |
-| `activity_logs` & `notification_reads` | `user_id` $\rightarrow$ `users.id`, `cabang_id` $\rightarrow$ `cabangs.id` | Jejak audit aktivitas pengguna dan status notifikasi topbar yang sudah dibaca. |
+| Tabel | Jenis Relasi (Kardinalitas) | Relasi & Foreign Key | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `cabangs` $\leftrightarrow$ `users` | **One-to-Many (1:N)** *(opsional)* | `users.cabang_id` $\rightarrow$ `cabangs.id` | 1 cabang memiliki banyak karyawan; `null` untuk `Owner` & `Admin Pusat`. |
+| `jenis_providers` & `jenis_vouchers` $\leftrightarrow$ `vouchers` | **One-to-Many (1:N)** | `vouchers.provider_id` $\rightarrow$ `jenis_providers.id`, `vouchers.jenis_voucher_id` $\rightarrow$ `jenis_vouchers.id` | 1 provider / jenis voucher memiliki banyak produk voucher. |
+| `vouchers` $\leftrightarrow$ `stok_pusat` | **One-to-One (1:1)** | `stok_pusat.voucher_id` $\rightarrow$ `vouchers.id` *(unique)* | 1 voucher memiliki tepat 1 catatan stok di gudang pusat. |
+| `cabangs` & `vouchers` $\leftrightarrow$ `stok_cabangs` | **One-to-Many (1:N)** *(relasi Many-to-Many via pivot stok)* | `stok_cabangs.cabang_id` $\rightarrow$ `cabangs.id`, `stok_cabangs.voucher_id` $\rightarrow$ `vouchers.id` | 1 cabang & 1 voucher memiliki banyak kombinasi stok cabang. |
+| `pemasoks` & `users` $\leftrightarrow$ `pembelians` | **One-to-Many (1:N)** | `pembelians.pemasok_id` $\rightarrow$ `pemasoks.id`, `pembelians.user_id` $\rightarrow$ `users.id` | 1 pemasok / 1 petugas mencatat banyak transaksi **Barang Masuk**. |
+| `pembelians` $\leftrightarrow$ `pembelian_details` | **One-to-Many (1:N)** | `pembelian_details.pembelian_id` $\rightarrow$ `pembelians.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 faktur barang masuk terdiri dari banyak item voucher. |
+| `cabangs` & `users` $\leftrightarrow$ `distribusis` | **One-to-Many (1:N)** | `distribusis.cabang_id` $\rightarrow$ `cabangs.id`, `diajukan_oleh` & `disetujui_oleh` $\rightarrow$ `users.id` | 1 cabang / petugas memiliki banyak pengajuan distribusi stok. |
+| `distribusis` $\leftrightarrow$ `distribusi_details` | **One-to-Many (1:N)** | `distribusi_details.distribusi_id` $\rightarrow$ `distribusis.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 pengajuan distribusi berisi banyak item voucher. |
+| `cabangs` & `users` $\leftrightarrow$ `penjualans` | **One-to-Many (1:N)** | `penjualans.cabang_id` $\rightarrow$ `cabangs.id` *(nullable)*, `penjualans.user_id` $\rightarrow$ `users.id` | 1 cabang / petugas mencatat banyak transaksi **Barang Keluar** tanpa pembayaran. |
+| `penjualans` $\leftrightarrow$ `penjualan_details` | **One-to-Many (1:N)** | `penjualan_details.penjualan_id` $\rightarrow$ `penjualans.id`, `voucher_id` $\rightarrow$ `vouchers.id` | 1 struk barang keluar berisi banyak item voucher; sumber histori peramalan SES. |
+| `users` & `cabangs` $\leftrightarrow$ `activity_logs`, `notification_reads` | **One-to-Many (1:N)** | `user_id` $\rightarrow$ `users.id`, `cabang_id` $\rightarrow$ `cabangs.id` | 1 pengguna memiliki banyak catatan log aktivitas dan status notifikasi terbaca. |
 
 ---
 
