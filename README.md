@@ -663,6 +663,57 @@ classDiagram
 
 ---
 
+## 🏛️ Arsitektur Sistem (System Architecture Diagram)
+
+Aplikasi dibangun di atas arsitektur **Laravel 12 Monolith Berlapis (Layered MVC + Service Layer)** dengan pemisahan peran berbasis `users.role`:
+
+```mermaid
+flowchart TB
+    subgraph Client["🖥️ Client & Presentation Layer"]
+        Browser["Browser Pengguna (Owner, Admin Pusat, Karyawan Cabang)"]
+        Blade["Blade Templates + Vite (Bootstrap 5, Chart.js, Select2)"]
+        Composers["View Composers (SidebarComposer & NotificationComposer)"]
+    end
+
+    subgraph Routing["🛡️ Routing & Middleware Layer"]
+        WebRoutes["routes/web.php"]
+        AuthMW["Middleware auth & CheckRole (role:Owner)"]
+    end
+
+    subgraph App["⚙️ Application & Service Layer"]
+        Controllers["HTTP Controllers (Dashboard, Master, Pembelian, Distribusi, Penjualan, Peramalan, Laporan, Pengguna)"]
+        ForecastSvc["ForecastingService (SES, Auto Alpha, MAPE, Safety Stock & ROP)"]
+        NotifSvc["NotificationService & ActivityLogger"]
+        ExportLib["Document Exporters (DomPDF, PhpSpreadsheet, PHPWord)"]
+    end
+
+    subgraph Data["🗄️ Data & Infrastructure Layer"]
+        Models["Eloquent Models (16 Domain Models)"]
+        MySQL[("MySQL 8.0 (Data, Session, Cache, Queue)")]
+        Storage[("Public Storage (Bukti Struk Pembelian)")]
+    end
+
+    Browser -->|HTTP/HTTPS Request| WebRoutes
+    WebRoutes --> AuthMW
+    AuthMW --> Controllers
+    Controllers --> Blade
+    Composers --> Blade
+    Blade -->|HTML + Assets| Browser
+
+    Controllers --> ForecastSvc
+    Controllers --> NotifSvc
+    Controllers --> ExportLib
+    Controllers --> Models
+    Controllers --> Storage
+
+    ForecastSvc --> Models
+    NotifSvc --> Models
+    Composers --> NotifSvc
+    Models -->|PDO / SQL| MySQL
+```
+
+---
+
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
