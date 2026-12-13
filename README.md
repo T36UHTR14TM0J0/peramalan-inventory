@@ -267,7 +267,7 @@ Jika Anda memiliki Docker & Docker Compose:
 
 Project ini memiliki cakupan pengujian fitur yang lengkap menggunakan **Pest 3**:
 ```bash
-# Jalankan seluruh test suite (60 Feature & Unit Tests)
+# Jalankan seluruh test suite (61 Feature & Unit Tests)
 composer test
 
 # Atau jalankan langsung dengan artisan test
@@ -276,6 +276,26 @@ php artisan test
 # Atau jalankan khusus pengujian modul peramalan
 php artisan test --filter=PeramalanTest
 ```
+
+### 📋 Tabel Pengujian Black-Box (Referensi Bab 4)
+
+Ringkasan skenario pengujian fungsional sistem berdasarkan *automated test suite* (`61 passed`):
+
+| No | Modul / Fitur | Skenario Uji | Masukan (Input) | Hasil yang Diharapkan | Status |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | **Autentikasi** | Login menggunakan Email / No. Karyawan & Captcha valid | `login`, `password`, `captcha` sesuai SVG | Pengguna masuk dan diarahkan ke Dashboard sesuai role | ✅ Valid |
+| 2 | **Autentikasi** | Login dengan Captcha salah atau input kosong | `captcha` salah / field kosong | Login ditolak dan pesan error tampil di bawah input | ✅ Valid |
+| 3 | **RBAC & Menu** | Pembatasan akses rute & menu per role (`Owner`, `Admin Pusat`, `Karyawan Cabang`) | Akses rute terlarang (misal Cabang ke `/peramalan`, `/cabang`, `/pengguna`) | Akses ditolak (`403 Forbidden`) dan menu tersembunyi di sidebar | ✅ Valid |
+| 4 | **Master Data** | Tambah/edit Voucher, Cabang, Provider, Jenis, Pemasok & cek relasi hapus | Data master valid / hapus cabang yang memiliki karyawan | Data valid tersimpan; hapus cabang berelasi ditolak | ✅ Valid |
+| 5 | **Barang Masuk** | Catat pembelian dari pemasok ke gudang pusat | `pemasok_id`, item voucher, `jumlah > 0`, `harga_beli` | Transaksi tersimpan, `stok_pusat` bertambah & `harga_modal` terupdate | ✅ Valid |
+| 6 | **Distribusi Stok** | Pengajuan cabang dengan jumlah `0` atau melebihi batas 80% stok pusat | `jumlah_diminta = 0` atau sisa pusat `< 20%` | Pengajuan ditolak validasi / sistem dengan pesan sisa maksimal | ✅ Valid |
+| 7 | **Distribusi Stok** | Siklus lengkap pengajuan, kirim DO pusat, dan terima fisik cabang | Pengajuan valid $\rightarrow$ Kirim pusat $\rightarrow$ Terima fisik cabang | `stok_pusat` terpotong saat kirim & `stok_cabang` bertambah saat terima | ✅ Valid |
+| 8 | **Barang Keluar** | Catat barang keluar dengan `jumlah = 0` | `items[0][jumlah] = 0` | Ditolak validasi form & server (`items.0.jumlah`), stok tidak terpotong | ✅ Valid |
+| 9 | **Barang Keluar** | Catat barang keluar valid (Pusat / Cabang) & cetak struk | Voucher valid, `jumlah >= 1`, stok mencukupi | Stok lokasi terpotong, struk tampil, akses cabang lain ditolak (`403`) | ✅ Valid |
+| 10 | **Peramalan SES** | Perhitungan SES (Auto & Manual $\alpha$), MAPE, ROP & fallback data kosong | `voucher_id`, `alpha_mode`, `alpha`, `lead_time` | Nilai $F_{t+1}$, MAPE, kategori Lewis (1982), Safety Stock & ROP akurat | ✅ Valid |
+| 11 | **Dashboard** | Grafik, metrik operasional & filter global per role | Filter bulan, tahun, lokasi/cabang | Grafik & KPI terfilter akurat; warna chart mengikuti master provider | ✅ Valid |
+| 12 | **Laporan & Ekspor** | Pratinjau laporan & ekspor PDF, Excel, Word | Filter jenis laporan, tanggal, lokasi | Dokumen `.pdf`, `.xlsx`, `.docx` berhasil diunduh | ✅ Valid |
+| 13 | **Notifikasi & Log** | Notifikasi pengajuan distribusi & audit trail aktivitas pengguna | Pengajuan baru, tandai dibaca, aksi CRUD/login | Notifikasi muncul & hilang setelah dibaca; log aktivitas tercatat (WIB) | ✅ Valid |
 
 ---
 
