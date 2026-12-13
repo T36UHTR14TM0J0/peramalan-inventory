@@ -25,6 +25,7 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
   - [⏱️ Sequence Diagram (Urutan Interaksi Lengkap)](#sequence-diagram)
   - [🔄 State Diagram (Siklus Status Distribusi & Stok)](#state-diagram)
   - [🚀 Deployment Diagram (Infrastruktur & Runtime)](#deployment-diagram)
+  - [🖼️ Dokumentasi Halaman (Screenshots)](#dokumentasi-halaman)
 - **Pengembangan & Lisensi**
   - [📂 Struktur Direktori Utama](#struktur-direktori)
   - [🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)](#panduan-crud)
@@ -1269,6 +1270,32 @@ flowchart LR
     LaravelApp -->|Read / Write File| PublicStorage
     LaravelApp -->|PDO MySQL TCP:3306| MySQLDB
 ```
+
+---
+
+<a id="dokumentasi-halaman"></a>
+## 🖼️ Dokumentasi Halaman (Screenshots)
+
+Seluruh aset gambar antarmuka disimpan di folder [`docs/screenshots/`](docs/screenshots/).
+
+### 1. Halaman Login (`/login`)
+
+Menampilkan formulir masuk menggunakan **Email atau Nomor Karyawan**, **Password**, dan **Kode Keamanan (CAPTCHA)** berbasis SVG.
+
+![Halaman Login Wijaya Inventory](docs/screenshots/login.png)
+
+### 2. Daftar Screenshot Halaman Terautentikasi
+
+Halaman-halaman berikut memerlukan sesi login (melewati CAPTCHA secara manual di browser). Anda dapat menyimpan hasil tangkapan layar ke folder `docs/screenshots/` dengan penamaan berikut lalu menyematkannya di sini:
+
+| Halaman | Rute | Nama File yang Disarankan |
+| :--- | :--- | :--- |
+| **Dashboard Terpadu** | `/Admin` / `/dashboard` | `docs/screenshots/dashboard.png` |
+| **Peramalan Stok (SES, MAPE & ROP)** | `/peramalan` | `docs/screenshots/peramalan.png` |
+| **Barang Masuk (Pembelian Pusat)** | `/pembelian` | `docs/screenshots/barang-masuk.png` |
+| **Distribusi Stok** | `/distribusi` | `docs/screenshots/distribusi.png` |
+| **Barang Keluar & Struk** | `/penjualan/tambah` | `docs/screenshots/barang-keluar.png` |
+| **Laporan & Ekspor** | `/laporan` | `docs/screenshots/laporan.png` |
 
 ---
 
