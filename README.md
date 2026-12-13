@@ -422,6 +422,247 @@ Berikut penjelasan hubungan antar-tabel di database dengan bahasa sederhana:
 
 ---
 
+## 🎯 Use Case Diagram (Aktor & Hak Akses)
+
+Diagram berikut menggambarkan interaksi tiga aktor utama (**Owner**, **Admin Pusat**, dan **Karyawan Cabang**) terhadap fitur sistem sesuai pembatasan hak akses (`hasRole()` dan middleware `role:Owner`):
+
+```mermaid
+flowchart LR
+    Owner(["👤 Owner"])
+    Admin(["👤 Admin Pusat"])
+    Cabang(["👤 Karyawan Cabang"])
+
+    subgraph Sistem["Sistem Wijaya Inventory"]
+        UC_Auth(["Login / Logout + Captcha"])
+        UC_Dash(["Dashboard Terpadu & Grafik"])
+        UC_MasterView(["Lihat Master Data & Stok"])
+        UC_MasterCRUD(["Kelola Master Data (Voucher, Cabang, Provider, Jenis, Pemasok)"])
+        UC_Masuk(["Catat Barang Masuk (Pembelian Pusat)"])
+        UC_Keluar(["Catat Barang Keluar & Cetak Struk"])
+        UC_DistAjukan(["Ajukan & Terima Distribusi Stok"])
+        UC_DistKirim(["Konfirmasi & Kirim Distribusi Stok"])
+        UC_Peramalan(["Analisis Peramalan SES, MAPE & ROP"])
+        UC_Laporan(["Laporan & Ekspor (PDF, Excel, Word)"])
+        UC_Admin(["Manajemen Pengguna & Log Aktivitas"])
+    end
+
+    Owner --> UC_Auth
+    Owner --> UC_Dash
+    Owner --> UC_MasterView
+    Owner --> UC_Peramalan
+    Owner --> UC_Laporan
+    Owner --> UC_Admin
+
+    Admin --> UC_Auth
+    Admin --> UC_Dash
+    Admin --> UC_MasterCRUD
+    Admin --> UC_Masuk
+    Admin --> UC_Keluar
+    Admin --> UC_DistKirim
+    Admin --> UC_Peramalan
+    Admin --> UC_Laporan
+
+    Cabang --> UC_Auth
+    Cabang --> UC_Dash
+    Cabang --> UC_MasterView
+    Cabang --> UC_DistAjukan
+    Cabang --> UC_Keluar
+    Cabang --> UC_Laporan
+```
+
+### Ringkasan Matriks Use Case per Peran
+
+| Modul / Use Case | Owner | Admin Pusat | Karyawan Cabang |
+| :--- | :---: | :---: | :---: |
+| Autentikasi (Login, Captcha, Logout) | ✅ | ✅ | ✅ |
+| Dashboard Terpadu & Notifikasi Topbar | ✅ | ✅ | ✅ *(Cabang)* |
+| Master Data (Voucher, Provider, Jenis) | Lihat | Kelola (CRUD) | Lihat *(View-Only)* |
+| Master Cabang & Pemasok | Lihat | Kelola (CRUD) | ❌ |
+| Stok Gudang Pusat & Barang Masuk | Lihat | Kelola & Input | ❌ |
+| Stok Cabang & Barang Keluar | Lihat | Kelola & Input | Lihat & Input *(Cabang)* |
+| Distribusi Stok | Lihat | Konfirmasi & Kirim | Ajukan & Terima Fisik |
+| Peramalan Kebutuhan Stok (SES & ROP) | ✅ | ✅ | ❌ |
+| Laporan Operasional & Ekspor (PDF/Excel/Word) | ✅ | ✅ | ✅ *(Cabang)* |
+| Manajemen Pengguna & Log Aktivitas | ✅ | ❌ | ❌ |
+
+---
+
+## 🏗️ Class Diagram (Model Domain & Layanan Inti)
+
+Diagram kelas berikut memetakan seluruh model Eloquent pada `app/Models/` beserta layanan inti (`ForecastingService` dan `ActivityLogger`):
+
+```mermaid
+classDiagram
+    class User {
+        +int id
+        +string no_karyawan
+        +string name
+        +string email
+        +string role
+        +int cabang_id
+        +hasRole(roles) bool
+    }
+
+    class Cabang {
+        +int id
+        +string nama_cabang
+        +string no_telepon
+        +string alamat_jalan
+    }
+
+    class JenisProvider {
+        +int id
+        +string nama_provider
+        +string warna
+    }
+
+    class JenisVoucher {
+        +int id
+        +string nama_jenis
+    }
+
+    class Voucher {
+        +int id
+        +string nama_voucher
+        +int provider_id
+        +int jenis_voucher_id
+        +int harga_modal
+        +int harga_jual
+    }
+
+    class Pemasok {
+        +int id
+        +string nama_pemasok
+        +string no_telepon
+    }
+
+    class StokPusat {
+        +int id
+        +int voucher_id
+        +int stok
+    }
+
+    class StokCabang {
+        +int id
+        +int cabang_id
+        +int voucher_id
+        +int stok
+    }
+
+    class Pembelian {
+        +int id
+        +string kode_pembelian
+        +datetime tanggal_pembelian
+        +int pemasok_id
+        +int user_id
+        +int total_pembelian
+    }
+
+    class PembelianDetail {
+        +int id
+        +int pembelian_id
+        +int voucher_id
+        +int jumlah
+        +int harga_beli
+        +int subtotal
+    }
+
+    class Distribusi {
+        +int id
+        +string kode_distribusi
+        +int cabang_id
+        +int diajukan_oleh
+        +int disetujui_oleh
+        +string status_pengajuan
+        +string status_penerimaan
+    }
+
+    class DistribusiDetail {
+        +int id
+        +int distribusi_id
+        +int voucher_id
+        +int jumlah_diminta
+        +int jumlah_dikirim
+        +int jumlah_diterima
+    }
+
+    class Penjualan {
+        +int id
+        +string kode_penjualan
+        +datetime tanggal_penjualan
+        +string tipe_penjualan
+        +int cabang_id
+        +int user_id
+        +int total_penjualan
+    }
+
+    class PenjualanDetail {
+        +int id
+        +int penjualan_id
+        +int voucher_id
+        +int jumlah
+        +int harga_jual
+        +int subtotal
+    }
+
+    class ActivityLog {
+        +int id
+        +int user_id
+        +int cabang_id
+        +string modul
+        +string aksi
+        +string deskripsi
+    }
+
+    class NotificationRead {
+        +int id
+        +int user_id
+        +string notification_key
+        +datetime read_at
+    }
+
+    class ForecastingService {
+        +analyze(voucherId, cabangId, alpha, alphaMode, leadTimeDays) array
+    }
+
+    class ActivityLogger {
+        +log(modul, aksi, deskripsi, perubahan) void
+    }
+
+    Cabang "1" --> "*" User : penugasan
+    Cabang "1" --> "*" StokCabang : memiliki
+    Cabang "1" --> "*" Distribusi : tujuan
+    Cabang "1" --> "*" Penjualan : transaksi
+    Cabang "1" --> "*" ActivityLog : konteks
+
+    User "1" --> "*" Pembelian : mencatat
+    User "1" --> "*" Penjualan : mencatat
+    User "1" --> "*" Distribusi : mengajukan/menyetujui
+    User "1" --> "*" ActivityLog : pelaku
+    User "1" --> "*" NotificationRead : membaca
+
+    JenisProvider "1" --> "*" Voucher : kategori
+    JenisVoucher "1" --> "*" Voucher : jenis
+
+    Voucher "1" --> "0..1" StokPusat : stok pusat
+    Voucher "1" --> "*" StokCabang : stok cabang
+    Voucher "1" --> "*" PembelianDetail : item masuk
+    Voucher "1" --> "*" DistribusiDetail : item distribusi
+    Voucher "1" --> "*" PenjualanDetail : item keluar
+
+    Pemasok "1" --> "*" Pembelian : memasok
+    Pembelian "1" *-- "*" PembelianDetail : rincian
+    Distribusi "1" *-- "*" DistribusiDetail : rincian
+    Penjualan "1" *-- "*" PenjualanDetail : rincian
+
+    ForecastingService ..> PenjualanDetail : membaca histori
+    ForecastingService ..> StokPusat : cek stok
+    ForecastingService ..> StokCabang : cek stok
+    ActivityLogger ..> ActivityLog : menyimpan
+```
+
+---
+
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
