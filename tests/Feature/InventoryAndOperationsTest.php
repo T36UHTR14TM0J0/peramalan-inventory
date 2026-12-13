@@ -314,3 +314,32 @@ test('cetak struk penjualan menampilkan format standar POS dan membatasi akses c
     $this->actingAs($karyawan)->get(route('penjualan.struk', $penjualanPusat->id))
         ->assertForbidden();
 });
+
+test('pencatatan barang keluar menolak item dengan jumlah nol pada validasi server dan menyediakan validasi form', function () {
+    $this->withoutVite();
+
+    $admin = User::where('email', 'admin@wijaya.test')->first();
+    $voucher = Voucher::first();
+
+    StokPusat::updateOrCreate(['voucher_id' => $voucher->id], ['stok' => 25]);
+    $jumlahPenjualanSebelum = Penjualan::count();
+
+    $this->actingAs($admin)->get(route('penjualan.create'))
+        ->assertOk()
+        ->assertSee('Jumlah barang keluar tidak boleh 0 atau kurang dari 1 unit.');
+
+    $response = $this->actingAs($admin)->post(route('penjualan.store'), [
+        'tanggal_penjualan' => now()->toDateTimeString(),
+        'items' => [
+            [
+                'voucher_id' => $voucher->id,
+                'jumlah' => 0,
+                'harga_jual' => 50000,
+            ],
+        ],
+    ]);
+
+    $response->assertSessionHasErrors('items.0.jumlah');
+    expect(Penjualan::count())->toBe($jumlahPenjualanSebelum);
+    expect(StokPusat::where('voucher_id', $voucher->id)->first()->stok)->toBe(25);
+});

@@ -22,7 +22,7 @@ class PeramalanController extends Controller
      */
     public function index(Request $request)
     {
-        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
+        if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat modul peramalan.');
         }
 

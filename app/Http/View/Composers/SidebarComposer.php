@@ -53,7 +53,9 @@ class SidebarComposer
         $transaksiChildren[] = $this->makeMenu('Barang Keluar', 'penjualan.index', 'bi-box-arrow-up-right');
         $items[] = $this->makeMenu('Transaksi', null, 'bi-cash-coin', $transaksiChildren);
 
-        $items[] = $this->makeMenu('Peramalan', 'peramalan.index', 'bi-graph-up-arrow');
+        if ($role === 'Admin Pusat' || $role === 'Owner') {
+            $items[] = $this->makeMenu('Peramalan', 'peramalan.index', 'bi-graph-up-arrow');
+        }
         $items[] = $this->makeMenu('Laporan & Audit', 'laporan.index', 'bi-file-earmark-bar-graph');
 
         if ($role === 'Owner') {

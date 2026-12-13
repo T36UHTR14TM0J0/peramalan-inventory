@@ -201,6 +201,17 @@
     <form method="POST" action="{{ route('penjualan.store') }}" id="penjualanCreateForm" novalidate>
         @csrf
 
+        @if($errors->any())
+            <div class="alert alert-danger border-0 shadow-sm mb-3" style="border-radius: 10px; font-size: 13px;">
+                <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Periksa kembali isian barang keluar:</div>
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-3 g-lg-4 align-items-start">
             <!-- KOLOM KIRI: INFORMASI & KERANJANG ITEM -->
             <div class="col-lg-8">
@@ -512,7 +523,44 @@
     }
 
     document.getElementById('penjualanCreateForm')?.addEventListener('submit', function (e) {
+        const rows = this.querySelectorAll('.sale-row');
+        if (rows.length === 0) {
+            e.preventDefault();
+            window.showAlert('Minimal harus menambahkan satu item barang keluar.', 'Peringatan Pencatatan', 'warning');
+            return;
+        }
+
+        for (const row of rows) {
+            const voucherSelect = row.querySelector('select[name*="[voucher_id]"]');
+            const qtyInput = row.querySelector('input[name*="[jumlah]"]');
+            const priceInput = row.querySelector('input[name*="[harga_jual]"]');
+
+            if (!voucherSelect || !voucherSelect.value) {
+                e.preventDefault();
+                window.showAlert('Silakan pilih produk voucher terlebih dahulu pada semua baris.', 'Peringatan Pencatatan', 'warning');
+                return;
+            }
+
+            const qty = parseInt(qtyInput?.value ?? '', 10);
+            if (!qtyInput || isNaN(qty) || qty < 1) {
+                e.preventDefault();
+                qtyInput?.focus();
+                window.showAlert('Jumlah barang keluar tidak boleh 0 atau kurang dari 1 unit.', 'Peringatan Pencatatan', 'warning');
+                return;
+            }
+
+            const price = parseInt(priceInput?.value ?? '', 10);
+            if (!priceInput || isNaN(price) || price < 0) {
+                e.preventDefault();
+                priceInput?.focus();
+                window.showAlert('Harga barang keluar tidak valid.', 'Peringatan Pencatatan', 'warning');
+                return;
+            }
+        }
+
         if (!this.checkValidity()) {
+            e.preventDefault();
+            this.reportValidity();
             return;
         }
 

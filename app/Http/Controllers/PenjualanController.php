@@ -103,6 +103,10 @@ class PenjualanController extends Controller
             'items.*.harga_jual' => 'required|integer|min:0',
         ], [
             'items.required' => 'Minimal harus menambahkan satu voucher untuk barang keluar.',
+            'items.*.voucher_id.required' => 'Produk voucher wajib dipilih.',
+            'items.*.jumlah.required' => 'Jumlah barang keluar wajib diisi.',
+            'items.*.jumlah.integer' => 'Jumlah barang keluar harus berupa angka bulat.',
+            'items.*.jumlah.min' => 'Jumlah barang keluar tidak boleh 0 atau kurang dari 1 unit.',
         ]);
 
         return DB::transaction(function () use ($validated, $user, $isPusat) {

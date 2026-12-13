@@ -37,9 +37,10 @@ test('sidebar composer menyertakan menu sesuai role karyawan cabang', function (
     expect($voucherMenu)->not->toBeNull()
         ->and($voucherMenu->route_name)->toBe('voucher.index');
 
-    // Karyawan Cabang tidak boleh melihat menu Cabang atau Pengaturan Sistem
+    // Karyawan Cabang tidak boleh melihat menu Cabang, Peramalan, atau Pengaturan Sistem
     $cabangMenu = $masterData->children->firstWhere('nama_menu', 'Data Cabang');
     expect($cabangMenu)->toBeNull()
+        ->and($menus->firstWhere('nama_menu', 'Peramalan'))->toBeNull()
         ->and($menus->firstWhere('nama_menu', 'Pengaturan Sistem'))->toBeNull();
 });
 
@@ -73,6 +74,7 @@ test('pembatasan akses if else pada rute operasional dan manajerial', function (
     $this->actingAs($karyawan)->get(route('provider.create'))->assertStatus(403);
     $this->actingAs($karyawan)->get(route('stok-pusat.index'))->assertStatus(403);
     $this->actingAs($karyawan)->get(route('pembelian.index'))->assertStatus(403);
+    $this->actingAs($karyawan)->get(route('peramalan.index'))->assertStatus(403);
     $this->actingAs($karyawan)->get('/pengguna')->assertStatus(403);
 
     // Rute yang diizinkan bagi Karyawan Cabang
@@ -81,7 +83,6 @@ test('pembatasan akses if else pada rute operasional dan manajerial', function (
     $this->actingAs($karyawan)->get(route('stok-cabang.index'))->assertStatus(200);
     $this->actingAs($karyawan)->get(route('distribusi.index'))->assertStatus(200);
     $this->actingAs($karyawan)->get(route('penjualan.index'))->assertStatus(200);
-    $this->actingAs($karyawan)->get(route('peramalan.index'))->assertStatus(200);
     $this->actingAs($karyawan)->get(route('laporan.index'))->assertStatus(200);
 });
 
