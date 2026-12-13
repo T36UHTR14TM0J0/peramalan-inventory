@@ -6,6 +6,31 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
 
 ---
 
+## 📑 Daftar Isi
+
+- **Gambaran Umum & Instalasi**
+  - [🚀 Fitur Utama Sistem](#fitur-utama)
+  - [🛠️ Prasyarat Sistem (Prerequisites)](#prasyarat-sistem)
+  - [💻 Panduan Instalasi Lokal (Step-by-Step)](#instalasi-lokal)
+  - [🔄 Cara Update Aplikasi di Lokal](#update-aplikasi)
+  - [👤 Akun Pengguna Demo (Default Credentials)](#akun-demo)
+  - [🐳 Alternatif: Menjalankan Menggunakan Docker (FrankenPHP)](#docker)
+  - [🧪 Menjalankan Pengujian Otomatis (Testing Suite)](#pengujian)
+- **Desain, Arsitektur & Diagram Sistem**
+  - [🗄️ Struktur Database & ERD](#erd)
+  - [🎯 Use Case Diagram & Tabel Skenario](#use-case)
+  - [🏗️ Class Diagram (Model Domain & Layanan Inti)](#class-diagram)
+  - [🏛️ Arsitektur Sistem (System Architecture Diagram)](#arsitektur-sistem)
+  - [🔀 Activity Diagram (Alur Aktivitas Lengkap)](#activity-diagram)
+  - [⏱️ Sequence Diagram (Urutan Interaksi Lengkap)](#sequence-diagram)
+- **Pengembangan & Lisensi**
+  - [📂 Struktur Direktori Utama](#struktur-direktori)
+  - [🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)](#panduan-crud)
+  - [📄 Lisensi](#lisensi)
+
+---
+
+<a id="fitur-utama"></a>
 ## 🚀 Fitur Utama Sistem
 
 1. **Dashboard Operasional & Eksekutif**:
@@ -37,6 +62,7 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
 
 ---
 
+<a id="prasyarat-sistem"></a>
 ## 🛠️ Prasyarat Sistem (Prerequisites)
 
 Sebelum memulai instalasi di komputer lokal Anda, pastikan telah terpasang:
@@ -50,6 +76,7 @@ Sebelum memulai instalasi di komputer lokal Anda, pastikan telah terpasang:
 
 ---
 
+<a id="instalasi-lokal"></a>
 ## 💻 Panduan Instalasi Lokal (Step-by-Step)
 
 ### 1. Clone Repository
@@ -171,6 +198,7 @@ Buka browser dan akses aplikasi pada URL:
 
 ---
 
+<a id="update-aplikasi"></a>
 ## 🔄 Cara Update Aplikasi di Lokal (Jika Sudah Pernah Install)
 
 Jika Anda sudah pernah meng-clone repository ini dan ingin memperbarui ke versi terbaru:
@@ -201,6 +229,7 @@ Jika Anda sudah pernah meng-clone repository ini dan ingin memperbarui ke versi 
 
 ---
 
+<a id="akun-demo"></a>
 ## 👤 Akun Pengguna Demo (Default Credentials)
 
 Setelah proses seeding selesai, Anda dapat login menggunakan salah satu akun berikut:
@@ -213,6 +242,7 @@ Setelah proses seeding selesai, Anda dapat login menggunakan salah satu akun ber
 
 ---
 
+<a id="docker"></a>
 ## 🐳 Alternatif: Menjalankan Menggunakan Docker (FrankenPHP)
 
 Jika Anda memiliki Docker & Docker Compose:
@@ -229,6 +259,7 @@ Jika Anda memiliki Docker & Docker Compose:
 
 ---
 
+<a id="pengujian"></a>
 ## 🧪 Menjalankan Pengujian Otomatis (Testing Suite)
 
 Project ini memiliki cakupan pengujian fitur yang lengkap menggunakan **Pest 3**:
@@ -245,6 +276,7 @@ php artisan test --filter=PeramalanTest
 
 ---
 
+<a id="erd"></a>
 ## 🗄️ Struktur Database & ERD (Entity Relationship Diagram)
 
 Skema database sudah dinormalisasi (tabel `roles`, `permissions`, dan `menus` dihapus; peran pengguna disimpan langsung di kolom `users.role`, dan kolom pembayaran pada `penjualans` telah dihapus).
@@ -422,6 +454,7 @@ Berikut penjelasan hubungan antar-tabel di database dengan bahasa sederhana:
 
 ---
 
+<a id="use-case"></a>
 ## 🎯 Use Case Diagram (Aktor & Hak Akses)
 
 Diagram berikut menggambarkan interaksi tiga aktor utama (**Owner**, **Admin Pusat**, dan **Karyawan Cabang**) terhadap fitur sistem sesuai pembatasan hak akses (`hasRole()` dan middleware `role:Owner`):
@@ -579,6 +612,7 @@ flowchart LR
 
 ---
 
+<a id="class-diagram"></a>
 ## 🏗️ Class Diagram (Model Domain & Layanan Inti)
 
 Diagram kelas berikut memetakan seluruh model Eloquent pada `app/Models/` beserta layanan inti (`ForecastingService` dan `ActivityLogger`):
@@ -755,6 +789,7 @@ classDiagram
 
 ---
 
+<a id="arsitektur-sistem"></a>
 ## 🏛️ Arsitektur Sistem (System Architecture Diagram)
 
 Aplikasi dibangun di atas arsitektur **Laravel 12 Monolith Berlapis (Layered MVC + Service Layer)** dengan pemisahan peran berbasis `users.role`:
@@ -806,6 +841,7 @@ flowchart TB
 
 ---
 
+<a id="activity-diagram"></a>
 ## 🔀 Activity Diagram (Alur Aktivitas Lengkap Sistem)
 
 Berikut rangkaian **Activity Diagram** lengkap yang menggambarkan alur aktivitas utama di dalam sistem **Wijaya Inventory**:
@@ -975,6 +1011,7 @@ flowchart TD
 
 ---
 
+<a id="sequence-diagram"></a>
 ## ⏱️ Sequence Diagram (Urutan Interaksi Lengkap Sistem)
 
 Berikut rangkaian **Sequence Diagram** lengkap yang menggambarkan urutan pertukaran pesan antar aktor, controller, service, dan model database pada seluruh alur utama sistem:
@@ -1172,6 +1209,7 @@ sequenceDiagram
 
 ---
 
+<a id="struktur-direktori"></a>
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
@@ -1183,6 +1221,7 @@ sequenceDiagram
 
 ---
 
+<a id="panduan-crud"></a>
 ## 🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)
 
 Karena sistem menggunakan pembatasan hak akses langsung (`if / else` melalui `hasRole()`) dan menu sidebar di [`SidebarComposer.php`](app/Http/View/Composers/SidebarComposer.php), penambahan menu dan fitur **CRUD lengkap** (*Create, Read, Update, Delete*) mengikuti **5 langkah berikut** (contoh fitur **Promo**):
@@ -1483,6 +1522,7 @@ Untuk `edit.blade.php`, gunakan struktur form yang sama dengan mengganti `action
 
 ---
 
+<a id="lisensi"></a>
 ## 📄 Lisensi
 
 Aplikasi ini dikembangkan untuk kebutuhan operasional internal Wijaya Inventory dan dilisensikan di bawah lisensi [MIT](LICENSE).
