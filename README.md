@@ -714,6 +714,107 @@ flowchart TB
 
 ---
 
+## 🔀 Activity Diagram (Alur Aktivitas Lengkap Sistem)
+
+Berikut rangkaian **Activity Diagram** lengkap yang menggambarkan alur aktivitas utama di dalam sistem **Wijaya Inventory**:
+
+### 1. Activity Diagram Autentikasi & Akses Portal
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenLogin["Buka Halaman Login"]
+    OpenLogin --> InputCreds["Input Email / No. Karyawan, Password & Captcha"]
+    InputCreds --> CheckValid{"Validasi Input & Captcha Cocok?"}
+    CheckValid -- Tidak --> ShowErr["Tampilkan Pesan Error & Refresh Captcha"]
+    ShowErr --> InputCreds
+    CheckValid -- Ya --> CheckAuth{"Kredensial Valid?"}
+    CheckAuth -- Tidak --> ShowAuthErr["Tampilkan Error Kredensial"]
+    ShowAuthErr --> InputCreds
+    CheckAuth -- Ya --> LoadMenu["Muat Menu Sidebar Sesuai Role (SidebarComposer)"]
+    LoadMenu --> Dashboard["Masuk Dashboard Terpadu"]
+    Dashboard --> End((Selesai))
+```
+
+### 2. Activity Diagram Barang Masuk (Pengadaan Gudang Pusat)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenForm["Admin Pusat Buka Form Barang Masuk"]
+    OpenForm --> InputData["Pilih Pemasok, Tanggal, Item Voucher, Qty >= 1 & Harga Beli (+ Opsional Bukti Struk)"]
+    InputData --> Validate{"Data & Qty Valid (>= 1)?"}
+    Validate -- Tidak --> ErrVal["Tampilkan Peringatan Validasi"]
+    ErrVal --> InputData
+    Validate -- Ya --> Confirm["Konfirmasi Simpan Barang Masuk"]
+    Confirm --> SaveDB["Simpan Header Pembelian & Detail Item"]
+    SaveDB --> AddStock["Tambah Stok Gudang Pusat (stok_pusat) & Perbarui Harga Modal Voucher"]
+    AddStock --> LogAct["Catat Audit Trail (ActivityLogger)"]
+    LogAct --> End((Selesai))
+```
+
+### 3. Activity Diagram Distribusi Stok (Cabang ↔ Pusat)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> CabangReq["Karyawan Cabang Buka Form Pengajuan Distribusi"]
+    CabangReq --> InputItems["Pilih Voucher & Isi Jumlah Diminta (Qty >= 1)"]
+    InputItems --> ValQty{"Qty >= 1 & Voucher Terpilih?"}
+    ValQty -- Tidak --> WarnQty["Tampilkan Peringatan Validasi Form"]
+    WarnQty --> InputItems
+    ValQty -- Ya --> CheckPusat{"Stok Pusat > 0 & Sisa Setelah Kirim >= 20%?"}
+    CheckPusat -- Tidak --> RejectSys["Tolak Pengajuan Otomatis & Tampilkan Sisa Stok Maksimal"]
+    RejectSys --> InputItems
+    CheckPusat -- Ya --> AutoConf["Simpan Distribusi (Status: Dikonfirmasi)"]
+    AutoConf --> NotifPusat["Kirim Notifikasi ke Admin Pusat"]
+    NotifPusat --> PusatKirim["Admin Pusat Klik Kirim Barang Fisik"]
+    PusatKirim --> CutPusat["Potong Stok Gudang Pusat & Catat Waktu Kirim (WIB)"]
+    CutPusat --> CabangTerima["Karyawan Cabang Input Jumlah Diterima (<= Jumlah Dikirim)"]
+    CabangTerima --> AddCabang["Tambah Stok Cabang (stok_cabang) & Ubah Status: Sudah Diterima"]
+    AddCabang --> LogDist["Catat Audit Trail (ActivityLogger)"]
+    LogDist --> End((Selesai))
+```
+
+### 4. Activity Diagram Barang Keluar (Pusat & Cabang)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenBK["Admin Pusat / Karyawan Cabang Buka Form Barang Keluar"]
+    OpenBK --> InputBK["Pilih Tanggal, Item Voucher, Qty (>= 1) & Harga"]
+    InputBK --> ValForm{"Semua Baris Terisi & Qty >= 1?"}
+    ValForm -- Tidak --> WarnForm["Tampilkan Peringatan (Qty Tidak Boleh 0)"]
+    WarnForm --> InputBK
+    ValForm -- Ya --> CheckStock{"Stok Lokasi (Pusat / Cabang) >= Qty Diminta?"}
+    CheckStock -- Tidak --> ErrStock["Tolak Transaksi & Tampilkan Sisa Stok"]
+    ErrStock --> InputBK
+    CheckStock -- Ya --> ConfirmBK["Konfirmasi Simpan & Cetak Struk"]
+    ConfirmBK --> SaveBK["Simpan Penjualan & Detail + Potong Stok Lokasi"]
+    SaveBK --> LogBK["Catat Audit Trail (ActivityLogger)"]
+    LogBK --> Struk["Tampilkan Halaman Cetak Struk Barang Keluar"]
+    Struk --> End((Selesai))
+```
+
+### 5. Activity Diagram Peramalan Kebutuhan Stok (SES, MAPE & ROP)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenForecast["Owner / Admin Pusat Buka Menu Peramalan"]
+    OpenForecast --> SetParam["Pilih Produk Voucher, Lokasi, Mode Alpha (Auto / Manual) & Lead Time"]
+    SetParam --> FetchHist["Ambil Histori Mingguan Barang Keluar (penjualan_details)"]
+    FetchHist --> CheckMode{"Mode Alpha?"}
+    CheckMode -- Auto --> GridSearch["Grid Search Alpha (0.1 - 0.9) untuk MAPE Terkecil"]
+    CheckMode -- Manual --> ManualAlpha["Gunakan Alpha Pilihan Pengguna"]
+    GridSearch --> CalcSES["Hitung Peramalan SES (F_t+1), Galat APE & Rata-Rata MAPE"]
+    ManualAlpha --> CalcSES
+    CalcSES --> Classify["Klasifikasi Akurasi Standar Lewis (1982)"]
+    Classify --> CalcROP["Hitung Safety Stock (Z = 1.65) & Reorder Point (ROP)"]
+    CalcROP --> RenderUI["Tampilkan Hero Summary, KPI, Grafik Chart.js & Tabel Deret Waktu"]
+    RenderUI --> CheckAction{"Role Admin Pusat & Stok <= ROP?"}
+    CheckAction -- Ya --> DraftPO["Tampilkan Tombol 1-Click Draft Pembelian Supplier"]
+    CheckAction -- Tidak --> End((Selesai))
+    DraftPO --> End
+```
+
+---
+
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
