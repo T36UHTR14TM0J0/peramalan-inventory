@@ -279,23 +279,32 @@ php artisan test --filter=PeramalanTest
 
 ### 📋 Tabel Pengujian Black-Box (Referensi Bab 4)
 
-Ringkasan skenario pengujian fungsional sistem berdasarkan *automated test suite* (`61 passed`):
+Ringkasan skenario pengujian fungsional seluruh fitur sistem berdasarkan *automated test suite* (`61 passed`):
 
 | No | Modul / Fitur | Skenario Uji | Masukan (Input) | Hasil yang Diharapkan | Status |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | **Autentikasi** | Login menggunakan Email / No. Karyawan & Captcha valid | `login`, `password`, `captcha` sesuai SVG | Pengguna masuk dan diarahkan ke Dashboard sesuai role | ✅ Valid |
-| 2 | **Autentikasi** | Login dengan Captcha salah atau input kosong | `captcha` salah / field kosong | Login ditolak dan pesan error tampil di bawah input | ✅ Valid |
-| 3 | **RBAC & Menu** | Pembatasan akses rute & menu per role (`Owner`, `Admin Pusat`, `Karyawan Cabang`) | Akses rute terlarang (misal Cabang ke `/peramalan`, `/cabang`, `/pengguna`) | Akses ditolak (`403 Forbidden`) dan menu tersembunyi di sidebar | ✅ Valid |
-| 4 | **Master Data** | Tambah/edit Voucher, Cabang, Provider, Jenis, Pemasok & cek relasi hapus | Data master valid / hapus cabang yang memiliki karyawan | Data valid tersimpan; hapus cabang berelasi ditolak | ✅ Valid |
-| 5 | **Barang Masuk** | Catat pembelian dari pemasok ke gudang pusat | `pemasok_id`, item voucher, `jumlah > 0`, `harga_beli` | Transaksi tersimpan, `stok_pusat` bertambah & `harga_modal` terupdate | ✅ Valid |
-| 6 | **Distribusi Stok** | Pengajuan cabang dengan jumlah `0` atau melebihi batas 80% stok pusat | `jumlah_diminta = 0` atau sisa pusat `< 20%` | Pengajuan ditolak validasi / sistem dengan pesan sisa maksimal | ✅ Valid |
-| 7 | **Distribusi Stok** | Siklus lengkap pengajuan, kirim DO pusat, dan terima fisik cabang | Pengajuan valid $\rightarrow$ Kirim pusat $\rightarrow$ Terima fisik cabang | `stok_pusat` terpotong saat kirim & `stok_cabang` bertambah saat terima | ✅ Valid |
-| 8 | **Barang Keluar** | Catat barang keluar dengan `jumlah = 0` | `items[0][jumlah] = 0` | Ditolak validasi form & server (`items.0.jumlah`), stok tidak terpotong | ✅ Valid |
-| 9 | **Barang Keluar** | Catat barang keluar valid (Pusat / Cabang) & cetak struk | Voucher valid, `jumlah >= 1`, stok mencukupi | Stok lokasi terpotong, struk tampil, akses cabang lain ditolak (`403`) | ✅ Valid |
-| 10 | **Peramalan SES** | Perhitungan SES (Auto & Manual $\alpha$), MAPE, ROP & fallback data kosong | `voucher_id`, `alpha_mode`, `alpha`, `lead_time` | Nilai $F_{t+1}$, MAPE, kategori Lewis (1982), Safety Stock & ROP akurat | ✅ Valid |
-| 11 | **Dashboard** | Grafik, metrik operasional & filter global per role | Filter bulan, tahun, lokasi/cabang | Grafik & KPI terfilter akurat; warna chart mengikuti master provider | ✅ Valid |
-| 12 | **Laporan & Ekspor** | Pratinjau laporan & ekspor PDF, Excel, Word | Filter jenis laporan, tanggal, lokasi | Dokumen `.pdf`, `.xlsx`, `.docx` berhasil diunduh | ✅ Valid |
-| 13 | **Notifikasi & Log** | Notifikasi pengajuan distribusi & audit trail aktivitas pengguna | Pengajuan baru, tandai dibaca, aksi CRUD/login | Notifikasi muncul & hilang setelah dibaca; log aktivitas tercatat (WIB) | ✅ Valid |
+| 1 | **Autentikasi (Login)** | Login menggunakan Email / No. Karyawan & Captcha valid | `login` (Email / No. Karyawan), `password`, `captcha` cocok | Autentikasi berhasil, menu dimuat sesuai role, diarahkan ke Dashboard | ✅ Valid |
+| 2 | **Autentikasi (Validasi & Captcha)** | Login dengan Captcha salah, password salah, atau input kosong & refresh Captcha | `captcha` salah, `password` salah, field kosong, klik refresh | Login ditolak, pesan error tampil di bawah input, SVG Captcha baru tergenerate | ✅ Valid |
+| 3 | **Autentikasi (Logout)** | Keluar dari sesi aplikasi | Klik tombol **Logout** (`POST /logout`) | Sesi berakhir, log logout tercatat, diarahkan kembali ke `/login` | ✅ Valid |
+| 4 | **Dashboard Terpadu** | Menampilkan metrik KPI & grafik operasional sesuai role (`Owner`, `Admin Pusat`, `Karyawan Cabang`) | Akses `/Admin` atau `/dashboard` setelah login | KPI, info user, dan grafik Chart.js tampil; warna grafik mengikuti master provider | ✅ Valid |
+| 5 | **Filter Global Dashboard** | Memfilter data dashboard berdasarkan periode dan lokasi | Pilih filter bulan, tahun, dan lokasi/cabang | Seluruh metrik dan grafik diperbarui sesuai filter | ✅ Valid |
+| 6 | **Notifikasi Topbar** | Menampilkan notifikasi permohonan distribusi baru & menandai dibaca | Pengajuan distribusi baru, buka lonceng notifikasi, klik baca | Badge & daftar notifikasi muncul (JSON valid) lalu hilang setelah dibaca | ✅ Valid |
+| 7 | **Master Jenis Provider** | Tambah, ubah, hapus Jenis Provider & akses view-only Cabang | Nama provider, kode warna; akses oleh Cabang | CRUD berhasil untuk Admin Pusat; Cabang hanya dapat melihat daftar | ✅ Valid |
+| 8 | **Master Jenis Voucher** | Tambah, ubah, hapus Jenis Voucher & akses view-only Cabang | Nama jenis voucher; akses oleh Cabang | CRUD berhasil untuk Admin Pusat; Cabang hanya dapat melihat daftar | ✅ Valid |
+| 9 | **Master Data Voucher** | Tambah, ubah, hapus Voucher, cek duplikat & mode view-only Cabang | `nama_voucher`, `provider_id`, `jenis_voucher_id`, `harga_modal`, `harga_jual` | Data valid tersimpan, duplikat ditolak, Cabang tidak melihat tombol tambah (`403` di `/voucher/tambah`) | ✅ Valid |
+| 10 | **Master Data Cabang** | Tambah, ubah, cek duplikat nama cabang & proteksi hapus relasi | Data cabang lengkap; hapus cabang yang masih memiliki karyawan aktif | Perubahan tersimpan; penghapusan cabang berelasi ditolak sistem | ✅ Valid |
+| 11 | **Master Data Pemasok** | Tambah, ubah, hapus Pemasok & pembatasan akses Cabang | Nama pemasok, kontak, alamat; akses oleh Cabang | CRUD berhasil untuk Admin Pusat; Cabang ditolak (`403 Forbidden`) | ✅ Valid |
+| 12 | **Stok Gudang Pusat** | Menampilkan persediaan pusat & filter status stok | Filter status `aman`, `menipis`, `habis`; akses oleh Cabang | Daftar stok terfilter akurat untuk Admin/Owner; Cabang ditolak (`403`) | ✅ Valid |
+| 13 | **Stok Cabang** | Menampilkan persediaan fisik etalase cabang | Akses halaman `/stok-cabang` sebagai Pusat, Owner, atau Cabang | Data stok cabang tampil sesuai cakupan lokasi masing-masing role | ✅ Valid |
+| 14 | **Barang Masuk (Pusat)** | Catat pembelian dari pemasok ke gudang pusat (+ opsional bukti struk) | `pemasok_id`, tanggal, voucher, `jumlah > 0`, `harga_beli`, file struk | Transaksi tersimpan, `stok_pusat` bertambah, `harga_modal` terupdate | ✅ Valid |
+| 15 | **Distribusi (Validasi Pengajuan)** | Pengajuan cabang dengan jumlah `0`, saat stok pusat `0`, atau sisa pusat `< 20%` | `jumlah_diminta = 0` atau melebihi `80%` stok pusat | Pengajuan ditolak validasi / sistem dengan pesan batas maksimal pengajuan | ✅ Valid |
+| 16 | **Distribusi (Siklus Lengkap)** | Pengajuan valid $\rightarrow$ Auto-Konfirmasi $\rightarrow$ Kirim DO Pusat $\rightarrow$ Terima Fisik Cabang | Pengajuan valid $\rightarrow$ klik Kirim $\rightarrow$ input `jumlah_diterima <= jumlah_dikirim` | `stok_pusat` terpotong saat kirim (WIB) & `stok_cabang` bertambah saat diterima | ✅ Valid |
+| 17 | **Barang Keluar (Validasi)** | Catat barang keluar dengan `jumlah = 0` atau melebihi stok tersedia | `items[0][jumlah] = 0` atau `jumlah > stok` lokasi | Ditolak validasi form & server (`items.0.jumlah`), stok tidak terpotong | ✅ Valid |
+| 18 | **Barang Keluar (Transaksi & Struk)** | Catat barang keluar Pusat/Cabang (tanpa pembayaran) & cetak struk | Voucher valid, `jumlah >= 1`, stok mencukupi | Stok lokasi terpotong, struk barang keluar tampil, akses struk cabang lain ditolak (`403`) | ✅ Valid |
+| 19 | **Peramalan Stok (SES, MAPE & ROP)** | Analisis SES (Auto Grid Search `0.1–0.9` & Manual $\alpha$), MAPE Lewis (1982), ROP & fallback data kosong | `voucher_id`, `cabang_id`, `alpha_mode`, `alpha`, `lead_time`; akses oleh Cabang | Proyeksi $F_{t+1}$, MAPE, kategori akurasi, Safety Stock & ROP akurat; tombol draft PO hanya untuk Admin Pusat; Cabang ditolak (`403`) | ✅ Valid |
+| 20 | **Laporan & Ekspor Dokumen** | Pratinjau laporan operasional & ekspor ke PDF, Excel, dan Word | Jenis laporan (`pembelian`, `penjualan`, `distribusi`, `stok`), tanggal, lokasi | Tabel pratinjau tampil sesuai role & file `.pdf`, `.xlsx`, `.docx` berhasil diunduh | ✅ Valid |
+| 21 | **Manajemen Pengguna (Owner)** | Tambah, edit, hapus akun pengguna & proteksi akses non-Owner | Data user (`role`, `cabang_id` wajib untuk Cabang); hapus akun sendiri | Akun tersimpan, hapus akun sendiri ditolak, akses Admin/Cabang ditolak (`403`) | ✅ Valid |
+| 22 | **Log Aktivitas / Audit Trail (Owner)** | Melihat riwayat aktivitas sistem, detail JSON perubahan & waktu WIB | Filter modul/aksi/tanggal; akses oleh non-Owner | Log aktivitas & detail JSON tampil dengan zona waktu WIB; non-Owner ditolak (`403`) | ✅ Valid |
 
 ---
 
