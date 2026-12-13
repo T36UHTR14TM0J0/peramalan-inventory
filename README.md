@@ -1284,18 +1284,41 @@ Menampilkan formulir masuk menggunakan **Email atau Nomor Karyawan**, **Password
 
 ![Halaman Login Wijaya Inventory](docs/screenshots/login.png)
 
-### 2. Daftar Screenshot Halaman Terautentikasi
+### 2. Dashboard Terpadu (`/Admin` / `/dashboard`)
 
-Halaman-halaman berikut memerlukan sesi login (melewati CAPTCHA secara manual di browser). Anda dapat menyimpan hasil tangkapan layar ke folder `docs/screenshots/` dengan penamaan berikut lalu menyematkannya di sini:
+Menampilkan ringkasan KPI operasional *real-time*, filter global (Bulan, Tahun, Lokasi, Operator), serta visualisasi grafik Chart.js.
 
-| Halaman | Rute | Nama File yang Disarankan |
-| :--- | :--- | :--- |
-| **Dashboard Terpadu** | `/Admin` / `/dashboard` | `docs/screenshots/dashboard.png` |
-| **Peramalan Stok (SES, MAPE & ROP)** | `/peramalan` | `docs/screenshots/peramalan.png` |
-| **Barang Masuk (Pembelian Pusat)** | `/pembelian` | `docs/screenshots/barang-masuk.png` |
-| **Distribusi Stok** | `/distribusi` | `docs/screenshots/distribusi.png` |
-| **Barang Keluar & Struk** | `/penjualan/tambah` | `docs/screenshots/barang-keluar.png` |
-| **Laporan & Ekspor** | `/laporan` | `docs/screenshots/laporan.png` |
+![Dashboard Terpadu Wijaya Inventory](docs/screenshots/dashboard.png)
+
+### 3. Peramalan Kebutuhan Stok — SES, MAPE & ROP (`/peramalan`)
+
+Menampilkan parameter *Single Exponential Smoothing* (Auto/Manual $\alpha$, Lead Time), klasifikasi akurasi MAPE standar **Lewis (1982)**, *Safety Stock*, *Reorder Point* (ROP), grafik aktual vs proyeksi, serta tabel deret waktu mingguan.
+
+![Halaman Peramalan Stok Wijaya Inventory](docs/screenshots/peramalan.png)
+
+### 4. Barang Masuk — Pengadaan Pusat (`/pembelian`)
+
+Menampilkan daftar riwayat transaksi pengadaan voucher dari pemasok ke gudang pusat lengkap dengan fitur input barang masuk dan bukti faktur.
+
+![Halaman Barang Masuk Wijaya Inventory](docs/screenshots/barang-masuk.png)
+
+### 5. Distribusi Stok — Pusat & Cabang (`/distribusi`)
+
+Menampilkan daftar pengajuan distribusi antar cabang dan gudang pusat beserta pelacakan status (`Dikonfirmasi`, `Dikirim`, `Sudah Diterima`).
+
+![Halaman Distribusi Stok Wijaya Inventory](docs/screenshots/distribusi.png)
+
+### 6. Barang Keluar (`/penjualan`)
+
+Menampilkan halaman pencatatan dan riwayat barang keluar (tanpa proses pembayaran) beserta validasi stok dan cetak struk.
+
+![Halaman Barang Keluar Wijaya Inventory](docs/screenshots/barang-keluar.png)
+
+### 7. Laporan Operasional & Ekspor (`/laporan`)
+
+Menampilkan rekapitulasi laporan terpadu dengan filter tanggal/lokasi serta tombol ekspor ke format **PDF**, **Excel (`.xlsx`)**, dan **Word (`.docx`)**.
+
+![Halaman Laporan Wijaya Inventory](docs/screenshots/laporan.png)
 
 ---
 
