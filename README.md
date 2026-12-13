@@ -23,6 +23,8 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
   - [🏛️ Arsitektur Sistem (System Architecture Diagram)](#arsitektur-sistem)
   - [🔀 Activity Diagram (Alur Aktivitas Lengkap)](#activity-diagram)
   - [⏱️ Sequence Diagram (Urutan Interaksi Lengkap)](#sequence-diagram)
+  - [🔄 State Diagram (Siklus Status Distribusi & Stok)](#state-diagram)
+  - [🚀 Deployment Diagram (Infrastruktur & Runtime)](#deployment-diagram)
 - **Pengembangan & Lisensi**
   - [📂 Struktur Direktori Utama](#struktur-direktori)
   - [🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)](#panduan-crud)
@@ -1205,6 +1207,67 @@ sequenceDiagram
             Ctrl-->>Owner: Tampilkan halaman Audit Trail
         end
     end
+```
+
+---
+
+<a id="state-diagram"></a>
+## 🔄 State Diagram (Siklus Status Distribusi & Stok)
+
+### 1. State Diagram Siklus Distribusi Stok (`Distribusi`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pengajuan : Karyawan Cabang ajukan permohonan
+    Pengajuan --> Ditolak : Stok Pusat = 0 atau sisa < 20%
+    Pengajuan --> Dikonfirmasi : Stok Pusat memenuhi (sisa >= 20%)
+    Dikonfirmasi --> Dikirim : Admin Pusat kirim fisik (potong stok pusat)
+    Dikirim --> Sudah_Diterima : Karyawan Cabang terima fisik (tambah stok cabang)
+    Ditolak --> [*]
+    Sudah_Diterima --> [*]
+```
+
+### 2. State Diagram Status Persediaan & Reorder Point (`Stok & ROP`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Aman : Stok Awal > ROP
+    Aman --> Perlu_Restock : Barang Keluar / Kirim Distribusi (Stok <= ROP)
+    Perlu_Restock --> Habis : Stok Mencapai 0
+    Perlu_Restock --> Aman : Barang Masuk / Terima Distribusi (Stok > ROP)
+    Habis --> Aman : Barang Masuk / Terima Distribusi (Stok > ROP)
+    Habis --> Perlu_Restock : Restock Parsial (0 < Stok <= ROP)
+```
+
+---
+
+<a id="deployment-diagram"></a>
+## 🚀 Deployment Diagram (Infrastruktur & Runtime)
+
+Diagram berikut menggambarkan topologi *deployment* aplikasi pada lingkungan **Docker (FrankenPHP)** maupun **Lokal (Laragon / Artisan)**:
+
+```mermaid
+flowchart LR
+    subgraph ClientNode["💻 Client Device"]
+        Browser["Web Browser (Owner, Admin Pusat, Karyawan Cabang)"]
+    end
+
+    subgraph AppServer["🐳 Application Server (FrankenPHP / Laragon PHP ^8.2)"]
+        WebEngine["HTTP Server & PHP Runtime"]
+        LaravelApp["Laravel 12 App (Routes, Controllers, Services, Blade)"]
+        ViteAssets["Built Frontend Assets (public/build - Bootstrap 5, Chart.js)"]
+        PublicStorage[("Volume Storage (storage/app/public - Bukti Struk)")]
+    end
+
+    subgraph DbServer["🗄️ Database Server (MySQL 8.0)"]
+        MySQLDB[("wijaya_inventory (Tabel Data, Sessions, Cache, Queue Jobs)")]
+    end
+
+    Browser -->|HTTPS / HTTP| WebEngine
+    WebEngine --> LaravelApp
+    WebEngine --> ViteAssets
+    LaravelApp -->|Read / Write File| PublicStorage
+    LaravelApp -->|PDO MySQL TCP:3306| MySQLDB
 ```
 
 ---
