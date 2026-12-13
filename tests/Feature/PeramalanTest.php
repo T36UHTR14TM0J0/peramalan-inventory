@@ -25,6 +25,7 @@ test('admin dan owner dapat mengakses halaman peramalan metode ses murni tanpa a
         ->assertSee('Peramalan Kebutuhan Stok (Metode SES)')
         ->assertSee('Single Exponential Smoothing (SES)')
         ->assertSee('Manual Pilihan Pengguna (α = 0.25)')
+        ->assertSee('Kualitas:')
         ->assertSee('Metodologi & Transparansi Perhitungan Single Exponential Smoothing (SES)')
         ->assertSee('peramalanChart')
         ->assertDontSee('Gemini AI')

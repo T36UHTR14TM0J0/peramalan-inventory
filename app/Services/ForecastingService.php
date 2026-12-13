@@ -128,10 +128,10 @@ class ForecastingService
             $tingkatAkurasi = 0.0;
         } else {
             $kategoriAkurasi = match (true) {
-                $mapeAverage <= 10 => 'Sangat Baik (MAPE ≤ 10%)',
+                $mapeAverage < 10 => 'Sangat Akurat (MAPE < 10%)',
                 $mapeAverage <= 20 => 'Baik (MAPE 10–20%)',
                 $mapeAverage <= 50 => 'Layak / Wajar (MAPE 20–50%)',
-                default => 'Kurang Akurat (MAPE > 50%)',
+                default => 'Tidak Akurat (MAPE > 50%)',
             };
             $tingkatAkurasi = max(0, round(100 - $mapeAverage, 1));
         }

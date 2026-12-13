@@ -540,6 +540,23 @@
 @section('content')
 @php
     $fmtAlpha = fn ($val) => rtrim(rtrim(number_format((float) $val, 2, '.', ''), '0'), '.');
+    $hasValidMape = count($peramalanData) >= 2;
+    if (! $hasValidMape) {
+        $kategoriLabel = 'Belum Cukup Data Uji';
+        $kategoriBadgeClass = 'bg-secondary';
+    } elseif ($mapeAverage < 10) {
+        $kategoriLabel = 'Sangat Akurat';
+        $kategoriBadgeClass = 'bg-success';
+    } elseif ($mapeAverage <= 20) {
+        $kategoriLabel = 'Baik';
+        $kategoriBadgeClass = 'bg-success';
+    } elseif ($mapeAverage <= 50) {
+        $kategoriLabel = 'Layak / Wajar';
+        $kategoriBadgeClass = 'bg-warning text-dark';
+    } else {
+        $kategoriLabel = 'Tidak Akurat';
+        $kategoriBadgeClass = 'bg-danger';
+    }
 @endphp
 <div class="peramalan-index-wrapper">
 
@@ -576,11 +593,14 @@
                 <span class="ses-accuracy-pill">
                     <i class="bi bi-sliders"></i> {{ $sesSummary['mode_label'] }}
                 </span>
-                @if(count($peramalanData) >= 2)
+                @if($hasValidMape)
                     <span class="ses-accuracy-pill">
                         <i class="bi bi-check-circle-fill"></i> Akurasi: {{ $tingkatAkurasi }}% (MAPE {{ number_format($mapeAverage, 2) }}%)
                     </span>
                 @endif
+                <span class="badge {{ $kategoriBadgeClass }} px-2.5 py-1" style="font-size: 11px;" title="{{ $kategoriAkurasi }}">
+                    Kualitas: {{ $kategoriLabel }}
+                </span>
                 <span class="badge {{ $isReorderNow ? 'bg-danger' : 'bg-success' }} px-2.5 py-1" style="font-size: 11px;">
                     ROP: {{ $ropStatus }}
                 </span>
@@ -762,12 +782,14 @@
             </div>
             <div class="kpi-body">
                 <div class="kpi-label">Tingkat Kesalahan (MAPE)</div>
-                <div class="kpi-value" style="color: #1E293B; font-size: 16px;">
-                    @if(count($peramalanData) >= 2)
-                        {{ number_format($mapeAverage, 2) }}% <small class="text-success fw-semibold" style="font-size: 11.5px;">({{ $tingkatAkurasi }}% Akurat)</small>
+                <div class="kpi-value d-flex align-items-center gap-1.5 flex-wrap" style="color: #1E293B; font-size: 16px;">
+                    @if($hasValidMape)
+                        <span>{{ number_format($mapeAverage, 2) }}%</span>
+                        <small class="text-success fw-semibold" style="font-size: 11.5px;">({{ $tingkatAkurasi }}% Akurat)</small>
                     @else
-                        â€”
+                        <span>&mdash;</span>
                     @endif
+                    <span class="badge {{ $kategoriBadgeClass }}" style="font-size: 10.5px;" title="{{ $kategoriAkurasi }}">{{ $kategoriLabel }}</span>
                 </div>
                 <div class="kpi-subtext text-truncate" title="{{ $kategoriAkurasi }}">
                     Î± = <strong>{{ $fmtAlpha($alpha) }}</strong> ({{ $alphaMode === 'auto' ? 'Otomatis' : 'Manual' }}) &middot; {{ $kategoriAkurasi }}
@@ -921,7 +943,7 @@
                             <div class="ses-step-badge">3</div>
                             <div class="ses-step-title">Evaluasi Galat MAPE</div>
                             <p class="ses-step-desc">
-                                Mengukur rata-rata persentase kesalahan absolut antara nilai aktual dan ramalan SES pada seluruh periode uji untuk memvalidasi kelayakan model.
+                                Mengukur rata-rata persentase kesalahan absolut antara nilai aktual dan ramalan SES pada seluruh periode uji untuk memvalidasi kelayakan model (standar Lewis, 1982).
                             </p>
                             <div class="mt-2.5 pt-2 border-top small text-muted">
                                 Nilai MAPE: <strong class="text-success">{{ number_format($mapeAverage, 2) }}% ({{ $kategoriAkurasi }})</strong>
@@ -1106,17 +1128,21 @@
                                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
                                         Inisialisasi (Fâ‚ = Aâ‚)
                                     </span>
-                                @elseif($row['mape'] <= 10)
+                                @elseif($row['mape'] < 10)
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Sangat Baik ({{ number_format($row['mape'], 2) }}%)
+                                        Sangat Akurat ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @elseif($row['mape'] <= 20)
                                     <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
                                         Baik ({{ number_format($row['mape'], 2) }}%)
                                     </span>
+                                @elseif($row['mape'] <= 50)
+                                    <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
+                                        Layak / Wajar ({{ number_format($row['mape'], 2) }}%)
+                                    </span>
                                 @else
-                                    <span class="badge bg-warning bg-opacity-10 text-warning text-dark border border-warning border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        {{ number_format($row['mape'], 2) }}%
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
+                                        Tidak Akurat ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @endif
                             </td>
