@@ -975,6 +975,203 @@ flowchart TD
 
 ---
 
+## ⏱️ Sequence Diagram (Urutan Interaksi Lengkap Sistem)
+
+Berikut rangkaian **Sequence Diagram** lengkap yang menggambarkan urutan pertukaran pesan antar aktor, controller, service, dan model database pada seluruh alur utama sistem:
+
+### 1. Sequence Diagram Autentikasi (Login, Captcha & Logout)
+
+```mermaid
+sequenceDiagram
+    actor User as Pengguna
+    participant Auth as AuthController
+    participant DB as User Model
+    participant Sidebar as SidebarComposer
+    participant Log as ActivityLogger
+
+    User->>Auth: GET /login
+    Auth-->>User: Tampilkan Form Login + Captcha SVG
+    User->>Auth: POST /login (email/no_karyawan, password, captcha)
+    Auth->>Auth: Validasi input & cocokkan Captcha
+    alt Captcha atau Kredensial Salah
+        Auth-->>User: Redirect back + pesan error validasi
+    else Validasi Berhasil
+        Auth->>DB: Cek user & verifikasi password
+        DB-->>Auth: Data User + Role
+        Auth->>Log: log(LOGIN)
+        Auth->>Sidebar: Muat menu sesuai users.role
+        Sidebar-->>User: Render Dashboard Terpadu
+    end
+    User->>Auth: POST /logout
+    Auth->>Log: log(LOGOUT)
+    Auth-->>User: Hapus sesi & redirect ke /login
+```
+
+### 2. Sequence Diagram Barang Masuk (Pengadaan Gudang Pusat)
+
+```mermaid
+sequenceDiagram
+    actor Admin as Admin Pusat
+    participant Ctrl as PembelianController
+    participant Beli as Pembelian & Detail
+    participant Stok as StokPusat
+    participant Vch as Voucher
+    participant Log as ActivityLogger
+
+    Admin->>Ctrl: GET /pembelian/tambah
+    Ctrl-->>Admin: Tampilkan Form Barang Masuk
+    Admin->>Ctrl: POST /pembelian (pemasok_id, items[], bukti_struk)
+    Ctrl->>Ctrl: Validasi input & qty >= 1
+    Ctrl->>Beli: Simpan header Pembelian & PembelianDetail
+    loop Setiap Item Voucher
+        Ctrl->>Stok: Increment stok gudang pusat
+        Ctrl->>Vch: Update harga_modal terbaru
+    end
+    Ctrl->>Log: log(CREATE Barang Masuk)
+    Ctrl-->>Admin: Redirect /pembelian + toast sukses
+```
+
+### 3. Sequence Diagram Distribusi Stok (Cabang ↔ Pusat)
+
+```mermaid
+sequenceDiagram
+    actor Cabang as Karyawan Cabang
+    actor Admin as Admin Pusat
+    participant Ctrl as DistribusiController
+    participant SP as StokPusat
+    participant Dist as Distribusi & Detail
+    participant Notif as NotificationService
+    participant SC as StokCabang
+    participant Log as ActivityLogger
+
+    Cabang->>Ctrl: POST /distribusi (cabang_id, items[])
+    Ctrl->>Ctrl: Validasi qty >= 1
+    Ctrl->>SP: Cek stok tersedia (harus sisa >= 20%)
+    alt Stok Habis atau Sisa < 20%
+        Ctrl-->>Cabang: Tolak pengajuan + pesan batas maksimal
+    else Memenuhi Syarat
+        Ctrl->>Dist: Simpan Distribusi (status: Dikonfirmasi)
+        Ctrl->>Notif: Trigger notifikasi permohonan baru
+        Ctrl-->>Cabang: Redirect /distribusi + toast sukses
+    end
+
+    Admin->>Ctrl: POST /distribusi/{id}/kirim
+    Ctrl->>SP: Decrement stok pusat
+    Ctrl->>Dist: Set tanggal_pengiriman (WIB)
+    Ctrl->>Log: log(KIRIM Distribusi)
+    Ctrl-->>Admin: Redirect detail distribusi
+
+    Cabang->>Ctrl: POST /distribusi/{id}/terima (jumlah_diterima)
+    Ctrl->>Ctrl: Validasi jumlah_diterima <= jumlah_dikirim
+    Ctrl->>SC: Increment stok cabang tujuan
+    Ctrl->>Dist: Update status_penerimaan = Sudah Diterima
+    Ctrl->>Log: log(TERIMA Distribusi)
+    Ctrl-->>Cabang: Redirect detail distribusi + toast sukses
+```
+
+### 4. Sequence Diagram Barang Keluar & Cetak Struk
+
+```mermaid
+sequenceDiagram
+    actor User as Admin Pusat / Karyawan Cabang
+    participant Ctrl as PenjualanController
+    participant Stok as StokPusat / StokCabang
+    participant Jual as Penjualan & Detail
+    participant Log as ActivityLogger
+
+    User->>Ctrl: GET /penjualan/tambah
+    Ctrl-->>User: Tampilkan Form Barang Keluar
+    User->>Ctrl: POST /penjualan (tanggal, items[])
+    Ctrl->>Ctrl: Validasi form (voucher wajib, qty >= 1)
+    Ctrl->>Stok: Cek kecukupan stok lokasi
+    alt Stok Tidak Mencukupi
+        Ctrl-->>User: Redirect back + pesan sisa stok
+    else Stok Mencukupi
+        Ctrl->>Jual: Simpan Penjualan & PenjualanDetail
+        Ctrl->>Stok: Decrement stok lokasi (Pusat / Cabang)
+        Ctrl->>Log: log(CREATE Barang Keluar)
+        Ctrl-->>User: Redirect ke /penjualan/{id}/struk
+    end
+```
+
+### 5. Sequence Diagram Peramalan Kebutuhan Stok (SES, MAPE & ROP)
+
+```mermaid
+sequenceDiagram
+    actor User as Owner / Admin Pusat
+    participant Ctrl as PeramalanController
+    participant Svc as ForecastingService
+    participant Detail as PenjualanDetail
+    participant Stok as StokPusat / StokCabang
+
+    User->>Ctrl: GET /peramalan (voucher_id, cabang_id, alpha_mode, alpha, lead_time)
+    Ctrl->>Ctrl: Cek hasRole([Owner, Admin Pusat])
+    Ctrl->>Svc: analyze(voucherId, cabangId, alpha, alphaMode, leadTime)
+    Svc->>Detail: Ambil agregasi penjualan mingguan
+    Detail-->>Svc: Histori penjualan aktual (A_t)
+    alt alpha_mode == auto
+        Svc->>Svc: Grid Search alpha (0.1 - 0.9) cari MAPE terkecil
+    else alpha_mode == manual
+        Svc->>Svc: Gunakan alpha pilihan pengguna
+    end
+    Svc->>Svc: Hitung proyeksi SES (F_t+1), APE, MAPE & klasifikasi Lewis (1982)
+    Svc->>Stok: Ambil stok aktual lokasi
+    Svc->>Svc: Hitung Safety Stock (Z=1.65), ROP & saran order
+    Svc-->>Ctrl: Kembalikan array hasil analisis lengkap
+    Ctrl-->>User: Render View (Hero Summary, KPI, Chart.js, Tabel SES)
+```
+
+### 6. Sequence Diagram Laporan Operasional & Ekspor Dokumen
+
+```mermaid
+sequenceDiagram
+    actor User as Owner / Admin Pusat / Karyawan Cabang
+    participant Ctrl as LaporanController
+    participant DB as Database (Pembelian, Penjualan, Distribusi, Stok)
+    participant Exp as DomPDF / PhpSpreadsheet / PHPWord
+
+    User->>Ctrl: GET /laporan (jenis, tanggal_mulai, tanggal_selesai, lokasi)
+    Ctrl->>DB: Query data sesuai filter & batasan role
+    DB-->>Ctrl: Koleksi data laporan
+    Ctrl-->>User: Tampilkan pratinjau tabel laporan
+
+    User->>Ctrl: GET /laporan/export/{pdf|excel|word}
+    Ctrl->>DB: Query data laporan terfilter
+    DB-->>Ctrl: Data siap ekspor
+    Ctrl->>Exp: Render file PDF / XLSX / DOCX
+    Exp-->>User: Stream download dokumen ke browser
+```
+
+### 7. Sequence Diagram Pengaturan Sistem: Manajemen Pengguna & Log Aktivitas (Owner)
+
+```mermaid
+sequenceDiagram
+    actor Owner as Owner
+    participant MW as Middleware CheckRole (role:Owner)
+    participant Ctrl as PenggunaController / LogController
+    participant DB as User / ActivityLog
+    participant Log as ActivityLogger
+
+    Owner->>MW: Request /pengguna atau /logs
+    alt Role != Owner
+        MW-->>Owner: 403 Forbidden
+    else Role == Owner
+        MW->>Ctrl: Teruskan request
+        alt Manajemen Pengguna (Tambah / Edit / Hapus)
+            Ctrl->>Ctrl: Validasi unik email/no_karyawan & cek bukan hapus diri sendiri
+            Ctrl->>DB: Simpan / Update / Hapus data User
+            Ctrl->>Log: log(CREATE / UPDATE / DELETE Pengguna)
+            Ctrl-->>Owner: Redirect /pengguna + toast sukses
+        else Log Aktivitas (Audit Trail)
+            Ctrl->>DB: Query ActivityLog + detail perubahan JSON
+            DB-->>Ctrl: Daftar log aktivitas
+            Ctrl-->>Owner: Tampilkan halaman Audit Trail
+        end
+    end
+```
+
+---
+
 ## 📂 Struktur Direktori Utama
 
 - `app/Http/Controllers/` — Controller operasional (Voucher, Cabang, Distribusi, `PembelianController` untuk Barang Masuk, `PenjualanController` untuk Barang Keluar, Peramalan, Laporan).
