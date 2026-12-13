@@ -731,8 +731,12 @@ flowchart TD
     CheckAuth -- Tidak --> ShowAuthErr["Tampilkan Error Kredensial"]
     ShowAuthErr --> InputCreds
     CheckAuth -- Ya --> LoadMenu["Muat Menu Sidebar Sesuai Role (SidebarComposer)"]
-    LoadMenu --> Dashboard["Masuk Dashboard Terpadu"]
-    Dashboard --> End((Selesai))
+    LoadMenu --> Dashboard["Masuk Dashboard Terpadu & Muat Notifikasi Topbar"]
+    Dashboard --> ReadNotif{"Klik Notifikasi / Logout?"}
+    ReadNotif -- "Tandai Dibaca" --> SaveNotif["Simpan ke notification_reads"]
+    SaveNotif --> Dashboard
+    ReadNotif -- Logout --> DoLogout["Catat Log Logout & Hapus Sesi"]
+    DoLogout --> End((Selesai))
 ```
 
 ### 2. Activity Diagram Barang Masuk (Pengadaan Gudang Pusat)
@@ -811,6 +815,70 @@ flowchart TD
     CheckAction -- Ya --> DraftPO["Tampilkan Tombol 1-Click Draft Pembelian Supplier"]
     CheckAction -- Tidak --> End((Selesai))
     DraftPO --> End
+```
+
+### 6. Activity Diagram Pengelolaan Master Data (Admin Pusat)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenMaster["Admin Pusat Buka Menu Master Data (Voucher, Cabang, Provider, Jenis, Pemasok)"]
+    OpenMaster --> ChooseAct{"Pilih Aksi?"}
+    ChooseAct -- "Tambah / Edit" --> InputMaster["Isi Formulir Data Master"]
+    InputMaster --> CheckDup{"Validasi Input & Cek Duplikat (Case-Insensitive)?"}
+    CheckDup -- Tidak --> ErrDup["Tampilkan Pesan Error Validasi / Duplikat"]
+    ErrDup --> InputMaster
+    CheckDup -- Ya --> SaveMaster["Simpan Perubahan ke Database & Catat ActivityLogger"]
+    SaveMaster --> End((Selesai))
+    ChooseAct -- Hapus --> CheckRel{"Masih Terikat Relasi (misal Cabang Punya Karyawan / Stok)?"}
+    CheckRel -- Ya --> RejectDel["Tolak Penghapusan & Tampilkan Pesan Peringatan"]
+    RejectDel --> End
+    CheckRel -- Tidak --> DelMaster["Hapus Data & Catat ActivityLogger"]
+    DelMaster --> End
+```
+
+### 7. Activity Diagram Laporan Operasional & Ekspor Dokumen
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> OpenLap["Pengguna (Owner / Admin Pusat / Karyawan Cabang) Buka Menu Laporan"]
+    OpenLap --> SetFilter["Pilih Jenis Laporan (Masuk, Keluar, Distribusi, Stok), Rentang Tanggal & Lokasi"]
+    SetFilter --> ScopeRole{"Role Karyawan Cabang?"}
+    ScopeRole -- Ya --> FilterCabang["Kunci Filter Hanya Data Cabang Penugasan"]
+    ScopeRole -- Tidak --> FilterAll["Tampilkan Data Pusat / Cabang Sesuai Filter"]
+    FilterCabang --> ShowTable["Tampilkan Pratinjau Tabel Laporan"]
+    FilterAll --> ShowTable
+    ShowTable --> ChooseExport{"Ekspor Dokumen?"}
+    ChooseExport -- Tidak --> End((Selesai))
+    ChooseExport -- PDF --> GenPDF["Generate PDF (DomPDF) & Download"]
+    ChooseExport -- Excel --> GenXlsx["Generate Excel .xlsx (PhpSpreadsheet) & Download"]
+    ChooseExport -- Word --> GenDocx["Generate Word .docx (PHPWord) & Download"]
+    GenPDF --> End
+    GenXlsx --> End
+    GenDocx --> End
+```
+
+### 8. Activity Diagram Pengaturan Sistem: Manajemen Pengguna & Log Aktivitas (Owner)
+
+```mermaid
+flowchart TD
+    Start((Mulai)) --> CheckOwner{"Role Pengguna == Owner?"}
+    CheckOwner -- Tidak --> Forbid["Tolak Akses (403 Forbidden)"]
+    Forbid --> End((Selesai))
+    CheckOwner -- Ya --> ChooseSub{"Pilih Submenu Pengaturan?"}
+    ChooseSub -- "Manajemen Pengguna" --> UserAct{"Tambah / Edit / Hapus Pengguna?"}
+    UserAct -- "Tambah / Edit" --> ValUser{"Validasi Email/No. Karyawan & Cabang Wajib Jika Karyawan Cabang?"}
+    ValUser -- Tidak --> ErrUser["Tampilkan Error Validasi"]
+    ErrUser --> UserAct
+    ValUser -- Ya --> SaveUser["Simpan Akun Pengguna & Catat ActivityLogger"]
+    SaveUser --> End
+    UserAct -- Hapus --> CheckSelf{"Target == Akun Sendiri?"}
+    CheckSelf -- Ya --> BlockSelf["Tolak Hapus Akun Sendiri"]
+    BlockSelf --> End
+    CheckSelf -- Tidak --> DelUser["Hapus Akun & Catat ActivityLogger"]
+    DelUser --> End
+    ChooseSub -- "Log Aktivitas" --> FilterLog["Filter Audit Trail (Modul, Aksi, Tanggal, Pengguna)"]
+    FilterLog --> ViewJSON["Lihat Riwayat Aktivitas & Detail Perubahan JSON"]
+    ViewJSON --> End
 ```
 
 ---
