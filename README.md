@@ -485,6 +485,98 @@ flowchart LR
 | Laporan Operasional & Ekspor (PDF/Excel/Word) | ✅ | ✅ | ✅ *(Cabang)* |
 | Manajemen Pengguna & Log Aktivitas | ✅ | ❌ | ❌ |
 
+### 📋 Tabel Skenario Use Case (Lengkap)
+
+#### UC-01: Autentikasi (Login, Captcha & Logout)
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-01 — Autentikasi Pengguna |
+| **Aktor** | Owner, Admin Pusat, Karyawan Cabang |
+| **Kondisi Awal** | Pengguna belum login dan berada di halaman `/login`. |
+| **Alur Utama** | 1. Pengguna memasukkan Email atau Nomor Karyawan (`no_karyawan`), password, dan kode Captcha SVG.<br>2. Sistem memvalidasi input dan mencocokkan kode Captcha.<br>3. Sistem memverifikasi kredensial pengguna pada tabel `users`.<br>4. Sistem memuat menu dinamis sesuai `users.role` via `SidebarComposer` dan mengarahkan ke Dashboard.<br>5. Saat pengguna menekan tombol **Logout**, sistem mencatat log aktivitas dan mengakhiri sesi. |
+| **Alur Alternatif** | - **Captcha salah/kosong:** Sistem menampilkan pesan error dan pengguna dapat menekan tombol refresh Captcha.<br>- **Email/No. Karyawan atau password salah:** Sistem menolak login dan menampilkan pesan validasi pada formulir. |
+| **Kondisi Akhir** | Pengguna berhasil masuk ke portal sesuai perannya atau sesi berakhir saat logout. |
+
+#### UC-02: Dashboard Terpadu & Notifikasi Topbar
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-02 — Melihat Dashboard & Notifikasi |
+| **Aktor** | Owner, Admin Pusat, Karyawan Cabang |
+| **Kondisi Awal** | Pengguna sudah login ke sistem. |
+| **Alur Utama** | 1. Pengguna membuka halaman Dashboard (`/Admin` / `/dashboard`).<br>2. Sistem menampilkan KPI operasional, grafik stok per provider, dan tren barang masuk/keluar sesuai cakupan role.<br>3. Pengguna memilih filter lokasi/periode (khusus Owner & Admin Pusat) untuk memperbarui metrik dan grafik.<br>4. Pengguna membuka ikon lonceng notifikasi di topbar dan menandai notifikasi sebagai sudah dibaca (`notification_reads`). |
+| **Alur Alternatif** | - **Karyawan Cabang:** Filter lokasi otomatis dikunci hanya pada data cabang penugasannya. |
+| **Kondisi Akhir** | Informasi ringkasan operasional terbaru dan status notifikasi terbaca tersimpan. |
+
+#### UC-03: Pengelolaan Master Data
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-03 — Kelola Master Data (Voucher, Cabang, Provider, Jenis Voucher, Pemasok) |
+| **Aktor** | Admin Pusat (CRUD), Owner & Karyawan Cabang (Lihat / *View-Only* sesuai hak akses) |
+| **Kondisi Awal** | Pengguna sudah login dan memiliki hak akses pada modul Master Data terkait. |
+| **Alur Utama** | 1. Admin Pusat membuka daftar data master (misal Data Voucher atau Data Cabang).<br>2. Admin Pusat menekan tombol **Tambah** atau **Edit**, lalu mengisi formulir.<br>3. Sistem memvalidasi kelengkapan input dan mengecek duplikasi secara *case-insensitive*.<br>4. Sistem menyimpan perubahan ke database dan mencatat log aktivitas (`ActivityLogger`).<br>5. Untuk aksi **Hapus**, sistem memeriksa relasi data terlebih dahulu sebelum menghapus. |
+| **Alur Alternatif** | - **Data duplikat:** Sistem menolak penyimpanan dan menampilkan pesan duplikat.<br>- **Data terikat relasi:** Misal cabang masih memiliki karyawan aktif, sistem menolak penghapusan.<br>- **Karyawan Cabang mengakses tambah/edit/hapus:** Sistem menolak akses (`403 Forbidden`). |
+| **Kondisi Akhir** | Data master tersimpan, diperbarui, atau terhapus secara konsisten dan tercatat di log aktivitas. |
+
+#### UC-04: Pencatatan Barang Masuk (Pengadaan Gudang Pusat)
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-04 — Catat Barang Masuk (Pembelian Pusat) |
+| **Aktor** | Admin Pusat |
+| **Kondisi Awal** | Admin Pusat sudah login; data Pemasok dan Master Voucher sudah tersedia. |
+| **Alur Utama** | 1. Admin Pusat membuka halaman **Barang Masuk** dan menekan **Input Barang Masuk Baru**.<br>2. Admin Pusat memilih Pemasok, tanggal pembelian, mengunggah bukti struk (opsional), lalu memilih item voucher, jumlah (`>= 1`), dan harga beli.<br>3. Sistem memvalidasi input dan menampilkan dialog konfirmasi.<br>4. Setelah dikonfirmasi, sistem menyimpan data ke `pembelians` & `pembelian_details`, menambah `stok_pusat`, memperbarui `harga_modal` voucher, dan mencatat `ActivityLogger`. |
+| **Alur Alternatif** | - **Item kosong atau jumlah `< 1`:** Sistem menolak penyimpanan dan menampilkan pesan validasi.<br>- **Non-Admin Pusat mengakses fitur:** Sistem menolak akses (`403 Forbidden`). |
+| **Kondisi Akhir** | Transaksi barang masuk tersimpan dan stok gudang pusat otomatis bertambah. |
+
+#### UC-05: Distribusi Stok (Cabang ↔ Pusat)
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-05 — Pengajuan, Pengiriman, dan Penerimaan Distribusi Stok |
+| **Aktor** | Karyawan Cabang (Ajukan & Terima Fisik), Admin Pusat (Konfirmasi & Kirim Fisik) |
+| **Kondisi Awal** | Stok Gudang Pusat tersedia dan pengguna sudah login sesuai perannya. |
+| **Alur Utama** | 1. Karyawan Cabang membuka form pengajuan distribusi, memilih voucher dan jumlah diminta (`>= 1`).<br>2. Sistem memvalidasi bahwa stok pusat `> 0` dan sisa stok pusat setelah distribusi minimal `20%`.<br>3. Jika memenuhi syarat, sistem menyimpan pengajuan dengan status `Dikonfirmasi` dan mengirim notifikasi ke Admin Pusat.<br>4. Admin Pusat membuka detail distribusi dan menekan tombol **Kirim Barang**, sistem memotong `stok_pusat` dan mencatat waktu pengiriman (`WIB`).<br>5. Karyawan Cabang menerima barang fisik, menginput `jumlah_diterima` (`<= jumlah_dikirim`), dan sistem menambah `stok_cabang` serta mengubah status menjadi `Sudah Diterima`. |
+| **Alur Alternatif** | - **Jumlah diminta `0` / kosong:** Form dan server menolak pengajuan.<br>- **Stok pusat habis atau sisa `< 20%`:** Sistem menolak pengajuan otomatis dan menampilkan batas maksimal pengajuan.<br>- **Jumlah diterima `> jumlah_dikirim`:** Sistem menolak input penerimaan. |
+| **Kondisi Akhir** | Stok Gudang Pusat berpindah ke Stok Cabang sesuai jumlah fisik yang diterima dan tercatat di log aktivitas. |
+
+#### UC-06: Pencatatan Barang Keluar & Cetak Struk
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-06 — Catat Barang Keluar & Cetak Struk |
+| **Aktor** | Admin Pusat (Gudang Pusat), Karyawan Cabang (Cabang Penugasan) |
+| **Kondisi Awal** | Pengguna sudah login dan stok voucher di lokasi terkait tersedia. |
+| **Alur Utama** | 1. Pengguna membuka halaman **Catat Barang Keluar** (`/penjualan/tambah`).<br>2. Pengguna mengisi tanggal, catatan (opsional), serta menambahkan baris item voucher beserta kuantitas (`>= 1`) dan harga.<br>3. Sistem memvalidasi bahwa seluruh baris memiliki voucher terpilih dan `Qty >= 1` (tidak boleh `0`).<br>4. Sistem memverifikasi kecukupan stok pada `stok_pusat` (Admin Pusat) atau `stok_cabang` (Karyawan Cabang).<br>5. Setelah konfirmasi, sistem menyimpan `penjualans` & `penjualan_details`, memotong stok lokasi, mencatat `ActivityLogger`, dan mengarahkan ke halaman **Cetak Struk Barang Keluar**. |
+| **Alur Alternatif** | - **Qty bernilai `0` / kosong atau voucher belum dipilih:** Validasi form memblokir submit dan menampilkan peringatan.<br>- **Stok lokasi tidak mencukupi:** Sistem membatalkan transaksi dan menampilkan pesan sisa stok tersedia.<br>- **Cabang mencoba melihat/cetak struk cabang lain atau Pusat:** Sistem menolak (`403 Forbidden`). |
+| **Kondisi Akhir** | Catatan barang keluar tersimpan, stok lokasi terpotong, dan bukti struk siap dicetak. |
+
+#### UC-07: Peramalan Kebutuhan Stok (SES, MAPE & ROP)
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-07 — Analisis Peramalan Kebutuhan Stok (SES, MAPE & ROP) |
+| **Aktor** | Owner, Admin Pusat |
+| **Kondisi Awal** | Pengguna login sebagai Owner atau Admin Pusat; data voucher tersedia. |
+| **Alur Utama** | 1. Pengguna membuka menu **Peramalan** (`/peramalan`).<br>2. Pengguna memilih Produk Voucher, Cakupan Lokasi (Semua, Pusat, atau Cabang tertentu), Mode Alpha (`Otomatis` / `Manual`), dan Lead Time Supplier.<br>3. `ForecastingService` mengambil histori mingguan barang keluar (`penjualan_details`), menghitung proyeksi *Single Exponential Smoothing* (SES), mengevaluasi galat APE & rata-rata MAPE dengan klasifikasi standar **Lewis (1982)** (*Sangat Akurat*, *Baik*, *Layak / Wajar*, *Tidak Akurat*), serta menghitung *Safety Stock* dan *Reorder Point* (ROP).<br>4. Sistem menampilkan banner ringkasan, kartu KPI, grafik Chart.js, rincian rumus terbuka, dan tabel deret waktu mingguan.<br>5. Jika Admin Pusat dan stok berada pada/di bawah ROP, Admin Pusat dapat menekan tombol **1-Click Draft Pembelian Supplier**. |
+| **Alur Alternatif** | - **Data histori penjualan kosong / `< 2` minggu:** Sistem menggunakan *fallback* aman dan menampilkan status `Belum Cukup Data Uji`.<br>- **Karyawan Cabang mencoba akses `/peramalan`:** Sistem menolak akses (`403 Forbidden`). |
+| **Kondisi Akhir** | Pengguna memperoleh rekomendasi kebutuhan stok minggu berikutnya, tingkat akurasi model, dan status ROP. |
+
+#### UC-08: Laporan Operasional & Ekspor Dokumen
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-08 — Melihat Laporan & Ekspor Dokumen (PDF, Excel, Word) |
+| **Aktor** | Owner, Admin Pusat, Karyawan Cabang |
+| **Kondisi Awal** | Pengguna sudah login ke sistem. |
+| **Alur Utama** | 1. Pengguna membuka menu **Laporan & Audit** (`/laporan`).<br>2. Pengguna memilih jenis laporan (Barang Masuk, Barang Keluar, Distribusi, atau Stok), rentang tanggal, dan lokasi.<br>3. Sistem menampilkan pratinjau tabel laporan sesuai filter dan batasan peran.<br>4. Pengguna memilih tombol ekspor **PDF**, **Excel (`.xlsx`)**, atau **Word (`.docx`)**.<br>5. `LaporanController` men-generate dokumen via DomPDF, PhpSpreadsheet, atau PHPWord dan mengirim file unduhan ke browser. |
+| **Alur Alternatif** | - **Karyawan Cabang:** Hanya dapat melihat dan mengekspor laporan untuk cabang penugasannya sendiri. |
+| **Kondisi Akhir** | Dokumen laporan berhasil diunduh dalam format yang dipilih. |
+
+#### UC-09: Pengaturan Sistem — Manajemen Pengguna & Log Aktivitas
+| Komponen | Deskripsi |
+| :--- | :--- |
+| **ID & Nama** | UC-09 — Kelola Akun Pengguna & Audit Trail Log Aktivitas |
+| **Aktor** | Owner |
+| **Kondisi Awal** | Pengguna login dengan role `Owner`. |
+| **Alur Utama** | 1. Owner membuka submenu **Manajemen Pengguna** untuk menambah, mengedit, atau menghapus akun pengguna.<br>2. Sistem memvalidasi keunikan Email & No. Karyawan serta mewajibkan pilihan cabang apabila role adalah `Karyawan Cabang`.<br>3. Owner membuka submenu **Log Aktivitas** untuk memfilter riwayat aksi pengguna dan memeriksa detail perubahan data dalam format JSON. |
+| **Alur Alternatif** | - **Owner mencoba menghapus akunnya sendiri:** Sistem menolak penghapusan.<br>- **Admin Pusat atau Karyawan Cabang mengakses `/pengguna` atau `/logs`:** Middleware `role:Owner` menolak akses (`403 Forbidden`). |
+| **Kondisi Akhir** | Data akun pengguna terkelola aman dan seluruh aktivitas sistem dapat diaudit oleh Owner. |
+
 ---
 
 ## 🏗️ Class Diagram (Model Domain & Layanan Inti)
