@@ -23,6 +23,9 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
   - [🏛️ Arsitektur Sistem (System Architecture Diagram)](#arsitektur-sistem)
   - [🔀 Activity Diagram (Alur Aktivitas Lengkap)](#activity-diagram)
   - [⏱️ Sequence Diagram (Urutan Interaksi Lengkap)](#sequence-diagram)
+  - [🔄 State Diagram (Siklus Status Distribusi & Stok)](#state-diagram)
+  - [🚀 Deployment Diagram (Infrastruktur & Runtime)](#deployment-diagram)
+  - [🖼️ Dokumentasi Halaman (Screenshots)](#dokumentasi-halaman)
 - **Pengembangan & Lisensi**
   - [📂 Struktur Direktori Utama](#struktur-direktori)
   - [🧩 Panduan Menambah Menu & Fitur Baru (Lengkap CRUD)](#panduan-crud)
@@ -264,7 +267,7 @@ Jika Anda memiliki Docker & Docker Compose:
 
 Project ini memiliki cakupan pengujian fitur yang lengkap menggunakan **Pest 3**:
 ```bash
-# Jalankan seluruh test suite (60 Feature & Unit Tests)
+# Jalankan seluruh test suite (61 Feature & Unit Tests)
 composer test
 
 # Atau jalankan langsung dengan artisan test
@@ -273,6 +276,53 @@ php artisan test
 # Atau jalankan khusus pengujian modul peramalan
 php artisan test --filter=PeramalanTest
 ```
+
+### 📋 Tabel Pengujian Black-Box (Referensi Bab 4)
+
+Ringkasan skenario pengujian fungsional seluruh fitur sistem berdasarkan *automated test suite* (`61 passed`):
+
+| No | Modul / Fitur | Skenario Uji | Masukan (Input) | Hasil yang Diharapkan | Status |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | **Autentikasi (Login)** | Login menggunakan Email / No. Karyawan & Captcha valid | `login` (Email / No. Karyawan), `password`, `captcha` cocok | Autentikasi berhasil, menu dimuat sesuai role, diarahkan ke Dashboard | ✅ Valid |
+| 2 | **Autentikasi (Validasi & Captcha)** | Login dengan Captcha salah, password salah, atau input kosong & refresh Captcha | `captcha` salah, `password` salah, field kosong, klik refresh | Login ditolak, pesan error tampil di bawah input, SVG Captcha baru tergenerate | ✅ Valid |
+| 3 | **Autentikasi (Logout)** | Keluar dari sesi aplikasi | Klik tombol **Logout** (`POST /logout`) | Sesi berakhir, log logout tercatat, diarahkan kembali ke `/login` | ✅ Valid |
+| 4 | **Dashboard Terpadu** | Menampilkan metrik KPI & grafik operasional sesuai role (`Owner`, `Admin Pusat`, `Karyawan Cabang`) | Akses `/Admin` atau `/dashboard` setelah login | KPI, info user, dan grafik Chart.js tampil; warna grafik mengikuti master provider | ✅ Valid |
+| 5 | **Filter Global Dashboard** | Memfilter data dashboard berdasarkan periode dan lokasi | Pilih filter bulan, tahun, dan lokasi/cabang | Seluruh metrik dan grafik diperbarui sesuai filter | ✅ Valid |
+| 6 | **Notifikasi Topbar** | Menampilkan notifikasi permohonan distribusi baru & menandai dibaca | Pengajuan distribusi baru, buka lonceng notifikasi, klik baca | Badge & daftar notifikasi muncul (JSON valid) lalu hilang setelah dibaca | ✅ Valid |
+| 7 | **Master Jenis Provider (Read)** | Menampilkan daftar Jenis Provider (Admin Pusat, Owner & view-only Cabang) | Akses halaman `/provider` | Daftar Jenis Provider beserta warna tampil sesuai hak akses | ✅ Valid |
+| 8 | **Master Jenis Provider (Create)** | Menambah data Jenis Provider baru | `nama_provider`, `warna` valid; akses oleh Cabang | Data provider tersimpan; Cabang ditolak (`403 Forbidden`) | ✅ Valid |
+| 9 | **Master Jenis Provider (Update)** | Mengubah data Jenis Provider | Edit `nama_provider` / `warna` valid | Perubahan tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 10 | **Master Jenis Provider (Delete)** | Menghapus data Jenis Provider | Klik Hapus pada provider yang tidak terikat relasi | Data provider terhapus & tercatat di `ActivityLogger` | ✅ Valid |
+| 11 | **Master Jenis Voucher (Read)** | Menampilkan daftar Jenis Voucher (Admin Pusat, Owner & view-only Cabang) | Akses halaman `/jenis-voucher` | Daftar Jenis Voucher tampil sesuai hak akses | ✅ Valid |
+| 12 | **Master Jenis Voucher (Create)** | Menambah data Jenis Voucher baru | `nama_jenis` valid (tidak duplikat) | Data jenis voucher tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 13 | **Master Jenis Voucher (Update)** | Mengubah data Jenis Voucher | Edit `nama_jenis` valid | Perubahan tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 14 | **Master Jenis Voucher (Delete)** | Menghapus data Jenis Voucher | Klik Hapus pada jenis voucher | Data jenis voucher terhapus & tercatat di `ActivityLogger` | ✅ Valid |
+| 15 | **Master Voucher (Read)** | Menampilkan katalog Voucher & pembatasan mode view-only Cabang | Akses halaman `/voucher` sebagai Pusat, Owner, atau Cabang | Daftar voucher tampil; Cabang tidak melihat tombol tambah | ✅ Valid |
+| 16 | **Master Voucher (Create)** | Menambah Voucher baru, cek duplikat & blokir akses Cabang | `nama_voucher`, `provider_id`, `jenis_voucher_id`, `harga_modal`, `harga_jual` | Voucher valid tersimpan; duplikat ditolak; Cabang ditolak (`403`) di `/voucher/tambah` | ✅ Valid |
+| 17 | **Master Voucher (Update)** | Mengubah data Voucher | Edit harga atau atribut voucher valid | Perubahan tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 18 | **Master Voucher (Delete)** | Menghapus data Voucher | Klik Hapus pada voucher | Data voucher terhapus & tercatat di `ActivityLogger` | ✅ Valid |
+| 19 | **Master Cabang (Read)** | Menampilkan daftar Cabang & blokir akses Cabang | Akses `/cabang` sebagai Admin Pusat, Owner, atau Cabang | Daftar cabang tampil untuk Pusat/Owner; Cabang ditolak (`403`) | ✅ Valid |
+| 20 | **Master Cabang (Create)** | Menambah Cabang baru & validasi duplikat nama cabang | `nama_cabang` unik (case/spasi-insensitive), alamat, `no_telepon` | Cabang baru tersimpan; nama cabang duplikat ditolak | ✅ Valid |
+| 21 | **Master Cabang (Update)** | Mengubah data Cabang | Edit `nama_cabang`, `no_telepon`, dan alamat cabang | Perubahan tersimpan & form edit menampilkan data terisi | ✅ Valid |
+| 22 | **Master Cabang (Delete)** | Menghapus Cabang & proteksi cabang yang memiliki karyawan aktif | Hapus cabang kosong vs cabang dengan karyawan aktif | Cabang kosong terhapus; cabang dengan karyawan aktif ditolak | ✅ Valid |
+| 23 | **Master Pemasok (Read)** | Menampilkan daftar Pemasok & blokir akses Cabang | Akses `/pemasok` sebagai Admin Pusat, Owner, atau Cabang | Daftar pemasok tampil untuk Pusat/Owner; Cabang ditolak (`403`) | ✅ Valid |
+| 24 | **Master Pemasok (Create)** | Menambah data Pemasok baru | `nama_pemasok`, kontak, alamat valid | Data pemasok tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 25 | **Master Pemasok (Update)** | Mengubah data Pemasok | Edit data pemasok valid | Perubahan tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 26 | **Master Pemasok (Delete)** | Menghapus data Pemasok | Klik Hapus pada pemasok | Data pemasok terhapus & tercatat di `ActivityLogger` | ✅ Valid |
+| 27 | **Stok Gudang Pusat** | Menampilkan persediaan pusat & filter status stok | Filter status `aman`, `menipis`, `habis`; akses oleh Cabang | Daftar stok terfilter akurat untuk Admin/Owner; Cabang ditolak (`403`) | ✅ Valid |
+| 28 | **Stok Cabang** | Menampilkan persediaan fisik etalase cabang | Akses halaman `/stok-cabang` sebagai Pusat, Owner, atau Cabang | Data stok cabang tampil sesuai cakupan lokasi masing-masing role | ✅ Valid |
+| 29 | **Barang Masuk (Pusat)** | Catat pembelian dari pemasok ke gudang pusat (+ opsional bukti struk) | `pemasok_id`, tanggal, voucher, `jumlah > 0`, `harga_beli`, file struk | Transaksi tersimpan, `stok_pusat` bertambah, `harga_modal` terupdate | ✅ Valid |
+| 30 | **Distribusi (Validasi Pengajuan)** | Pengajuan cabang dengan jumlah `0`, saat stok pusat `0`, atau sisa pusat `< 20%` | `jumlah_diminta = 0` atau melebihi `80%` stok pusat | Pengajuan ditolak validasi / sistem dengan pesan batas maksimal pengajuan | ✅ Valid |
+| 31 | **Distribusi (Siklus Lengkap)** | Pengajuan valid $\rightarrow$ Auto-Konfirmasi $\rightarrow$ Kirim DO Pusat $\rightarrow$ Terima Fisik Cabang | Pengajuan valid $\rightarrow$ klik Kirim $\rightarrow$ input `jumlah_diterima <= jumlah_dikirim` | `stok_pusat` terpotong saat kirim (WIB) & `stok_cabang` bertambah saat diterima | ✅ Valid |
+| 32 | **Barang Keluar (Validasi)** | Catat barang keluar dengan `jumlah = 0` atau melebihi stok tersedia | `items[0][jumlah] = 0` atau `jumlah > stok` lokasi | Ditolak validasi form & server (`items.0.jumlah`), stok tidak terpotong | ✅ Valid |
+| 33 | **Barang Keluar (Transaksi & Struk)** | Catat barang keluar Pusat/Cabang (tanpa pembayaran) & cetak struk | Voucher valid, `jumlah >= 1`, stok mencukupi | Stok lokasi terpotong, struk barang keluar tampil, akses struk cabang lain ditolak (`403`) | ✅ Valid |
+| 34 | **Peramalan Stok (SES, MAPE & ROP)** | Analisis SES (Auto Grid Search `0.1–0.9` & Manual $\alpha$), MAPE Lewis (1982), ROP & fallback data kosong | `voucher_id`, `cabang_id`, `alpha_mode`, `alpha`, `lead_time`; akses oleh Cabang | Proyeksi $F_{t+1}$, MAPE, kategori akurasi, Safety Stock & ROP akurat; tombol draft PO hanya untuk Admin Pusat; Cabang ditolak (`403`) | ✅ Valid |
+| 35 | **Laporan & Ekspor Dokumen** | Pratinjau laporan operasional & ekspor ke PDF, Excel, dan Word | Jenis laporan (`pembelian`, `penjualan`, `distribusi`, `stok`), tanggal, lokasi | Tabel pratinjau tampil sesuai role & file `.pdf`, `.xlsx`, `.docx` berhasil diunduh | ✅ Valid |
+| 36 | **Manajemen Pengguna (Read)** | Menampilkan daftar akun pengguna & blokir akses non-Owner | Akses `/pengguna` sebagai Owner vs Admin/Cabang | Daftar pengguna tampil untuk Owner; Admin/Cabang ditolak (`403`) | ✅ Valid |
+| 37 | **Manajemen Pengguna (Create)** | Menambah pengguna baru & validasi wajib cabang untuk `Karyawan Cabang` | Data user valid vs `Karyawan Cabang` tanpa `cabang_id` | Akun valid tersimpan; `Karyawan Cabang` tanpa cabang ditolak validasi | ✅ Valid |
+| 38 | **Manajemen Pengguna (Update)** | Mengubah data & role akun pengguna | Edit profil, role, atau cabang penugasan pengguna | Perubahan tersimpan & tercatat di `ActivityLogger` | ✅ Valid |
+| 39 | **Manajemen Pengguna (Delete)** | Menghapus akun pengguna & larangan hapus akun sendiri | Hapus akun lain vs hapus akun yang sedang login | Akun lain terhapus; penghapusan akun sendiri ditolak sistem | ✅ Valid |
+| 40 | **Log Aktivitas / Audit Trail (Owner)** | Melihat riwayat aktivitas sistem, detail JSON perubahan & waktu WIB | Filter modul/aksi/tanggal; akses oleh non-Owner | Log aktivitas & detail JSON tampil dengan zona waktu WIB; non-Owner ditolak (`403`) | ✅ Valid |
 
 ---
 
@@ -1206,6 +1256,116 @@ sequenceDiagram
         end
     end
 ```
+
+---
+
+<a id="state-diagram"></a>
+## 🔄 State Diagram (Siklus Status Distribusi & Stok)
+
+### 1. State Diagram Siklus Distribusi Stok (`Distribusi`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pengajuan : Karyawan Cabang ajukan permohonan
+    Pengajuan --> Ditolak : Stok Pusat = 0 atau sisa < 20%
+    Pengajuan --> Dikonfirmasi : Stok Pusat memenuhi (sisa >= 20%)
+    Dikonfirmasi --> Dikirim : Admin Pusat kirim fisik (potong stok pusat)
+    Dikirim --> Sudah_Diterima : Karyawan Cabang terima fisik (tambah stok cabang)
+    Ditolak --> [*]
+    Sudah_Diterima --> [*]
+```
+
+### 2. State Diagram Status Persediaan & Reorder Point (`Stok & ROP`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Aman : Stok Awal > ROP
+    Aman --> Perlu_Restock : Barang Keluar / Kirim Distribusi (Stok <= ROP)
+    Perlu_Restock --> Habis : Stok Mencapai 0
+    Perlu_Restock --> Aman : Barang Masuk / Terima Distribusi (Stok > ROP)
+    Habis --> Aman : Barang Masuk / Terima Distribusi (Stok > ROP)
+    Habis --> Perlu_Restock : Restock Parsial (0 < Stok <= ROP)
+```
+
+---
+
+<a id="deployment-diagram"></a>
+## 🚀 Deployment Diagram (Infrastruktur & Runtime)
+
+Diagram berikut menggambarkan topologi *deployment* aplikasi pada lingkungan **Docker (FrankenPHP)** maupun **Lokal (Laragon / Artisan)**:
+
+```mermaid
+flowchart LR
+    subgraph ClientNode["💻 Client Device"]
+        Browser["Web Browser (Owner, Admin Pusat, Karyawan Cabang)"]
+    end
+
+    subgraph AppServer["🐳 Application Server (FrankenPHP / Laragon PHP ^8.2)"]
+        WebEngine["HTTP Server & PHP Runtime"]
+        LaravelApp["Laravel 12 App (Routes, Controllers, Services, Blade)"]
+        ViteAssets["Built Frontend Assets (public/build - Bootstrap 5, Chart.js)"]
+        PublicStorage[("Volume Storage (storage/app/public - Bukti Struk)")]
+    end
+
+    subgraph DbServer["🗄️ Database Server (MySQL 8.0)"]
+        MySQLDB[("wijaya_inventory (Tabel Data, Sessions, Cache, Queue Jobs)")]
+    end
+
+    Browser -->|HTTPS / HTTP| WebEngine
+    WebEngine --> LaravelApp
+    WebEngine --> ViteAssets
+    LaravelApp -->|Read / Write File| PublicStorage
+    LaravelApp -->|PDO MySQL TCP:3306| MySQLDB
+```
+
+---
+
+<a id="dokumentasi-halaman"></a>
+## 🖼️ Dokumentasi Halaman (Screenshots)
+
+Seluruh aset gambar antarmuka disimpan di folder [`docs/screenshots/`](docs/screenshots/).
+
+### 1. Halaman Login (`/login`)
+
+Menampilkan formulir masuk menggunakan **Email atau Nomor Karyawan**, **Password**, dan **Kode Keamanan (CAPTCHA)** berbasis SVG.
+
+![Halaman Login Wijaya Inventory](docs/screenshots/login.png)
+
+### 2. Dashboard Terpadu (`/Admin` / `/dashboard`)
+
+Menampilkan ringkasan KPI operasional *real-time*, filter global (Bulan, Tahun, Lokasi, Operator), serta visualisasi grafik Chart.js.
+
+![Dashboard Terpadu Wijaya Inventory](docs/screenshots/dashboard.png)
+
+### 3. Peramalan Kebutuhan Stok — SES, MAPE & ROP (`/peramalan`)
+
+Menampilkan parameter *Single Exponential Smoothing* (Auto/Manual $\alpha$, Lead Time), klasifikasi akurasi MAPE standar **Lewis (1982)**, *Safety Stock*, *Reorder Point* (ROP), grafik aktual vs proyeksi, serta tabel deret waktu mingguan.
+
+![Halaman Peramalan Stok Wijaya Inventory](docs/screenshots/peramalan.png)
+
+### 4. Barang Masuk — Pengadaan Pusat (`/pembelian`)
+
+Menampilkan daftar riwayat transaksi pengadaan voucher dari pemasok ke gudang pusat lengkap dengan fitur input barang masuk dan bukti faktur.
+
+![Halaman Barang Masuk Wijaya Inventory](docs/screenshots/barang-masuk.png)
+
+### 5. Distribusi Stok — Pusat & Cabang (`/distribusi`)
+
+Menampilkan daftar pengajuan distribusi antar cabang dan gudang pusat beserta pelacakan status (`Dikonfirmasi`, `Dikirim`, `Sudah Diterima`).
+
+![Halaman Distribusi Stok Wijaya Inventory](docs/screenshots/distribusi.png)
+
+### 6. Barang Keluar (`/penjualan`)
+
+Menampilkan halaman pencatatan dan riwayat barang keluar (tanpa proses pembayaran) beserta validasi stok dan cetak struk.
+
+![Halaman Barang Keluar Wijaya Inventory](docs/screenshots/barang-keluar.png)
+
+### 7. Laporan Operasional & Ekspor (`/laporan`)
+
+Menampilkan rekapitulasi laporan terpadu dengan filter tanggal/lokasi serta tombol ekspor ke format **PDF**, **Excel (`.xlsx`)**, dan **Word (`.docx`)**.
+
+![Halaman Laporan Wijaya Inventory](docs/screenshots/laporan.png)
 
 ---
 
