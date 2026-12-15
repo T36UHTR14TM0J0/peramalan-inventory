@@ -434,7 +434,6 @@
     <!-- PAGE HEADER REUSABLE -->
     <x-page-header
         title="Persediaan Stok Cabang"
-        subtitle="Monitoring ketersediaan stok fisik voucher yang siap dijual di outlet cabang, status ketersediaan, dan pengajuan restock."
         icon="bi-shop"
         category="Inventori & Cabang"
     >

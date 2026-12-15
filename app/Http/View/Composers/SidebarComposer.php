@@ -56,7 +56,7 @@ class SidebarComposer
         if ($role === 'Admin Pusat' || $role === 'Owner') {
             $items[] = $this->makeMenu('Peramalan', 'peramalan.index', 'bi-graph-up-arrow');
         }
-        $items[] = $this->makeMenu('Laporan & Audit', 'laporan.index', 'bi-file-earmark-bar-graph');
+        $items[] = $this->makeMenu('Laporan', 'laporan.index', 'bi-file-earmark-bar-graph');
 
         if ($role === 'Owner') {
             $items[] = $this->makeMenu('Pengaturan Sistem', null, 'bi-gear-wide-connected', [

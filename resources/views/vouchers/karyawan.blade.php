@@ -123,7 +123,6 @@
     <!-- PAGE HEADER -->
     <x-page-header
         title="Daftar Voucher"
-        subtitle="Daftar tarif resmi voucher aktif untuk referensi transaksi kasir dan pengajuan stok cabang."
         icon="bi-ticket-perforated-fill"
         category="Katalog Operasional"
     >

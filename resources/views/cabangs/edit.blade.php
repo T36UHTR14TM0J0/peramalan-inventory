@@ -59,7 +59,7 @@
         title="Edit Cabang: {{ $cabang->nama_cabang }}"
         subtitle="Perbarui data identitas cabang, domisili alamat operasional, atau nomor telepon."
         icon="bi-pencil-square"
-        category="Master Data Cabang"
+        category=" Data Cabang"
     />
 
     <!-- FORM CARD -->

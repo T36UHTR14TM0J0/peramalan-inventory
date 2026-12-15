@@ -162,7 +162,7 @@
     <!-- PAGE HEADER -->
     <x-page-header
         title="Data Cabang Operasional"
-        subtitle="Kelola data kantor cabang, domisili alamat operasional, dan kontak cabang."
+        subtitle=""
         icon="bi-shop-window"
         category="Master Data Cabang"
     >

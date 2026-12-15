@@ -143,4 +143,25 @@
         border-color: #93C5FD;
         transform: translateX(-1.5px);
     }
+    .btn-back-header:hover {
+    background: #F8FAFC;
+    color: #2563EB;
+    border-color: #93C5FD;
+    transform: translateX(-1.5px);
+}
+
+@media (min-width: 768px) {
+    .header-left-block {
+        flex-shrink: 0;
+    }
+
+    .header-text-block {
+        min-width: max-content;
+    }
+
+    .header-actions-box {
+        width: auto !important;
+        flex-shrink: 0;
+    }
+}
 </style>

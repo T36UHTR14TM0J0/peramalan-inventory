@@ -391,8 +391,7 @@
 
     <!-- PAGE HEADER REUSABLE (CARD STYLE) -->
     <x-page-header
-        title="Laporan Operasional Terpadu"
-        subtitle="Rekapitulasi transaksi penjualan, pembelian restock, distribusi voucher, dan mutasi stok."
+        title="Laporan Operasional"
         icon="bi-file-earmark-bar-graph-fill"
         category="Laporan  Rekapitulasi"
     >

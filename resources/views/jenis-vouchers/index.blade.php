@@ -149,8 +149,8 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Master Jenis Voucher"
-        subtitle="Kelola kategori klasifikasi voucher (Paket Data, Pulsa Reguler), kapasitas kuota, dan masa aktif produk."
+        title="Jenis Voucher"
+        subtitle=""
         icon="bi-tags-fill"
         category="Master Data Voucher"
     >

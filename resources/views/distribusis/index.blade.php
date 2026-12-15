@@ -418,7 +418,6 @@
     <!-- PAGE HEADER REUSABLE -->
     <x-page-header
         title="Permohonan & Distribusi Stok"
-        subtitle="Siklus pengajuan permohonan stok cabang, verifikasi persetujuan pusat, dan monitoring pengiriman fisik."
         icon="bi-truck"
         category="Logistik & Distribusi"
     >

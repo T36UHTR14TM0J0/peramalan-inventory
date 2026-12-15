@@ -107,7 +107,7 @@
 @section('content')
 <!-- HEADER UTAMA HALAMAN -->
 <x-page-header
-    title="{{ $activeView === 'owner' ? 'Dashboard Owner (Eksekutif & Finansial)' : ($activeView === 'cabang' ? 'Dashboard Cabang: ' . ($selectedCabang?->nama_cabang ?? 'Cabang') : 'Dashboard Pusat (Gudang & Logistik)') }}"
+    title="{{ $activeView === 'owner' ? 'Dashboard Owner ' : ($activeView === 'cabang' ? 'Dashboard Cabang: ' . ($selectedCabang?->nama_cabang ?? 'Cabang') : 'Dashboard Pusat (Gudang & Logistik)') }}"
     subtitle="{{ $activeView === 'owner' ? 'Ringkasan eksekutif performa omset, pengadaan modal, estimasi margin laba, dan sebaran jaringan cabang' : ($activeView === 'cabang' ? 'Monitoring operasional penjualan kasir harian, persediaan stok fisik lokal, dan status restock ke pusat' : 'Pusat kendali operasional logistik, persediaan gudang pusat, pengadaan pemasok, dan distribusi multi-cabang') }}"
     icon="{{ $activeView === 'owner' ? 'bi-briefcase' : ($activeView === 'cabang' ? 'bi-shop' : 'bi-building') }}"
 >
@@ -133,15 +133,14 @@
                     </span>
                 @endif
             </div>
-            <p class="mb-0 text-light opacity-75 small">
-                Peran: <strong>{{ $user?->role ?? 'Staf Operasional' }}</strong>
+            {{-- <p class="mb-0 text-light opacity-75 small">
                 @if($user?->cabang)
                     &middot; Lokasi Penugasan: <strong>{{ $user->cabang->nama_cabang }}</strong>
                 @else
                     &middot; Lokasi Penugasan: <strong>Kantor Pusat</strong>
                 @endif
                 &middot; Akses Dashboard: <strong>{{ $activeView === 'owner' ? 'Owner / Eksekutif' : ($activeView === 'pusat' ? 'Gudang Pusat & Logistik' : 'Operasional Cabang') }}</strong>
-            </p>
+            </p> --}}
         </div>
         <div>
             <span class="badge bg-white bg-opacity-15 text-white border border-white border-opacity-25 px-3 py-2">

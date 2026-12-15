@@ -177,7 +177,6 @@
     <!-- PAGE HEADER -->
     <x-page-header
         title="Pencatatan Barang Keluar"
-        subtitle="Log dan rekapitulasi data pengurangan stok voucher melalui pencatatan barang keluar (Pusat & Cabang)."
         icon="bi-box-arrow-up-right"
         category="Transaksi & Logistik"
     >

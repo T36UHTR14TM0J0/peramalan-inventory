@@ -712,7 +712,7 @@
 
         <!-- Footer Hero -->
         <div class="hero-footer">
-            <div>&copy; {{ date('Y') }} PT Wijaya Niaga Nusantara</div>
+            <div>&copy; {{ date('Y') }} WIJAYA PAYMENT</div>
             <div>Waktu Server: Asia/Jakarta (WIB)</div>
         </div>
     </div>
@@ -851,7 +851,7 @@
                     <span>Koneksi Terenkripsi  Sesi Aman (WIB)</span>
                 </div>
                 <div class="copyright-text">
-                    &copy; {{ date('Y') }} Wijaya Inventory AI Forecasting System.
+                    &copy; {{ date('Y') }} Wijaya Inventory Forecasting System.
                 </div>
             </div>
 

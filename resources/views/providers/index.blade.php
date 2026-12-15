@@ -149,8 +149,8 @@
 
     <!-- PAGE HEADER -->
     <x-page-header
-        title="Master Jenis Provider"
-        subtitle="Kelola daftar operator telekomunikasi seluler resmi (Telkomsel, Indosat Ooredoo, XL Axiata, Axis, Smartfren, Tri)."
+        title="Jenis Provider"
+        subtitle=""
         icon="bi-broadcast-pin"
         category="Master Data Provider"
     >

@@ -309,8 +309,8 @@
 
     <!-- PAGE HEADER REUSABLE (CARD STYLE) -->
     <x-page-header
-        title="Data Master Voucher"
-        subtitle="Kelola katalog master voucher, jenis provider, harga modal, dan harga jual produk."
+        title="Data Voucher"
+        subtitle=""
         icon="bi-ticket-perforated-fill"
         category="Master Data"
     >

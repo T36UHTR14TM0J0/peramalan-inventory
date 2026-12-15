@@ -59,7 +59,7 @@
         title="Tambah Cabang Baru"
         subtitle="Daftarkan kantor cabang operasional baru beserta alamat lengkap domisili."
         icon="bi-plus-circle-fill"
-        category="Master Data Cabang"
+        category=" Data Cabang"
     />
 
     <!-- FORM CARD -->
