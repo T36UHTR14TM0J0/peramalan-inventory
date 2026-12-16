@@ -83,12 +83,11 @@
         }
 
         .mobile-logo {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            padding: 6px;
+            background: #0E1E38;
+            padding: 7px;
             margin: 0 auto 8px;
             display: flex;
             align-items: center;
