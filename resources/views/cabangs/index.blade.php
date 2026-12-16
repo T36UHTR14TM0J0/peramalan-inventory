@@ -177,7 +177,7 @@
     <!-- MAIN CARD TABLE -->
     <x-card
         title="Daftar Kantor Cabang"
-        subtitle="Seluruh kantor cabang terdaftar untuk distribusi stok dan penjualan operasional."
+        subtitle="Seluruh kantor cabang terdaftar untuk distribusi stok dan barang keluar operasional."
         icon="bi-building-fill"
         :badge="$totalCount . ' Cabang'"
         noPadding="true"

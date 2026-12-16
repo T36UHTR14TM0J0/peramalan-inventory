@@ -479,7 +479,7 @@ class ForecastingService
             return [
                 'method_label' => 'Single Exponential Smoothing (SES)',
                 'mode_label' => $modeLabel,
-                'narrative' => "Belum tersedia data historis penjualan kasir untuk {$voucherName} pada cakupan lokasi ini, sehingga perhitungan deret waktu SES belum dapat menghasilkan proyeksi periode berikutnya.",
+                'narrative' => "Belum tersedia data historis barang keluar untuk {$voucherName} pada cakupan lokasi ini, sehingga perhitungan deret waktu SES belum dapat menghasilkan proyeksi periode berikutnya.",
                 'parameter_note' => 'Minimal dibutuhkan 1–2 periode transaksi mingguan untuk menginisialisasi pemulusan eksponensial dan evaluasi MAPE.',
             ];
         }
@@ -502,7 +502,7 @@ class ForecastingService
         return [
             'method_label' => 'Single Exponential Smoothing (SES)',
             'mode_label' => $modeLabel,
-            'narrative' => "Berdasarkan pemulusan eksponensial tunggal (SES) terhadap {$periodCount} periode penjualan mingguan dengan α = {$alphaFormatted}, estimasi kebutuhan {$voucherName} untuk periode berikutnya adalah {$forecastFormatted} unit (dibulatkan {$finalPredictedDemand} unit). {$stockAction}",
+            'narrative' => "Berdasarkan pemulusan eksponensial tunggal (SES) terhadap {$periodCount} periode barang keluar mingguan dengan α = {$alphaFormatted}, estimasi kebutuhan {$voucherName} untuk periode berikutnya adalah {$forecastFormatted} unit (dibulatkan {$finalPredictedDemand} unit). {$stockAction}",
             'parameter_note' => $parameterNote,
         ];
     }

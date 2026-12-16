@@ -117,7 +117,7 @@
                             oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)){document.getElementById('warnaPicker').value=this.value}"
                         >
                     </div>
-                    <small class="text-muted" style="font-size: 11px;">Digunakan pada grafik komposisi stok &amp; penjualan per operator.</small>
+                    <small class="text-muted" style="font-size: 11px;">Digunakan pada grafik komposisi stok &amp; barang keluar per operator.</small>
                     @error('warna')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror

@@ -103,7 +103,14 @@
     <!-- KOP RESMI LAPORAN -->
     <div class="header-kop">
         <h1>WIJAYA INVENTORY</h1>
-        <h2>LAPORAN OPERASIONAL TERPADU: {{ strtoupper($jenisLaporan) }}</h2>
+        @php
+            $labelJenisPdf = match ($jenisLaporan) {
+                'penjualan' => 'BARANG KELUAR',
+                'pembelian' => 'BARANG MASUK',
+                default => strtoupper($jenisLaporan),
+            };
+        @endphp
+        <h2>LAPORAN OPERASIONAL TERPADU: {{ $labelJenisPdf }}</h2>
         <p>Sistem Informasi Manajemen Inventori  Distribusi Voucher Telekomunikasi</p>
     </div>
 
@@ -156,7 +163,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="5" class="text-end">GRAND TOTAL PENJUALAN:</th>
+                    <th colspan="5" class="text-end">GRAND TOTAL BARANG KELUAR:</th>
                     <th class="text-center">{{ $totalKuantitas }} Unit</th>
                     <th class="text-end" style="color: #1D4ED8;">Rp {{ number_format($totalNominal, 0, ',', '.') }}</th>
                 </tr>
@@ -168,7 +175,7 @@
             <thead>
                 <tr>
                     <th style="width: 30px;" class="text-center">No.</th>
-                    <th class="text-start">Kode Pembelian</th>
+                    <th class="text-start">Kode Barang Masuk</th>
                     <th class="text-start">Tanggal</th>
                     <th class="text-start">Pemasok / Supplier</th>
                     <th class="text-start">Petugas Input</th>
@@ -195,7 +202,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="5" class="text-end">GRAND TOTAL PENGADAAN:</th>
+                    <th colspan="5" class="text-end">GRAND TOTAL BARANG MASUK:</th>
                     <th class="text-center">{{ $totalKuantitas }} Unit</th>
                     <th class="text-end" style="color: #1D4ED8;">Rp {{ number_format($totalNominal, 0, ',', '.') }}</th>
                 </tr>

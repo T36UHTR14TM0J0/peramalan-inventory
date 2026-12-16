@@ -146,7 +146,7 @@ class NotificationService
                 'message' => "Persediaan [{$namaVoucher}] tersisa {$sp->stok} unit di gudang pusat.",
                 'time' => 'Batas Kritis',
                 'url' => route('pembelian.create', ['voucher_id' => $sp->voucher_id]),
-                'action_label' => 'Restock Pembelian',
+                'action_label' => 'Restock Barang Masuk',
             ];
         }
 

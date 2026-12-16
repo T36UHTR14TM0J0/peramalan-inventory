@@ -49,7 +49,7 @@ test('peramalan mendukung mode ganda alpha (auto mape terkecil & manual), rop, d
         ->assertSee('Titik Pesan Ulang (ROP)')
         ->assertSee('Safety Stock (Buffer)')
         ->assertSee('Otomatis / Optimal MAPE')
-        ->assertSee('Buat Draft Pembelian Supplier');
+        ->assertSee('Buat Draft Barang Masuk Supplier');
 
     // Owner hanya memiliki akses monitoring (tidak memiliki pembelian.create)
     $responseOwner = $this->actingAs($owner)->get(route('peramalan.index', [
@@ -58,7 +58,7 @@ test('peramalan mendukung mode ganda alpha (auto mape terkecil & manual), rop, d
     ]));
 
     $responseOwner->assertOk()
-        ->assertDontSee('Buat Draft Pembelian Supplier');
+        ->assertDontSee('Buat Draft Barang Masuk Supplier');
 });
 
 test('rumus matematis single exponential smoothing dan mape dihitung secara akurat tanpa faktor ai', function () {
@@ -128,5 +128,5 @@ test('peramalan menangani kalkulasi dengan fallback aman saat data histori koson
 
     $response->assertOk()
         ->assertSee('Peramalan Kebutuhan Stok (Metode SES)')
-        ->assertSee('Belum tersedia data historis penjualan kasir');
+        ->assertSee('Belum tersedia data historis barang keluar');
 });

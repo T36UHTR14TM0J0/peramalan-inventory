@@ -49,7 +49,12 @@ class LaporanController extends Controller
         $pdf = Pdf::loadView('laporans.export-pdf', $data)
             ->setPaper('a4', $data['jenisLaporan'] === 'distribusi' ? 'landscape' : 'portrait');
 
-        $filename = 'Laporan_'.ucfirst($data['jenisLaporan']).'_'.date('Ymd', strtotime($data['tanggalMulai'])).'_'.date('Ymd', strtotime($data['tanggalSelesai'])).'.pdf';
+        $labelJenis = match ($data['jenisLaporan']) {
+            'penjualan' => 'Barang_Keluar',
+            'pembelian' => 'Barang_Masuk',
+            default => ucfirst($data['jenisLaporan']),
+        };
+        $filename = 'Laporan_'.$labelJenis.'_'.date('Ymd', strtotime($data['tanggalMulai'])).'_'.date('Ymd', strtotime($data['tanggalSelesai'])).'.pdf';
 
         return $pdf->download($filename);
     }
@@ -65,7 +70,12 @@ class LaporanController extends Controller
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->setTitle(substr(ucfirst($data['jenisLaporan']), 0, 30));
+        $labelJenis = match ($data['jenisLaporan']) {
+            'penjualan' => 'Barang Keluar',
+            'pembelian' => 'Barang Masuk',
+            default => ucfirst($data['jenisLaporan']),
+        };
+        $sheet->setTitle(substr($labelJenis, 0, 30));
 
         $lastCol = match ($data['jenisLaporan']) {
             'distribusi' => 'I',
@@ -79,7 +89,7 @@ class LaporanController extends Controller
         $sheet->mergeCells("A3:{$lastCol}3");
 
         $sheet->setCellValue('A1', 'WIJAYA INVENTORY — SISTEM MANAJEMEN INVENTORI');
-        $sheet->setCellValue('A2', 'LAPORAN OPERASIONAL TERPADU: '.strtoupper($data['jenisLaporan']));
+        $sheet->setCellValue('A2', 'LAPORAN OPERASIONAL TERPADU: '.strtoupper($labelJenis));
         $sheet->setCellValue('A3', 'Periode: '.date('d M Y', strtotime($data['tanggalMulai'])).' s/d '.date('d M Y', strtotime($data['tanggalSelesai'])).' | Lokasi: '.$data['namaCabangFilter'].' | Waktu Cetak: '.now()->format('d/m/Y H:i').' WIB');
 
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->getColor()->setARGB('172B4D');
@@ -141,7 +151,7 @@ class LaporanController extends Controller
                 break;
 
             case 'pembelian':
-                $headers = ['No.', 'Kode Pembelian', 'Tanggal', 'Pemasok / Supplier', 'Petugas Input', 'Kuantitas (Unit)', 'Total Tagihan (Rp)'];
+                $headers = ['No.', 'Kode Barang Masuk', 'Tanggal', 'Pemasok / Supplier', 'Petugas Input', 'Kuantitas (Unit)', 'Total Tagihan (Rp)'];
                 $sheet->fromArray($headers, null, "A{$row}");
                 $sheet->getStyle("A{$row}:G{$row}")->applyFromArray($headerStyle);
 
@@ -273,7 +283,7 @@ class LaporanController extends Controller
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        $filename = 'Laporan_'.ucfirst($data['jenisLaporan']).'_'.date('Ymd', strtotime($data['tanggalMulai'])).'_'.date('Ymd', strtotime($data['tanggalSelesai'])).'.xlsx';
+        $filename = 'Laporan_'.str_replace(' ', '_', $labelJenis).'_'.date('Ymd', strtotime($data['tanggalMulai'])).'_'.date('Ymd', strtotime($data['tanggalSelesai'])).'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
@@ -305,8 +315,13 @@ class LaporanController extends Controller
         ]);
 
         // Judul Header Dokumen (Rata Tengah)
+        $labelJenis = match ($data['jenisLaporan']) {
+            'penjualan' => 'Barang Keluar',
+            'pembelian' => 'Barang Masuk',
+            default => ucfirst($data['jenisLaporan']),
+        };
         $section->addText('WIJAYA INVENTORY — SISTEM MANAJEMEN INVENTORI', ['bold' => true, 'size' => 15, 'color' => '172B4D'], ['alignment' => Jc::CENTER]);
-        $section->addText('LAPORAN OPERASIONAL TERPADU: '.strtoupper($data['jenisLaporan']), ['bold' => true, 'size' => 12, 'color' => '2563EB'], ['alignment' => Jc::CENTER]);
+        $section->addText('LAPORAN OPERASIONAL TERPADU: '.strtoupper($labelJenis), ['bold' => true, 'size' => 12, 'color' => '2563EB'], ['alignment' => Jc::CENTER]);
         $section->addText('Periode: '.date('d M Y', strtotime($data['tanggalMulai'])).' s/d '.date('d M Y', strtotime($data['tanggalSelesai'])).' | Lokasi: '.$data['namaCabangFilter'].' | Waktu Cetak: '.now()->format('d/m/Y H:i').' WIB', ['italic' => true, 'size' => 9.5, 'color' => '64748B'], ['alignment' => Jc::CENTER]);
         $section->addTextBreak(1);
 
@@ -355,7 +370,7 @@ class LaporanController extends Controller
                 }
 
                 $table->addRow(null, ['cantSplit' => true]);
-                $table->addCell(10300, ['gridSpan' => 5, 'bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('GRAND TOTAL PENJUALAN:', $boldTextStyle, ['alignment' => Jc::END]);
+                $table->addCell(10300, ['gridSpan' => 5, 'bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('GRAND TOTAL BARANG KELUAR:', $boldTextStyle, ['alignment' => Jc::END]);
                 $table->addCell(1700, ['bgColor' => 'F1F5F9', 'valign' => 'center'])->addText(number_format($data['totalKuantitas']).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
                 $table->addCell(2500, ['bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('Rp '.number_format($data['totalNominal'], 0, ',', '.'), $boldTextStyle, ['alignment' => Jc::END]);
                 break;
@@ -363,7 +378,7 @@ class LaporanController extends Controller
             case 'pembelian':
                 $table->addRow(400, ['tblHeader' => true, 'cantSplit' => true]);
                 $table->addCell(800, $headerCellStyle)->addText('No.', $headerTextStyle, ['alignment' => Jc::CENTER]);
-                $table->addCell(2600, $headerCellStyle)->addText('Kode Pembelian', $headerTextStyle, ['alignment' => Jc::CENTER]);
+                $table->addCell(2600, $headerCellStyle)->addText('Kode Barang Masuk', $headerTextStyle, ['alignment' => Jc::CENTER]);
                 $table->addCell(2300, $headerCellStyle)->addText('Tanggal', $headerTextStyle, ['alignment' => Jc::CENTER]);
                 $table->addCell(2600, $headerCellStyle)->addText('Pemasok / Supplier', $headerTextStyle);
                 $table->addCell(2000, $headerCellStyle)->addText('Petugas Input', $headerTextStyle);
@@ -385,7 +400,7 @@ class LaporanController extends Controller
                 }
 
                 $table->addRow(null, ['cantSplit' => true]);
-                $table->addCell(10300, ['gridSpan' => 5, 'bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('GRAND TOTAL PENGADAAN:', $boldTextStyle, ['alignment' => Jc::END]);
+                $table->addCell(10300, ['gridSpan' => 5, 'bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('GRAND TOTAL BARANG MASUK:', $boldTextStyle, ['alignment' => Jc::END]);
                 $table->addCell(1700, ['bgColor' => 'F1F5F9', 'valign' => 'center'])->addText(number_format($data['totalKuantitas']).' Unit', $boldTextStyle, ['alignment' => Jc::CENTER]);
                 $table->addCell(2500, ['bgColor' => 'F1F5F9', 'valign' => 'center'])->addText('Rp '.number_format($data['totalNominal'], 0, ',', '.'), $boldTextStyle, ['alignment' => Jc::END]);
                 break;

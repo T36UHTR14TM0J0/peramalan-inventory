@@ -143,7 +143,7 @@
 
         <x-card
             title="Formulir Pengajuan Permohonan Distribusi"
-            subtitle="Pastikan kuantitas unit yang diajukan sesuai dengan estimasi kebutuhan transaksi penjualan cabang."
+            subtitle="Pastikan kuantitas unit yang diajukan sesuai dengan estimasi kebutuhan transaksi barang keluar cabang."
             icon="bi-file-earmark-text-fill"
         >
             <div class="row g-3 g-md-4 mb-4">

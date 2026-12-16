@@ -91,11 +91,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/stok/cabang', [StokController::class, 'cabang'])->name('stok-cabang.index');
     Route::get('/karyawan/stok', [StokController::class, 'cabang'])->name('karyawan.stok');
 
-    // 5. Pengadaan & Pembelian (Restock Pusat)
-    Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
-    Route::get('/pembelian/tambah', [PembelianController::class, 'create'])->name('pembelian.create');
-    Route::post('/pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
-    Route::get('/pembelian/{id}', [PembelianController::class, 'show'])->name('pembelian.show');
+    // 5. Barang Masuk (Restock Pusat)
+    Route::get('/barang-masuk', [PembelianController::class, 'index'])->name('pembelian.index');
+    Route::get('/barang-masuk/tambah', [PembelianController::class, 'create'])->name('pembelian.create');
+    Route::post('/barang-masuk', [PembelianController::class, 'store'])->name('pembelian.store');
+    Route::get('/barang-masuk/{id}', [PembelianController::class, 'show'])->name('pembelian.show');
 
     // 6. Permohonan & Distribusi Stok
     Route::get('/distribusi-stok', [DistribusiController::class, 'index'])->name('distribusi-stok');
@@ -112,12 +112,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/karyawan/penerimaan/{id}', [DistribusiController::class, 'show'])->name('karyawan.penerimaan.show');
     Route::post('/karyawan/penerimaan/{id}/terima', [DistribusiController::class, 'terima'])->name('karyawan.penerimaan.terima');
 
-    // 7. Kasir & Transaksi Penjualan (Pusat & Cabang)
-    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
-    Route::get('/penjualan/tambah', [PenjualanController::class, 'create'])->name('penjualan.create');
-    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
-    Route::get('/penjualan/{id}', [PenjualanController::class, 'show'])->name('penjualan.show');
-    Route::get('/penjualan/{id}/struk', [PenjualanController::class, 'struk'])->name('penjualan.struk');
+    // 7. Transaksi Barang Keluar (Pusat & Cabang)
+    Route::get('/barang-keluar', [PenjualanController::class, 'index'])->name('penjualan.index');
+    Route::get('/barang-keluar/tambah', [PenjualanController::class, 'create'])->name('penjualan.create');
+    Route::post('/barang-keluar', [PenjualanController::class, 'store'])->name('penjualan.store');
+    Route::get('/barang-keluar/{id}', [PenjualanController::class, 'show'])->name('penjualan.show');
+    Route::get('/barang-keluar/{id}/struk', [PenjualanController::class, 'struk'])->name('penjualan.struk');
 
     // 8. Peramalan (Forecasting)
     Route::get('/peramalan', [PeramalanController::class, 'index'])->name('peramalan.index');

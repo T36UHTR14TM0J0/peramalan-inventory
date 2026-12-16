@@ -111,15 +111,15 @@ test('tombol aksi pada antarmuka blade tersembunyi sesuai role user', function (
     $responseVoucherAdmin->assertOk();
     $responseVoucherAdmin->assertSee('Tambah Voucher Baru');
 
-    // Owner melihat stok pusat tetapi tidak melihat tombol Restock Pembelian
+    // Owner melihat stok pusat tetapi tidak melihat tombol Restock Barang Masuk
     $responseStokOwner = $this->actingAs($owner)->get(route('stok-pusat.index'));
     $responseStokOwner->assertOk();
-    $responseStokOwner->assertDontSee('+ Restock Pembelian');
+    $responseStokOwner->assertDontSee('+ Restock Barang Masuk');
 
-    // Admin Pusat melihat stok pusat dan melihat tombol Restock Pembelian
+    // Admin Pusat melihat stok pusat dan melihat tombol Restock Barang Masuk
     $responseStokAdmin = $this->actingAs($admin)->get(route('stok-pusat.index'));
     $responseStokAdmin->assertOk();
-    $responseStokAdmin->assertSee('+ Restock Pembelian');
+    $responseStokAdmin->assertSee('+ Restock Barang Masuk');
 
     // Owner melihat distribusi tetapi tidak melihat tombol pengajuan / distribusi
     $responseDistribusiOwner = $this->actingAs($owner)->get(route('distribusi.index'));

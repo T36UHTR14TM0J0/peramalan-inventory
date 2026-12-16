@@ -18,7 +18,7 @@ class PembelianController extends Controller
     public function index(Request $request)
     {
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data barang masuk.');
         }
 
         $query = Pembelian::with(['pemasok', 'user', 'details.voucher'])->latest('tanggal_pembelian');
@@ -53,7 +53,7 @@ class PembelianController extends Controller
     public function create()
     {
         if (! auth()->user()->hasRole('Admin Pusat')) {
-            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi barang masuk.');
         }
 
         $pemasoks = Pemasok::all();
@@ -66,7 +66,7 @@ class PembelianController extends Controller
     public function store(Request $request)
     {
         if (! auth()->user()->hasRole('Admin Pusat')) {
-            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi pembelian.');
+            abort(403, 'Anda tidak memiliki hak akses untuk menambah transaksi barang masuk.');
         }
 
         $validated = $request->validate([
@@ -80,7 +80,7 @@ class PembelianController extends Controller
             'items.*.harga_beli' => 'required|integer|min:0',
         ], [
             'pemasok_id.required' => 'Pemasok wajib dipilih.',
-            'items.required' => 'Minimal harus menambahkan satu voucher yang dibeli.',
+            'items.required' => 'Minimal harus menambahkan satu voucher untuk barang masuk.',
         ]);
 
         return DB::transaction(function () use ($request, $validated) {
@@ -165,7 +165,7 @@ class PembelianController extends Controller
     public function show($id)
     {
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat data pembelian.');
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat data barang masuk.');
         }
 
         $pembelian = Pembelian::with(['pemasok', 'user', 'details.voucher.provider'])->findOrFail($id);

@@ -640,7 +640,7 @@
                     @if(auth()->user()?->hasRole('Admin Pusat'))
                         <a href="{{ $actionUrls['pembelian'] }}" class="btn-action-pembelian">
                             <i class="bi bi-cart-plus"></i>
-                            <span>Buat Draft Pembelian Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
+                            <span>Buat Draft Barang Masuk Supplier ({{ number_format(max(10, $suggestedOrderQty)) }} Unit)</span>
                         </a>
                     @endif
                     @if(auth()->user()?->hasRole('Karyawan Cabang'))
@@ -721,7 +721,7 @@
                     <div class="fw-bold text-warning" style="font-size: 14px;">Rp {{ number_format($estimasiBiayaModal, 0, ',', '.') }}</div>
                 </div>
                 <div class="col-md-3">
-                    <div class="small text-white-50">Potensi Omset Penjualan:</div>
+                    <div class="small text-white-50">Potensi Nilai Barang Keluar:</div>
                     <div class="fw-bold text-info" style="font-size: 14px;">Rp {{ number_format($estimasiOmset, 0, ',', '.') }}</div>
                 </div>
                 <div class="col-md-3">
@@ -885,8 +885,8 @@
 
     <!-- 5. VISUALISASI GRAFIK DERET WAKTU SES (CHART.JS) -->
     <x-card
-        title="Grafik Perbandingan Penjualan Aktual vs Peramalan SES & Batas ROP"
-        subtitle="Visualisasi deret waktu mingguan antara penjualan riil kasir (A_t), kurva pemulusan Single Exponential Smoothing (F_t), ambang Reorder Point (ROP), dan Safety Stock."
+        title="Grafik Perbandingan Barang Keluar Aktual vs Peramalan SES & Batas ROP"
+        subtitle="Visualisasi deret waktu mingguan antara barang keluar riil (A_t), kurva pemulusan Single Exponential Smoothing (F_t), ambang Reorder Point (ROP), dan Safety Stock."
         icon="bi-graph-up-arrow"
         noPadding="true"
         class="mb-3.5"
@@ -915,7 +915,7 @@
                             <div class="ses-step-badge">1</div>
                             <div class="ses-step-title">Agregasi Data Aktual (A<sub>t</sub>)</div>
                             <p class="ses-step-desc">
-                                Mengelompokkan riwayat transaksi penjualan voucher mingguan secara kronologis. Nilai periode pertama menjadi inisialisasi awal <strong>F<sub>1</sub> = A<sub>1</sub></strong>.
+                                Mengelompokkan riwayat transaksi barang keluar voucher mingguan secara kronologis. Nilai periode pertama menjadi inisialisasi awal <strong>F<sub>1</sub> = A<sub>1</sub></strong>.
                             </p>
                             <div class="mt-2.5 pt-2 border-top small text-muted">
                                 Aktual Terakhir (A<sub>t</sub>): <strong class="text-dark">{{ number_format($formulaBreakdown['ses']['last_actual'] ?? 0) }} Unit</strong>
@@ -929,7 +929,7 @@
                             <div class="ses-step-badge">2</div>
                             <div class="ses-step-title">Pemulusan Eksponensial (&alpha;)</div>
                             <p class="ses-step-desc">
-                                Menghitung proyeksi periode berikutnya dengan bobot konstanta pemulusan <strong>&alpha; ({{ $fmtAlpha($alpha) }})</strong> terhadap penjualan aktual dan ramalan sebelumnya.
+                                Menghitung proyeksi periode berikutnya dengan bobot konstanta pemulusan <strong>&alpha; ({{ $fmtAlpha($alpha) }})</strong> terhadap barang keluar aktual dan ramalan sebelumnya.
                             </p>
                             <div class="mt-2.5 pt-2 border-top small text-muted">
                                 Proyeksi F<sub>t+1</sub>: <strong class="text-primary">{{ number_format($nextPeriodForecast, 2, ',', '.') }} &approx; {{ number_format($finalPredictedDemand) }} Unit</strong>
@@ -1096,7 +1096,7 @@
                         <th style="width: 55px; white-space: nowrap;" class="text-center">NO</th>
                         <th class="text-start" style="min-width: 140px; white-space: nowrap;">Periode Waktu</th>
                         <th class="text-center" style="min-width: 130px; white-space: nowrap;">Tanggal Mulai</th>
-                        <th class="text-end" style="min-width: 170px; white-space: nowrap;">Penjualan Aktual (A<sub>t</sub>)</th>
+                        <th class="text-end" style="min-width: 170px; white-space: nowrap;">Barang Keluar Aktual (A<sub>t</sub>)</th>
                         <th class="text-end" style="min-width: 165px; white-space: nowrap;">Peramalan SES (F<sub>t</sub>)</th>
                         <th class="text-end" style="min-width: 175px; white-space: nowrap;">Galat Absolut |A<sub>t</sub> - F<sub>t</sub>|</th>
                         <th class="text-center" style="min-width: 175px; white-space: nowrap;">Galat Persentase (APE)</th>
@@ -1151,7 +1151,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
-                                Belum ada riwayat transaksi penjualan untuk voucher ini pada lokasi terpilih.
+                                Belum ada riwayat transaksi barang keluar untuk voucher ini pada lokasi terpilih.
                             </td>
                         </tr>
                     @endforelse
@@ -1254,7 +1254,7 @@
                     labels: chartData.labels,
                     datasets: [
                         {
-                            label: 'Penjualan Aktual Kasir (A_t)',
+                            label: 'Barang Keluar Aktual (A_t)',
                             data: chartData.aktual,
                             borderColor: '#2563EB',
                             backgroundColor: 'rgba(37, 99, 235, 0.1)',

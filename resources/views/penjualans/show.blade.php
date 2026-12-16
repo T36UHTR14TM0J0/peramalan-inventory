@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Penjualan | Wijaya Inventory')
-@section('topbar_title', 'Rincian Penjualan Internal')
+@section('title', 'Detail Barang Keluar | Wijaya Inventory')
+@section('topbar_title', 'Rincian Barang Keluar Internal')
 
 @push('styles')
 <style>

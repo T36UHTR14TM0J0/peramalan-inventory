@@ -30,8 +30,8 @@ test('dashboard menampilkan metrik operasional dan info user yang login', functi
     $this->actingAs($admin)->get('/Admin')
         ->assertOk()
         ->assertSee('Admin Operasional Pusat')
-        ->assertSee('Total Penjualan Bulan Ini')
-        ->assertSee('Total Pengadaan Restock')
+        ->assertSee('Total Barang Keluar Bulan Ini')
+        ->assertSee('Total Barang Masuk Restock')
         ->assertSee('Jaringan Cabang  Katalog', false);
 
     $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
@@ -57,8 +57,8 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
         ->assertSee('ownerCabangRankBarChart')
         ->assertSee('ownerDailyLineChart')
         ->assertSee('Tren Finansial 6 Bulan Terakhir')
-        ->assertSee('Komposisi Penjualan per Operator')
-        ->assertSee('Peringkat Kontribusi Penjualan per Cabang')
+        ->assertSee('Komposisi Barang Keluar per Operator')
+        ->assertSee('Peringkat Kontribusi Barang Keluar per Cabang')
         ->assertSee('Estimasi Laba Kotor');
 
     // 2. Dashboard Pusat
@@ -80,7 +80,7 @@ test('dashboard menampilkan grafik lengkap untuk perspektif pusat, cabang, dan o
         ->assertSee('cabangMetodeBayarChart')
         ->assertSee('cabangProviderPieChart')
         ->assertSee('cabangTopVoucherBarChart')
-        ->assertSee('Tren Penjualan Cabang (7 Hari Terakhir)')
+        ->assertSee('Tren Barang Keluar Cabang (7 Hari Terakhir)')
         ->assertSee('Komposisi Stok Cabang per Operator')
         ->assertSee('Top 5 Voucher Terlaris di Cabang Ini');
 });

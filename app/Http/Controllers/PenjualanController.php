@@ -19,7 +19,7 @@ class PenjualanController extends Controller
     public function index(Request $request)
     {
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat transaksi penjualan.');
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat transaksi barang keluar.');
         }
 
         $user = auth()->user();
@@ -73,7 +73,7 @@ class PenjualanController extends Controller
     public function create()
     {
         if (! auth()->user()->hasRole(['Admin Pusat', 'Karyawan Cabang'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk mencatat transaksi penjualan.');
+            abort(403, 'Anda tidak memiliki hak akses untuk mencatat transaksi barang keluar.');
         }
 
         $user = auth()->user();
@@ -88,7 +88,7 @@ class PenjualanController extends Controller
     public function store(Request $request)
     {
         if (! auth()->user()->hasRole(['Admin Pusat', 'Karyawan Cabang'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk mencatat transaksi penjualan.');
+            abort(403, 'Anda tidak memiliki hak akses untuk mencatat transaksi barang keluar.');
         }
 
         $user = auth()->user();
@@ -187,14 +187,14 @@ class PenjualanController extends Controller
     public function show($id)
     {
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat detail transaksi penjualan.');
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat detail transaksi barang keluar.');
         }
 
         $penjualan = Penjualan::with(['cabang', 'kasir', 'details.voucher.provider'])->findOrFail($id);
         $user = auth()->user();
 
         if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id && $penjualan->cabang_id !== $user->cabang_id) {
-            abort(403, 'Anda hanya dapat melihat transaksi penjualan cabang Anda.');
+            abort(403, 'Anda hanya dapat melihat transaksi barang keluar cabang Anda.');
         }
 
         return view('penjualans.show', compact('penjualan', 'user'));
@@ -204,14 +204,14 @@ class PenjualanController extends Controller
     public function struk($id)
     {
         if (! auth()->user()->hasRole(['Owner', 'Admin Pusat', 'Karyawan Cabang'])) {
-            abort(403, 'Anda tidak memiliki hak akses untuk mencetak struk transaksi penjualan.');
+            abort(403, 'Anda tidak memiliki hak akses untuk mencetak struk transaksi barang keluar.');
         }
 
         $penjualan = Penjualan::with(['cabang', 'kasir', 'details.voucher.provider'])->findOrFail($id);
         $user = auth()->user();
 
         if ($user && $user->hasRole('Karyawan Cabang') && $user->cabang_id && $penjualan->cabang_id !== $user->cabang_id) {
-            abort(403, 'Anda hanya dapat mencetak struk transaksi penjualan cabang Anda.');
+            abort(403, 'Anda hanya dapat mencetak struk transaksi barang keluar cabang Anda.');
         }
 
         return view('penjualans.struk', compact('penjualan', 'user'));

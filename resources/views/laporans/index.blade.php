@@ -519,9 +519,9 @@
                 <!-- Dropdown Jenis Laporan (Select2) -->
                 <div class="filter-select-container">
                     <select name="jenis" id="filterJenisSelect" class="form-select form-select-sm" onchange="this.form.submit()">
-                        <option value="penjualan" {{ $jenisLaporan === 'penjualan' ? 'selected' : '' }}>Laporan Penjualan</option>
+                        <option value="penjualan" {{ $jenisLaporan === 'penjualan' ? 'selected' : '' }}>Laporan Barang Keluar</option>
                         @if(!auth()->user()->hasRole('Karyawan Cabang'))
-                            <option value="pembelian" {{ $jenisLaporan === 'pembelian' ? 'selected' : '' }}>Laporan Pembelian</option>
+                            <option value="pembelian" {{ $jenisLaporan === 'pembelian' ? 'selected' : '' }}>Laporan Barang Masuk</option>
                         @endif
                         <option value="distribusi" {{ $jenisLaporan === 'distribusi' ? 'selected' : '' }}>Laporan Distribusi</option>
                         <option value="stok" {{ $jenisLaporan === 'stok' ? 'selected' : '' }}>Laporan Sisa Stok</option>
@@ -642,14 +642,14 @@
                             <tr>
                                 <td colspan="7" class="text-center py-5 text-muted small">
                                     <i class="bi bi-receipt fs-2 d-block mb-2 text-secondary opacity-50"></i>
-                                    Tidak ada data transaksi penjualan pada periode dan kriteria filter ini.
+                                    Tidak ada data transaksi barang keluar pada periode dan kriteria filter ini.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="5" class="text-end fw-bold">GRAND TOTAL PENJUALAN:</th>
+                            <th colspan="5" class="text-end fw-bold">GRAND TOTAL BARANG KELUAR:</th>
                             <th class="text-center fw-bold text-dark">{{ number_format($totalKuantitas) }} Unit</th>
                             <th class="text-end fw-bold text-primary fs-6">Rp {{ number_format($totalNominal, 0, ',', '.') }}</th>
                         </tr>
@@ -661,8 +661,8 @@
                     <thead>
                         <tr>
                             <th style="width: 55px;" class="text-center">NO</th>
-                            <th class="text-start" style="min-width: 170px;">Kode Pembelian</th>
-                            <th class="text-start" style="min-width: 150px;">Tanggal Pengadaan</th>
+                            <th class="text-start" style="min-width: 170px;">Kode Barang Masuk</th>
+                            <th class="text-start" style="min-width: 150px;">Tanggal Barang Masuk</th>
                             <th class="text-start" style="min-width: 180px;">Pemasok / Supplier</th>
                             <th class="text-start" style="min-width: 160px;">Petugas Input</th>
                             <th class="text-center" style="width: 120px;">Kuantitas</th>
@@ -699,7 +699,7 @@
                             <tr>
                                 <td colspan="7" class="text-center py-5 text-muted small">
                                     <i class="bi bi-cart-x fs-2 d-block mb-2 text-secondary opacity-50"></i>
-                                    Tidak ada data transaksi pembelian pada periode dan kriteria filter ini.
+                                    Tidak ada data transaksi barang masuk pada periode dan kriteria filter ini.
                                 </td>
                             </tr>
                         @endforelse

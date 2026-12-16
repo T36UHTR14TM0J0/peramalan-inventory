@@ -108,7 +108,7 @@
 <!-- HEADER UTAMA HALAMAN -->
 <x-page-header
     title="{{ $activeView === 'owner' ? 'Dashboard Owner ' : ($activeView === 'cabang' ? 'Dashboard Cabang: ' . ($selectedCabang?->nama_cabang ?? 'Cabang') : 'Dashboard Pusat (Gudang & Logistik)') }}"
-    subtitle="{{ $activeView === 'owner' ? 'Ringkasan eksekutif performa omset, pengadaan modal, estimasi margin laba, dan sebaran jaringan cabang' : ($activeView === 'cabang' ? 'Monitoring operasional penjualan kasir harian, persediaan stok fisik lokal, dan status restock ke pusat' : 'Pusat kendali operasional logistik, persediaan gudang pusat, pengadaan pemasok, dan distribusi multi-cabang') }}"
+    subtitle="{{ $activeView === 'owner' ? 'Ringkasan eksekutif performa barang keluar, barang masuk, estimasi margin laba, dan sebaran jaringan cabang' : ($activeView === 'cabang' ? 'Monitoring operasional barang keluar harian, persediaan stok fisik lokal, dan status restock ke pusat' : 'Pusat kendali operasional logistik, persediaan gudang pusat, barang masuk pemasok, dan distribusi multi-cabang') }}"
     icon="{{ $activeView === 'owner' ? 'bi-briefcase' : ($activeView === 'cabang' ? 'bi-shop' : 'bi-building') }}"
 >
     <div class="d-flex align-items-center gap-2">
@@ -230,7 +230,7 @@
                     <i class="bi bi-graph-up-arrow"></i>
                 </div>
                 <div class="kpi-content">
-                    <div class="kpi-title" title="Total Penjualan Bulan Ini">Total Penjualan Bulan Ini</div>
+                    <div class="kpi-title" title="Total Barang Keluar Bulan Ini">Total Barang Keluar Bulan Ini</div>
                     <div class="kpi-value text-success">
                         Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
                     </div>
@@ -248,7 +248,7 @@
                     <i class="bi bi-cart-check"></i>
                 </div>
                 <div class="kpi-content">
-                    <div class="kpi-title" title="Total Pengadaan Restock">Total Pengadaan Restock</div>
+                    <div class="kpi-title" title="Total Barang Masuk Restock">Total Barang Masuk Restock</div>
                     <div class="kpi-value text-dark">
                         Rp {{ number_format($pembelianBulanIni, 0, ',', '.') }}
                     </div>
@@ -300,8 +300,8 @@
     <div class="row g-4 mb-4">
         <div class="col-12">
             <x-card
-                title="Diagram Data Penjualan (Pusat vs Seluruh Cabang)"
-                subtitle="Perbandingan omset penjualan hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
+                title="Diagram Data Barang Keluar (Pusat vs Seluruh Cabang)"
+                subtitle="Perbandingan nilai barang keluar hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
                 icon="bi-cash-coin"
             >
                 <div class="chart-container-box" style="height: 250px;">
@@ -317,7 +317,7 @@
         <div class="col-lg-8">
             <x-card
                 title="Tren Finansial 6 Bulan Terakhir"
-                subtitle="Perbandingan omset penjualan kasir vs pengeluaran modal pembelian dari pemasok"
+                subtitle="Perbandingan nilai barang keluar vs pengeluaran modal barang masuk dari pemasok"
                 icon="bi-bar-chart-fill"
             >
                 <div class="chart-container-box" style="height: 320px;">
@@ -329,8 +329,8 @@
         <!-- Grafik Pie / Doughnut: Komposisi Penjualan per Operator -->
         <div class="col-lg-4">
             <x-card
-                title="Komposisi Penjualan per Operator"
-                subtitle="Pangsa pasar omset berdasarkan provider voucher"
+                title="Komposisi Barang Keluar per Operator"
+                subtitle="Pangsa nilai barang keluar berdasarkan provider voucher"
                 icon="bi-pie-chart-fill"
             >
                 <div class="chart-container-box" style="height: 320px;">
@@ -345,8 +345,8 @@
         <!-- Grafik Batang Horizontal: Peringkat Penjualan per Cabang vs Pusat -->
         <div class="col-lg-6">
             <x-card
-                title="Peringkat Kontribusi Penjualan per Cabang"
-                subtitle="Perolehan omset penjualan dari masing-masing titik cabang & pusat"
+                title="Peringkat Kontribusi Barang Keluar per Cabang"
+                subtitle="Perolehan nilai barang keluar dari masing-masing titik cabang & pusat"
                 icon="bi-trophy"
             >
                 <div class="chart-container-box" style="height: 290px;">
@@ -358,8 +358,8 @@
         <!-- Grafik Garis Area: Tren Omset Harian 14 Hari Terakhir -->
         <div class="col-lg-6">
             <x-card
-                title="Tren Penjualan Harian (14 Hari Terakhir)"
-                subtitle="Fluktuasi pergerakan omset harian seluruh cabang & pusat"
+                title="Tren Barang Keluar Harian (14 Hari Terakhir)"
+                subtitle="Fluktuasi pergerakan nilai barang keluar harian seluruh cabang & pusat"
                 icon="bi-activity"
             >
                 <div class="chart-container-box" style="height: 290px;">
@@ -382,7 +382,7 @@
                     <i class="bi bi-currency-dollar"></i>
                 </div>
                 <div class="kpi-content">
-                    <div class="kpi-title" title="Total Penjualan Bulan Ini">Total Penjualan Bulan Ini</div>
+                    <div class="kpi-title" title="Total Barang Keluar Bulan Ini">Total Barang Keluar Bulan Ini</div>
                     <div class="kpi-value text-primary">
                         Rp {{ number_format($penjualanBulanIni, 0, ',', '.') }}
                     </div>
@@ -400,12 +400,12 @@
                     <i class="bi bi-box-seam"></i>
                 </div>
                 <div class="kpi-content">
-                    <div class="kpi-title" title="Total Pengadaan Restock">Total Pengadaan Restock</div>
+                    <div class="kpi-title" title="Total Barang Masuk Restock">Total Barang Masuk Restock</div>
                     <div class="kpi-value text-dark">
                         Rp {{ number_format($pembelianBulanIni, 0, ',', '.') }}
                     </div>
-                    <div class="kpi-subtitle" title="Pembelian dari Pemasok">
-                        Pembelian dari Pemasok
+                    <div class="kpi-subtitle" title="Barang Masuk dari Pemasok">
+                        Barang Masuk dari Pemasok
                     </div>
                 </div>
             </div>
@@ -472,8 +472,8 @@
     <div class="row g-4 mb-4">
         <div class="col-12">
             <x-card
-                title="Diagram Data Penjualan (Pusat vs Seluruh Cabang)"
-                subtitle="Perbandingan omset penjualan hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
+                title="Diagram Data Barang Keluar (Pusat vs Seluruh Cabang)"
+                subtitle="Perbandingan nilai barang keluar hari ini dan bulan ini antara kantor pusat dan seluruh cabang"
                 icon="bi-cash-coin"
             >
                 <div class="chart-container-box" style="height: 250px;">
@@ -554,13 +554,13 @@
                         <i class="bi bi-shop me-2"></i>Ringkasan Operasional Cabang Anda: {{ $selectedCabang?->nama_cabang ?? 'Cabang' }}
                     </h5>
                     <p class="mb-0 text-muted small">
-                        Monitoring penjualan kasir cabang harian, persediaan stok voucher lokal, dan status restock ke pusat.
+                        Monitoring barang keluar cabang harian, persediaan stok voucher lokal, dan status restock ke pusat.
                     </p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     @if(auth()->user()?->hasRole(['Admin Pusat', 'Karyawan Cabang']))
                     <a href="{{ route('penjualan.create') }}" class="btn btn-sm btn-primary">
-                        <i class="bi bi-cart-plus me-1"></i> + Catat Penjualan
+                        <i class="bi bi-cart-plus me-1"></i> + Catat Barang Keluar
                     </a>
                     @endif
                     @if(auth()->user()?->hasRole('Karyawan Cabang'))
@@ -582,12 +582,12 @@
                     <i class="bi bi-cash-stack"></i>
                 </div>
                 <div class="kpi-content">
-                    <div class="kpi-title" title="Penjualan Hari Ini">Penjualan Hari Ini</div>
+                    <div class="kpi-title" title="Barang Keluar Hari Ini">Barang Keluar Hari Ini</div>
                     <div class="kpi-value text-success">
                         Rp {{ number_format($penjualanCabangHariIni, 0, ',', '.') }}
                     </div>
-                    <div class="kpi-subtitle" title="Total Penjualan Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}">
-                        Total Penjualan Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}
+                    <div class="kpi-subtitle" title="Total Barang Keluar Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}">
+                        Total Barang Keluar Bulan Ini: Rp {{ number_format($penjualanCabangBulanIni, 0, ',', '.') }}
                     </div>
                 </div>
             </div>
@@ -652,8 +652,8 @@
     <div class="row g-4 mb-4">
         <div class="col-lg-7">
             <x-card
-                title="Diagram Data Penjualan Cabang (Hari Ini vs Bulan Ini)"
-                subtitle="Perbandingan omset kasir hari ini dengan akumulasi penjualan bulan berjalan"
+                title="Diagram Data Barang Keluar Cabang (Hari Ini vs Bulan Ini)"
+                subtitle="Perbandingan nilai barang keluar hari ini dengan akumulasi barang keluar bulan berjalan"
                 icon="bi-cash-coin"
             >
                 <div class="chart-container-box" style="height: 240px;">
@@ -679,8 +679,8 @@
         <!-- Grafik Batang: Tren Penjualan 7 Hari Terakhir -->
         <div class="col-lg-7">
             <x-card
-                title="Tren Penjualan Cabang (7 Hari Terakhir)"
-                subtitle="Pergerakan omset kasir harian cabang {{ $selectedCabang?->nama_cabang }}"
+                title="Tren Barang Keluar Cabang (7 Hari Terakhir)"
+                subtitle="Pergerakan nilai barang keluar harian cabang {{ $selectedCabang?->nama_cabang }}"
                 icon="bi-bar-chart-line-fill"
             >
                 <div class="chart-container-box" style="height: 300px;">
@@ -709,7 +709,7 @@
         <div class="col-lg-6">
             <x-card
                 title="Top 5 Voucher Terlaris di Cabang Ini"
-                subtitle="Voucher dengan volume penjualan unit tertinggi di cabang {{ $selectedCabang?->nama_cabang }}"
+                subtitle="Voucher dengan volume barang keluar tertinggi di cabang {{ $selectedCabang?->nama_cabang }}"
                 icon="bi-trophy-fill"
             >
                 <div class="chart-container-box" style="height: 280px;">
@@ -787,8 +787,8 @@
     <!-- Transaksi Penjualan Terbaru -->
     <div class="col-lg-6">
         <x-card
-            title="Transaksi Penjualan Terbaru"
-            subtitle="Daftar 5 transaksi penjualan terkini di seluruh cabang"
+            title="Transaksi Barang Keluar Terbaru"
+            subtitle="Daftar 5 transaksi barang keluar terkini di seluruh cabang"
             icon="bi-receipt"
             :noPadding="true"
         >
@@ -820,7 +820,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">Belum ada transaksi penjualan yang tercatat.</td>
+                                <td colspan="3" class="text-center py-4 text-muted">Belum ada transaksi barang keluar yang tercatat.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -828,7 +828,7 @@
             </div>
             <div class="p-3 text-end bg-light border-top">
                 <a href="{{ route('penjualan.index') }}" class="btn btn-sm btn-outline-primary">
-                    Lihat Seluruh Penjualan &rarr;
+                    Lihat Seluruh Barang Keluar &rarr;
                 </a>
             </div>
         </x-card>
@@ -958,7 +958,7 @@
         if (activeView === 'owner') {
             initSalesSummaryChart(
                 'ownerPenjualanSummaryBarChart',
-                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                ['Barang Keluar Hari Ini', 'Barang Keluar Bulan Ini'],
                 [
                     {
                         label: 'Kantor Pusat (Rp)',
@@ -988,7 +988,7 @@
                         labels: @json($bulanLabels),
                         datasets: [
                             {
-                                label: 'Omset Penjualan (Rp)',
+                                label: 'Nilai Barang Keluar (Rp)',
                                 data: @json($ownerPenjualanData),
                                 borderColor: '#2563EB',
                                 backgroundColor: 'rgba(37, 99, 235, 0.12)',
@@ -1000,7 +1000,7 @@
                                 pointBackgroundColor: '#2563EB',
                             },
                             {
-                                label: 'Pengadaan Restock (Rp)',
+                                label: 'Barang Masuk Restock (Rp)',
                                 data: @json($ownerPembelianData),
                                 borderColor: '#F59E0B',
                                 backgroundColor: 'rgba(245, 158, 11, 0.12)',
@@ -1071,7 +1071,7 @@
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
-                                        if (provData.length === 0) return 'Belum ada data penjualan';
+                                        if (provData.length === 0) return 'Belum ada data barang keluar';
                                         return context.label + ': ' + formatRupiah(context.raw);
                                     }
                                 }
@@ -1188,7 +1188,7 @@
         if (activeView === 'pusat') {
             initSalesSummaryChart(
                 'pusatPenjualanSummaryBarChart',
-                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                ['Barang Keluar Hari Ini', 'Barang Keluar Bulan Ini'],
                 [
                     {
                         label: 'Kantor Pusat (Rp)',
@@ -1218,7 +1218,7 @@
                         labels: @json($bulanLabels),
                         datasets: [
                             {
-                                label: 'Unit Restock Masuk (Pembelian)',
+                                label: 'Unit Restock Masuk (Barang Masuk)',
                                 data: @json($pusatMasukUnitData),
                                 borderColor: '#0284c7',
                                 backgroundColor: 'rgba(2, 132, 199, 0.12)',
@@ -1411,7 +1411,7 @@
         if (activeView === 'cabang') {
             initSalesSummaryChart(
                 'cabangPenjualanSummaryBarChart',
-                ['Penjualan Hari Ini', 'Penjualan Bulan Ini'],
+                ['Barang Keluar Hari Ini', 'Barang Keluar Bulan Ini'],
                 [
                     {
                         label: 'Omset Cabang (Rp)',
@@ -1431,7 +1431,7 @@
                 new Chart(ctxCabMetode, {
                     type: 'doughnut',
                     data: {
-                        labels: mLabels.length > 0 ? mLabels : ['Belum Ada Penjualan'],
+                        labels: mLabels.length > 0 ? mLabels : ['Belum Ada Barang Keluar'],
                         datasets: [{
                             data: mData.length > 0 ? mData : [1],
                             backgroundColor: mData.length > 0 ? ['#10B981', '#2563EB', '#F59E0B', '#8B5CF6', '#EC4899'] : ['#E2E8F0'],
@@ -1556,7 +1556,7 @@
                 new Chart(ctxTopV, {
                     type: 'bar',
                     data: {
-                        labels: topLabels.length > 0 ? topLabels : ['Belum Ada Penjualan'],
+                        labels: topLabels.length > 0 ? topLabels : ['Belum Ada Barang Keluar'],
                         datasets: [{
                             label: 'Unit Terjual',
                             data: topData.length > 0 ? topData : [0],

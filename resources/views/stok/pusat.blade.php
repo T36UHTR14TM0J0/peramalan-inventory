@@ -449,9 +449,9 @@
         category="Inventori & Gudang"
     >
         @if(auth()->user()?->hasRole('Admin Pusat'))
-        <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient" title="Buat pengadaan restock voucher baru dari pemasok">
+        <a href="{{ route('pembelian.create') }}" class="btn-primary-gradient" title="Buat pengadaan restock barang masuk voucher baru dari pemasok">
             <i class="bi bi-cart-plus-fill fs-6"></i>
-            <span>+ Restock Pembelian</span>
+            <span>+ Restock Barang Masuk</span>
         </a>
         @endif
     </x-page-header>
@@ -651,7 +651,7 @@
                             <td class="text-center col-aksi">
                                 <a href="{{ route('pembelian.create', ['voucher_id' => $stok->voucher_id]) }}"
                                    class="action-btn-pill action-restock"
-                                   title="Restock voucher melalui pembelian dari pemasok">
+                                   title="Restock voucher melalui barang masuk dari pemasok">
                                     <i class="bi bi-cart-plus me-1"></i>Restock
                                 </a>
                             </td>
