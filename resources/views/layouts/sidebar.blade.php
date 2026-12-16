@@ -138,24 +138,4 @@
             <span>Monitoring  Peramalan</span>
         </a>
     @endif
-
-    <!-- SIDEBAR FOOTER -->
-    <div class="sidebar-footer">
-        <div><strong>Wijaya Inventory</strong></div>
-        <div class="small">
-            @if(auth()->check() && auth()->user()->cabang)
-                {{ auth()->user()->cabang->nama_cabang }}
-            @else
-                Pusat &middot; Cabang &middot; Owner
-            @endif
-        </div>
-        {{-- <div class="text-white-50 mt-1">
-            @if(auth()->check())
-                Role: <strong>{{ auth()->user()->role ?? 'Karyawan' }}</strong>
-            @else
-                Versi 1.0 (Terpadu)
-            @endif
-        </div> --}}
-    </div>
-
 </aside>
