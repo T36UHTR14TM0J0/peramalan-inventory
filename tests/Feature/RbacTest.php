@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\View\Composers\SidebarComposer;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -24,24 +23,18 @@ test('user memiliki kolom role yang dapat dicek dengan hasRole', function () {
         ->and($karyawan->cabang)->not->toBeNull();
 });
 
-test('sidebar composer menyertakan menu sesuai role karyawan cabang', function () {
+test('sidebar menampilkan menu sesuai role karyawan cabang', function () {
+    $this->withoutVite();
+
     $karyawan = User::where('email', 'karyawan1@wijaya.test')->first();
 
-    $composer = new SidebarComposer;
-    $menus = $composer->getMenusForRole($karyawan->role);
-
-    $masterData = $menus->firstWhere('nama_menu', 'Master Data');
-    expect($masterData)->not->toBeNull();
-
-    $voucherMenu = $masterData->children->firstWhere('nama_menu', 'Data Voucher');
-    expect($voucherMenu)->not->toBeNull()
-        ->and($voucherMenu->route_name)->toBe('voucher.index');
-
-    // Karyawan Cabang tidak boleh melihat menu Cabang, Peramalan, atau Pengaturan Sistem
-    $cabangMenu = $masterData->children->firstWhere('nama_menu', 'Data Cabang');
-    expect($cabangMenu)->toBeNull()
-        ->and($menus->firstWhere('nama_menu', 'Peramalan'))->toBeNull()
-        ->and($menus->firstWhere('nama_menu', 'Pengaturan Sistem'))->toBeNull();
+    $response = $this->actingAs($karyawan)->get(route('dashboard'));
+    $response->assertOk()
+        ->assertSee('Data Voucher')
+        ->assertSee('Barang Keluar')
+        ->assertDontSee('Data Cabang')
+        ->assertDontSee('Peramalan')
+        ->assertDontSee('Pengaturan Sistem');
 });
 
 test('karyawan cabang dapat mengakses halaman daftar voucher tanpa tombol tambah', function () {

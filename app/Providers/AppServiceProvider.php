@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Http\View\Composers\NotificationComposer;
-use App\Http\View\Composers\SidebarComposer;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -35,8 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // Gunakan Bootstrap 5 untuk template pagination
         Paginator::useBootstrapFive();
 
-        // Daftarkan View Composer untuk Sidebar dan Notifikasi Topbar
-        View::composer(['layouts.sidebar', 'layouts.app'], SidebarComposer::class);
+        // Daftarkan View Composer untuk Notifikasi Topbar
         View::composer('layouts.app', NotificationComposer::class);
     }
 }

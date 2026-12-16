@@ -1,3 +1,7 @@
+@php
+    $role = auth()->user()?->role;
+@endphp
+
 <aside class="sidebar" id="sidebar">
 
     <!-- BRAND -->
@@ -10,132 +14,148 @@
         </div>
     </div>
 
-    @if(isset($sidebarMenus) && $sidebarMenus->isNotEmpty())
-        @foreach($sidebarMenus as $menu)
-            @if($menu->children->isNotEmpty())
-                <!-- SECTION LABEL -->
-                <div class="menu-label">{{ strtoupper($menu->nama_menu) }}</div>
+    <a href="{{ url('/Admin') }}"
+       class="menu-link {{ request()->is('Admin*') || request()->is('dashboard*') || (request()->is('/') && !request()->has('tab')) ? 'active' : '' }}"
+       data-title="Dashboard"
+       title="Dashboard">
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+    </a>
 
-                @foreach($menu->children as $child)
-                    @php
-                        $childUrl = '#';
-                        $isChildActive = false;
-                        if (!empty($child->route_name)) {
-                            if (\Illuminate\Support\Facades\Route::has($child->route_name)) {
-                                $childUrl = route($child->route_name);
-                                $isChildActive = request()->routeIs($child->route_name . '*');
-                            } else {
-                                $childUrl = url($child->route_name);
-                                $isChildActive = request()->is(ltrim($child->route_name, '/') . '*');
-                            }
-                        }
-                    @endphp
-                    <a href="{{ $childUrl }}"
-                       class="menu-link {{ $isChildActive ? 'active' : '' }}"
-                       data-title="{{ $child->nama_menu }}"
-                       title="{{ $child->nama_menu }}">
-                        <i class="bi {{ $child->icon ?? 'bi-dot' }}"></i>
-                        <span>{{ $child->nama_menu }}</span>
-                    </a>
-                @endforeach
-            @else
-                @php
-                    $menuUrl = '#';
-                    $isMenuActive = false;
-                    if (!empty($menu->route_name)) {
-                        if ($menu->route_name === 'dashboard') {
-                            $menuUrl = url('/Admin');
-                            $isMenuActive = request()->is('Admin*') || request()->is('dashboard*') || (request()->is('/') && !request()->has('tab'));
-                        } elseif (\Illuminate\Support\Facades\Route::has($menu->route_name)) {
-                            $menuUrl = route($menu->route_name);
-                            $isMenuActive = request()->routeIs($menu->route_name . '*');
-                        } else {
-                            $menuUrl = url($menu->route_name);
-                            $isMenuActive = request()->is(ltrim($menu->route_name, '/') . '*');
-                        }
-                    }
-                @endphp
-                <a href="{{ $menuUrl }}"
-                   class="menu-link {{ $isMenuActive ? 'active' : '' }}"
-                   data-title="{{ $menu->nama_menu }}"
-                   title="{{ $menu->nama_menu }}">
-                    <i class="bi {{ $menu->icon ?? 'bi-grid-1x2' }}"></i>
-                    <span>{{ $menu->nama_menu }}</span>
-                </a>
-            @endif
-        @endforeach
-    @else
-        <!-- FALLBACK DEFAULT MENU -->
-        <div class="menu-label">PORTAL UTAMA</div>
+    <!-- MASTER DATA -->
+    <div class="menu-label">MASTER DATA</div>
 
-        <a href="{{ url('/Admin') }}"
-           class="menu-link {{ request()->is('Admin*') || request()->is('dashboard*') || (request()->is('/') && !request()->has('tab')) ? 'active' : '' }}"
-           data-title="Dashboard Terpadu"
-           title="Dashboard Terpadu">
-            <i class="bi bi-grid-1x2"></i>
-            <span>Dashboard Terpadu</span>
-        </a>
+    <a href="{{ route('voucher.index') }}"
+       class="menu-link {{ request()->routeIs('voucher.*') ? 'active' : '' }}"
+       data-title="Data Voucher"
+       title="Data Voucher">
+        <i class="bi bi-ticket-perforated"></i>
+        <span>Data Voucher</span>
+    </a>
 
-        <div class="menu-label">ADMIN PUSAT</div>
-
-        <a href="{{ url('/voucher') }}"
-           class="menu-link {{ request()->is('voucher*') ? 'active' : '' }}"
-           data-title="Data Master Voucher"
-           title="Data Master Voucher">
-            <i class="bi bi-ticket-perforated"></i>
-            <span>Data Master Voucher</span>
-        </a>
-
-        <a href="{{ url('/distribusi-stok') }}"
-           class="menu-link {{ request()->is('distribusi-stok*') ? 'active' : '' }}"
-           data-title="Distribusi Stok"
-           title="Distribusi Stok">
-            <i class="bi bi-truck"></i>
-            <span>Distribusi Stok</span>
-        </a>
-
-        <a href="{{ url('/cabang') }}"
-           class="menu-link {{ request()->is('cabang*') ? 'active' : '' }}"
+    @if($role === 'Admin Pusat' || $role === 'Owner')
+        <a href="{{ route('cabang.index') }}"
+           class="menu-link {{ request()->routeIs('cabang.*') ? 'active' : '' }}"
            data-title="Data Cabang"
            title="Data Cabang">
-            <i class="bi bi-building"></i>
+            <i class="bi bi-shop"></i>
             <span>Data Cabang</span>
         </a>
+    @endif
 
-        <div class="menu-label">KARYAWAN CABANG</div>
+    <a href="{{ route('provider.index') }}"
+       class="menu-link {{ request()->routeIs('provider.*') ? 'active' : '' }}"
+       data-title="Jenis Provider"
+       title="Jenis Provider">
+        <i class="bi bi-broadcast"></i>
+        <span>Jenis Provider</span>
+    </a>
 
-        <a href="{{ url('/karyawan/penerimaan') }}"
-           class="menu-link {{ request()->is('karyawan/penerimaan*') ? 'active' : '' }}"
-           data-title="Penerimaan Stok"
-           title="Penerimaan Stok">
-            <i class="bi bi-box-arrow-in-down"></i>
-            <span>Penerimaan Stok</span>
-        </a>
+    <a href="{{ route('jenis-voucher.index') }}"
+       class="menu-link {{ request()->routeIs('jenis-voucher.*') ? 'active' : '' }}"
+       data-title="Jenis Voucher"
+       title="Jenis Voucher">
+        <i class="bi bi-tags"></i>
+        <span>Jenis Voucher</span>
+    </a>
 
-        <a href="{{ url('/karyawan/voucher') }}"
-           class="menu-link {{ request()->is('karyawan/voucher*') ? 'active' : '' }}"
-           data-title="Daftar Voucher Cabang"
-           title="Daftar Voucher Cabang">
-            <i class="bi bi-card-checklist"></i>
-            <span>Daftar Voucher Cabang</span>
-        </a>
-
-        <a href="{{ url('/karyawan/stok') }}"
-           class="menu-link {{ request()->is('karyawan/stok*') ? 'active' : '' }}"
-           data-title="Stok Cabang"
-           title="Stok Cabang">
-            <i class="bi bi-boxes"></i>
-            <span>Stok Cabang</span>
-        </a>
-
-        <div class="menu-label">OWNER  MONITORING</div>
-
-        <a href="{{ url('/owner') }}"
-           class="menu-link {{ request()->is('owner*') ? 'active' : '' }}"
-           data-title="Monitoring  Peramalan"
-           title="Monitoring  Peramalan">
-            <i class="bi bi-graph-up-arrow"></i>
-            <span>Monitoring  Peramalan</span>
+    @if($role === 'Admin Pusat' || $role === 'Owner')
+        <a href="{{ route('pemasok.index') }}"
+           class="menu-link {{ request()->routeIs('pemasok.*') ? 'active' : '' }}"
+           data-title="Data Pemasok"
+           title="Data Pemasok">
+            <i class="bi bi-truck"></i>
+            <span>Data Pemasok</span>
         </a>
     @endif
+
+    <!-- INVENTORI & DISTRIBUSI -->
+    <div class="menu-label">INVENTORI &amp; DISTRIBUSI</div>
+
+    @if($role === 'Admin Pusat' || $role === 'Owner')
+        <a href="{{ route('stok-pusat.index') }}"
+           class="menu-link {{ request()->routeIs('stok-pusat.*') ? 'active' : '' }}"
+           data-title="Stok Gudang Pusat"
+           title="Stok Gudang Pusat">
+            <i class="bi bi-building-check"></i>
+            <span>Stok Gudang Pusat</span>
+        </a>
+    @endif
+
+    <a href="{{ route('stok-cabang.index') }}"
+       class="menu-link {{ request()->routeIs('stok-cabang.*') ? 'active' : '' }}"
+       data-title="Stok Cabang"
+       title="Stok Cabang">
+        <i class="bi bi-boxes"></i>
+        <span>Stok Cabang</span>
+    </a>
+
+    <a href="{{ route('distribusi.index') }}"
+       class="menu-link {{ request()->routeIs('distribusi.*') ? 'active' : '' }}"
+       data-title="Distribusi Stok"
+       title="Distribusi Stok">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>Distribusi Stok</span>
+    </a>
+
+    <!-- TRANSAKSI -->
+    <div class="menu-label">TRANSAKSI</div>
+
+    @if($role === 'Admin Pusat' || $role === 'Owner')
+        <a href="{{ route('pembelian.index') }}"
+           class="menu-link {{ request()->routeIs('pembelian.*') ? 'active' : '' }}"
+           data-title="Barang Masuk (Pusat)"
+           title="Barang Masuk (Pusat)">
+            <i class="bi bi-box-arrow-in-down"></i>
+            <span>Barang Masuk (Pusat)</span>
+        </a>
+    @endif
+
+    <a href="{{ route('penjualan.index') }}"
+       class="menu-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}"
+       data-title="Barang Keluar"
+       title="Barang Keluar">
+        <i class="bi bi-box-arrow-up-right"></i>
+        <span>Barang Keluar</span>
+    </a>
+
+    @if($role === 'Admin Pusat' || $role === 'Owner')
+        <a href="{{ route('peramalan.index') }}"
+           class="menu-link {{ request()->routeIs('peramalan.*') ? 'active' : '' }}"
+           data-title="Peramalan"
+           title="Peramalan">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Peramalan</span>
+        </a>
+    @endif
+
+    <a href="{{ route('laporan.index') }}"
+       class="menu-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}"
+       data-title="Laporan"
+       title="Laporan">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Laporan</span>
+    </a>
+
+    @if($role === 'Owner')
+        <!-- PENGATURAN SISTEM -->
+        <div class="menu-label">PENGATURAN SISTEM</div>
+
+        <a href="{{ route('pengguna.index') }}"
+           class="menu-link {{ request()->routeIs('pengguna.*') ? 'active' : '' }}"
+           data-title="Manajemen Pengguna"
+           title="Manajemen Pengguna">
+            <i class="bi bi-people"></i>
+            <span>Manajemen Pengguna</span>
+        </a>
+
+        <a href="{{ route('logs.index') }}"
+           class="menu-link {{ request()->routeIs('logs.*') ? 'active' : '' }}"
+           data-title="Log Aktivitas"
+           title="Log Aktivitas">
+            <i class="bi bi-journal-text"></i>
+            <span>Log Aktivitas</span>
+        </a>
+    @endif
+
 </aside>
