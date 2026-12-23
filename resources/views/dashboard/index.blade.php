@@ -898,9 +898,14 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (typeof ChartDataLabels !== 'undefined') {
+            Chart.register(ChartDataLabels);
+        }
+
         // Formatter Mata Uang Rupiah
         const formatRupiah = (val) => {
             return 'Rp ' + (val || 0).toLocaleString('id-ID');
@@ -910,6 +915,31 @@
         const formatUnit = (val) => {
             return (val || 0).toLocaleString('id-ID') + ' unit';
         };
+
+        // Konfigurasi default datalabels untuk diagram lingkaran/polar
+        const circularDataLabels = (hasData, formatter) => ({
+            display: hasData ? (ctx) => (ctx.dataset.data[ctx.dataIndex] > 0 ? 'auto' : false) : false,
+            color: '#ffffff',
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            borderRadius: 4,
+            padding: { top: 2, bottom: 2, left: 5, right: 5 },
+            font: { size: 10, weight: '600' },
+            formatter: formatter
+        });
+
+        // Konfigurasi default datalabels untuk diagram garis
+        const lineDataLabels = (formatter) => ({
+            display: 'auto',
+            anchor: 'end',
+            align: 'top',
+            offset: 4,
+            color: '#1e293b',
+            backgroundColor: 'rgba(255, 255, 255, 0.85)',
+            borderRadius: 4,
+            padding: { top: 1, bottom: 1, left: 4, right: 4 },
+            font: { size: 10, weight: '600' },
+            formatter: formatter
+        });
 
         const activeView = @json($activeView);
 
@@ -924,8 +954,18 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { top: 24 } },
                     plugins: {
                         legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                        datalabels: {
+                            display: 'auto',
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 2,
+                            color: '#1e293b',
+                            font: { size: 11, weight: '600' },
+                            formatter: (val) => formatRupiah(val)
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
@@ -937,6 +977,7 @@
                     scales: {
                         y: {
                             beginAtZero: true,
+                            grace: '12%',
                             ticks: {
                                 callback: function(value) {
                                     if (value >= 1000000) return (value / 1000000).toFixed(1) + ' Jt';
@@ -1016,8 +1057,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { top: 24, right: 16 } },
                         plugins: {
                             legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                            datalabels: lineDataLabels((val) => formatRupiah(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1029,6 +1072,7 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
+                                grace: '15%',
                                 ticks: {
                                     callback: function(value) {
                                         if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
@@ -1068,6 +1112,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(provData.length > 0, (val) => formatRupiah(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1102,8 +1147,19 @@
                         indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { right: 16 } },
                         plugins: {
                             legend: { display: false },
+                            datalabels: {
+                                display: 'auto',
+                                anchor: 'end',
+                                align: 'right',
+                                offset: 4,
+                                clamp: true,
+                                color: '#1e293b',
+                                font: { size: 11, weight: '600' },
+                                formatter: (val) => formatRupiah(val)
+                            },
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1115,6 +1171,7 @@
                         scales: {
                             x: {
                                 beginAtZero: true,
+                                grace: '22%',
                                 ticks: {
                                     callback: function(value) {
                                         if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
@@ -1153,8 +1210,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { top: 24, right: 16 } },
                         plugins: {
                             legend: { display: false },
+                            datalabels: lineDataLabels((val) => formatRupiah(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1166,6 +1225,7 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
+                                grace: '15%',
                                 ticks: {
                                     callback: function(value) {
                                         if (value >= 1000000) return (value / 1000000).toFixed(0) + ' Jt';
@@ -1246,8 +1306,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { top: 24, right: 16 } },
                         plugins: {
                             legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+                            datalabels: lineDataLabels((val) => formatUnit(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1259,6 +1321,7 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
+                                grace: '15%',
                                 ticks: {
                                     callback: function(value) {
                                         return value.toLocaleString('id-ID') + ' pcs';
@@ -1300,6 +1363,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(totalDist > 0, (val) => val + ' pengajuan'),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1347,6 +1411,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(cDistData.length > 0, (val) => formatUnit(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1391,6 +1456,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(spData.length > 0, (val) => formatUnit(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1445,6 +1511,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(mData.length > 0, (val) => formatRupiah(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1482,8 +1549,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { top: 24, right: 16 } },
                         plugins: {
                             legend: { display: false },
+                            datalabels: lineDataLabels((val) => formatRupiah(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1495,6 +1564,7 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
+                                grace: '15%',
                                 ticks: {
                                     callback: function(value) {
                                         if (value >= 1000000) return (value / 1000000).toFixed(1) + ' Jt';
@@ -1534,6 +1604,7 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } },
+                            datalabels: circularDataLabels(cProvData.length > 0, (val) => formatUnit(val)),
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1570,8 +1641,19 @@
                         indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { right: 16 } },
                         plugins: {
                             legend: { display: false },
+                            datalabels: {
+                                display: topData.length > 0 ? 'auto' : false,
+                                anchor: 'end',
+                                align: 'right',
+                                offset: 4,
+                                clamp: true,
+                                color: '#1e293b',
+                                font: { size: 11, weight: '600' },
+                                formatter: (val) => formatUnit(val)
+                            },
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
@@ -1583,6 +1665,7 @@
                         scales: {
                             x: {
                                 beginAtZero: true,
+                                grace: '18%',
                                 ticks: {
                                     callback: function(value) {
                                         return value.toLocaleString('id-ID') + ' pcs';
