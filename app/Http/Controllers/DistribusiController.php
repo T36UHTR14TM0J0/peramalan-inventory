@@ -131,14 +131,11 @@ class DistribusiController extends Controller
                     );
                 }
 
-                // Minimal sisa stok pusat setelah pengajuan >= 20% dari stok tersedia (maksimal pengajuan 80%: 4 * S / 5)
-                $maksimalPengajuan = intdiv(4 * $stokTersedia, 5);
-                $minimalSisa = $stokTersedia - $maksimalPengajuan;
-
-                if ($totalDiminta > $maksimalPengajuan) {
+                // Pastikan jumlah yang diminta tidak melebihi stok pusat yang tersedia
+                if ($totalDiminta > $stokTersedia) {
                     return back()->withInput()->with(
                         'error',
-                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] harus menyisakan minimal 20% dari stok tersedia agar tidak kosong (Stok tersedia: {$stokTersedia}, Minimal sisa: {$minimalSisa}, Maksimal pengajuan: {$maksimalPengajuan}, Diminta: {$totalDiminta})."
+                        "Pengajuan ditolak sistem: stok gudang pusat untuk [{$voucher->nama_voucher}] tidak mencukupi (Stok tersedia: {$stokTersedia}, Diminta: {$totalDiminta})."
                     );
                 }
             }

@@ -1,135 +1,195 @@
-<!-- TOAST CONTAINER MODERN & ELEGAN -->
-<div id="toastNotificationContainer" class="toast-floating-container" aria-live="polite" aria-atomic="true"></div>
+<!-- TOAST MODAL CONTAINER MODERN & ELEGAN -->
+<div id="toastNotificationContainer" class="toast-modal-backdrop" aria-live="polite" aria-atomic="true"></div>
 
 <style>
-    .toast-floating-container {
+    .toast-modal-backdrop {
         position: fixed;
-        top: 24px;
-        right: 24px;
+        inset: 0;
         z-index: 999999;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         gap: 12px;
-        max-width: 400px;
-        width: calc(100% - 48px);
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        visibility: hidden;
         pointer-events: none;
+        transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .toast-modal-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
     }
 
     .modern-toast-item {
         pointer-events: auto;
         position: relative;
+        width: 100%;
+        max-width: 420px;
         background: #FFFFFF;
-        border-radius: 14px;
-        box-shadow: 0 14px 38px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+        border-radius: 16px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.06);
         border: 1px solid #E2E8F0;
         overflow: hidden;
         display: flex;
-        align-items: flex-start;
-        padding: 14px 16px;
-        gap: 14px;
-        animation: toastEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        transition: transform 0.25s ease, opacity 0.25s ease;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 26px 24px 22px;
+        gap: 10px;
+        animation: toastEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .modern-toast-item.toast-hiding {
-        animation: toastExit 0.3s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+        animation: toastExit 0.22s cubic-bezier(0.7, 0, 0.84, 0) forwards;
     }
 
     @keyframes toastEnter {
         from {
             opacity: 0;
-            transform: translateX(115%) scale(0.96);
+            transform: scale(0.92);
         }
         to {
             opacity: 1;
-            transform: translateX(0) scale(1);
+            transform: scale(1);
         }
     }
 
     @keyframes toastExit {
         from {
             opacity: 1;
-            transform: translateX(0) scale(1);
+            transform: scale(1);
         }
         to {
             opacity: 0;
-            transform: translateX(115%) scale(0.92);
+            transform: scale(0.92);
         }
     }
 
     /* Icon Box per Tipe */
     .toast-icon-wrapper {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 18px;
+        font-size: 28px;
         flex-shrink: 0;
+        margin-bottom: 4px;
     }
 
     .toast-type-success .toast-icon-wrapper {
         background: #ECFDF5;
         color: #10B981;
-        border: 1px solid #A7F3D0;
+        border: 2px solid #A7F3D0;
     }
 
     .toast-type-error .toast-icon-wrapper {
         background: #FEF2F2;
         color: #EF4444;
-        border: 1px solid #FECACA;
+        border: 2px solid #FECACA;
     }
 
     .toast-type-warning .toast-icon-wrapper {
         background: #FFFBEB;
         color: #F59E0B;
-        border: 1px solid #FDE68A;
+        border: 2px solid #FDE68A;
     }
 
     .toast-type-info .toast-icon-wrapper {
         background: #EFF6FF;
         color: #2563EB;
-        border: 1px solid #BFDBFE;
+        border: 2px solid #BFDBFE;
     }
 
     /* Body Text */
     .toast-content-wrapper {
-        flex: 1;
+        width: 100%;
         min-width: 0;
     }
 
     .toast-title {
-        font-size: 13.5px;
-        font-weight: 700;
+        font-size: 16.5px;
+        font-weight: 800;
         color: #0F172A;
-        margin-bottom: 2px;
-        line-height: 1.3;
+        margin-bottom: 6px;
+        line-height: 1.35;
     }
 
     .toast-message {
-        font-size: 12.5px;
+        font-size: 13px;
         color: #475569;
-        line-height: 1.45;
+        line-height: 1.5;
         word-break: break-word;
     }
 
-    /* Close Button */
+    /* Action & Close Button */
+    .toast-modal-actions {
+        margin-top: 8px;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .toast-confirm-btn {
+        border: none;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 9px 24px;
+        color: #FFFFFF;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        outline: none;
+    }
+
+    .toast-confirm-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+    }
+
+    .toast-type-success .toast-confirm-btn {
+        background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .toast-type-error .toast-confirm-btn {
+        background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+    }
+
+    .toast-type-warning .toast-confirm-btn {
+        background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+
+    .toast-type-info .toast-confirm-btn {
+        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
     .toast-close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
         background: none;
         border: none;
         color: #94A3B8;
-        font-size: 16px;
+        font-size: 15px;
         cursor: pointer;
-        padding: 4px;
+        padding: 5px;
         line-height: 1;
         border-radius: 6px;
         transition: all 0.2s;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-left: 2px;
-        margin-top: -2px;
     }
 
     .toast-close-btn:hover {
@@ -162,16 +222,6 @@
     .toast-type-info .toast-progress-bar {
         background: #2563EB;
     }
-
-    @media (max-width: 480px) {
-        .toast-floating-container {
-            top: 16px;
-            right: 16px;
-            left: 16px;
-            width: auto;
-            max-width: none;
-        }
-    }
 </style>
 
 <script>
@@ -198,9 +248,13 @@
 
         const toastItem = document.createElement('div');
         toastItem.className = `modern-toast-item toast-type-${type}`;
-        toastItem.setAttribute('role', 'alert');
+        toastItem.setAttribute('role', 'dialog');
+        toastItem.setAttribute('aria-modal', 'true');
 
         toastItem.innerHTML = `
+            <button type="button" class="toast-close-btn" aria-label="Tutup notifikasi">
+                <i class="bi bi-x-lg"></i>
+            </button>
             <div class="toast-icon-wrapper">
                 <i class="bi ${iconClass}"></i>
             </div>
@@ -208,23 +262,27 @@
                 <div class="toast-title">${toastTitle}</div>
                 <div class="toast-message">${message}</div>
             </div>
-            <button type="button" class="toast-close-btn" aria-label="Tutup notifikasi">
-                <i class="bi bi-x-lg"></i>
-            </button>
+            <div class="toast-modal-actions">
+                <button type="button" class="toast-confirm-btn">Mengerti</button>
+            </div>
             <div class="toast-progress-bar"></div>
         `;
 
         container.appendChild(toastItem);
+        container.classList.add('is-open');
 
         const progressBar = toastItem.querySelector('.toast-progress-bar');
         const closeBtn = toastItem.querySelector('.toast-close-btn');
+        const confirmBtn = toastItem.querySelector('.toast-confirm-btn');
 
         let startTime = Date.now();
         let remaining = duration;
         let timer = null;
         let isPaused = false;
+        let isDismissed = false;
 
         function startTimer() {
+            if (isDismissed || remaining <= 0) return;
             if (progressBar) {
                 progressBar.style.transition = `width ${remaining}ms linear`;
                 progressBar.style.width = '0%';
@@ -233,7 +291,7 @@
         }
 
         function pauseTimer() {
-            if (isPaused) return;
+            if (isPaused || isDismissed) return;
             isPaused = true;
             clearTimeout(timer);
             remaining -= (Date.now() - startTime);
@@ -245,25 +303,44 @@
         }
 
         function resumeTimer() {
-            if (!isPaused) return;
+            if (!isPaused || isDismissed) return;
             isPaused = false;
             startTime = Date.now();
             startTimer();
         }
 
         function dismissToast() {
+            if (isDismissed) return;
+            isDismissed = true;
             clearTimeout(timer);
+            document.removeEventListener('keydown', onKeyDown);
             toastItem.classList.add('toast-hiding');
             toastItem.addEventListener('animationend', () => {
                 toastItem.remove();
+                if (!container.querySelector('.modern-toast-item')) {
+                    container.classList.remove('is-open');
+                }
             }, { once: true });
         }
 
+        function onKeyDown(e) {
+            if (e.key === 'Escape') {
+                dismissToast();
+            }
+        }
+
         closeBtn.addEventListener('click', dismissToast);
+        confirmBtn.addEventListener('click', dismissToast);
+        container.addEventListener('click', function (e) {
+            if (e.target === container) {
+                dismissToast();
+            }
+        });
+        document.addEventListener('keydown', onKeyDown);
+
         toastItem.addEventListener('mouseenter', pauseTimer);
         toastItem.addEventListener('mouseleave', resumeTimer);
 
-        // Start animation
         setTimeout(() => {
             startTimer();
         }, 50);
