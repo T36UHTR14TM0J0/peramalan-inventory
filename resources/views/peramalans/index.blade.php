@@ -166,14 +166,9 @@
        ======================================================== */
     .report-kpi-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 14px;
         margin-bottom: 20px;
-    }
-    @media (max-width: 992px) {
-        .report-kpi-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
     }
     @media (max-width: 576px) {
         .report-kpi-grid {
@@ -658,7 +653,7 @@
                 </div>
             </div>
 
-            <!-- Sisi Kanan: 4 Kotak Metrik Utama SES & ROP -->
+            <!-- Sisi Kanan: 2 Kotak Metrik Utama SES -->
             <div class="col-lg-6">
                 <div class="row g-3">
                     <div class="col-sm-6">
@@ -673,28 +668,6 @@
                             </div>
                             <div class="text-muted mt-1" style="font-size: 11px;">
                                 <i class="bi bi-calendar3 me-1"></i>Periode: {{ $nextPeriodDateRange }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="ses-stat-card accent-warning">
-                            <div class="ses-stat-label">
-                                <i class="bi bi-shield-check text-warning"></i>
-                                <span>Safety Stock (Buffer)</span>
-                            </div>
-                            <div class="ses-stat-val" style="color: #B45309;">
-                                {{ number_format($safetyStock) }} <span class="ses-stat-unit">Unit</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="ses-stat-card accent-primary">
-                            <div class="ses-stat-label">
-                                <i class="bi bi-bell-fill text-primary"></i>
-                                <span>Titik Pesan Ulang (ROP)</span>
-                            </div>
-                            <div class="ses-stat-val" style="color: #1D4ED8;">
-                                {{ number_format($reorderPoint) }} <span class="ses-stat-unit">Unit</span>
                             </div>
                         </div>
                     </div>
@@ -738,28 +711,9 @@
         </div>
     </div>
 
-    <!-- 3. SUMMARY KPI METRIC CARDS (3 GRID) -->
+    <!-- 3. SUMMARY KPI METRIC CARDS (2 GRID) -->
     <div class="report-kpi-grid">
-        <!-- 1. Reorder Point (ROP) -->
-        <div class="kpi-card">
-            <div class="kpi-icon-box {{ $isReorderNow ? 'kpi-icon-danger' : 'kpi-icon-success' }}">
-                <i class="bi {{ $isReorderNow ? 'bi-shield-exclamation' : 'bi-shield-check' }}"></i>
-            </div>
-            <div class="kpi-body">
-                <div class="kpi-label">Titik Pesan Ulang (ROP)</div>
-                <div class="kpi-value {{ $isReorderNow ? 'text-danger' : 'text-dark' }}">
-                    {{ number_format($reorderPoint) }} Unit
-                </div>
-                <div class="kpi-subtext">
-                    <span class="badge {{ $ropStatusBadge['class'] }} px-2 py-0.5" style="font-size: 10px;">
-                        {{ $ropStatus }}
-                    </span>
-                    &middot; Lead Time: <strong>{{ $leadTimeDays }} Hari</strong>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Stok Tersedia Saat Ini -->
+        <!-- 1. Stok Tersedia Saat Ini -->
         <div class="kpi-card">
             <div class="kpi-icon-box kpi-icon-warning">
                 <i class="bi bi-box-seam"></i>

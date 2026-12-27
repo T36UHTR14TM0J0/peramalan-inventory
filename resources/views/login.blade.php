@@ -588,7 +588,7 @@
             transform: translateY(0);
         }
 
-        /* Footer & Security Badge */
+        /* Footer */
         .form-footer {
             margin-top: clamp(14px, 2.2vh, 22px);
             text-align: center;
@@ -596,27 +596,9 @@
             padding-top: clamp(10px, 1.5vh, 16px);
         }
 
-        .security-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            color: #64748B;
-            background: #F8FAFC;
-            padding: 4px 12px;
-            border-radius: 999px;
-            border: 1px solid #E2E8F0;
-        }
-
-        .security-badge i {
-            color: #10B981;
-            font-size: 13px;
-        }
-
         .copyright-text {
             font-size: 11px;
             color: #94A3B8;
-            margin-top: 8px;
         }
 
         /* =========================================================
@@ -844,12 +826,8 @@
                 </button>
             </form>
 
-            <!-- Footer Keamanan -->
+            <!-- Footer -->
             <div class="form-footer">
-                <div class="security-badge">
-                    <i class="bi bi-shield-check"></i>
-                    <span>Koneksi Terenkripsi  Sesi Aman (WIB)</span>
-                </div>
                 <div class="copyright-text">
                     &copy; {{ date('Y') }} Wijaya Inventory Forecasting System.
                 </div>
