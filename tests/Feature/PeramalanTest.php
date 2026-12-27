@@ -46,8 +46,8 @@ test('peramalan mendukung mode ganda alpha (auto mape terkecil & manual), rop, d
     ]));
 
     $responseAdmin->assertOk()
-        ->assertSee('Titik Pesan Ulang (ROP)')
-        ->assertSee('Safety Stock (Buffer)')
+        ->assertDontSee('Titik Pesan Ulang (ROP)')
+        ->assertDontSee('Safety Stock (Buffer)')
         ->assertSee('Otomatis / Optimal MAPE')
         ->assertSee('Buat Draft Barang Masuk Supplier');
 

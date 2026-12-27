@@ -16,6 +16,7 @@ Dilengkapi dengan metode **Single Exponential Smoothing (SES)** dengan **Auto-Tu
   - [👤 Akun Pengguna Demo (Default Credentials)](#akun-demo)
   - [🐳 Alternatif: Menjalankan Menggunakan Docker (FrankenPHP)](#docker)
   - [🧪 Menjalankan Pengujian Otomatis (Testing Suite)](#pengujian)
+  - [📥 Import Data Peramalan via Artisan (Excel/CSV)](#import-peramalan)
 - **Desain, Arsitektur & Diagram Sistem**
   - [🗄️ Struktur Database & ERD](#erd)
   - [🎯 Use Case Diagram & Tabel Skenario](#use-case)
@@ -1679,6 +1680,83 @@ Buat 3 file view di folder `resources/views/promos/`:
 ```
 
 Untuk `edit.blade.php`, gunakan struktur form yang sama dengan mengganti `action="{{ route('promo.update', $promo->id) }}"`, menambahkan `@method('PUT')`, dan mengisi nilai awal dengan `old('nama_promo', $promo->nama_promo)`.
+
+---
+
+<a id="import-peramalan"></a>
+## 📥 Import Data Peramalan via Artisan (Excel / CSV)
+
+Selain menggunakan data bawaan dari `MasterDataSeeder`, aplikasi menyediakan *custom Artisan command* **`php artisan peramalan:import`** (`app/Console/Commands/ImportPeramalanCommand.php`) untuk mengimpor dataset histori penjualan baru langsung dari file **Excel (`.xlsx` / `.xls`)** atau **CSV (`.csv`)** tanpa perlu mengubah kode seeder.
+
+### 1. Konsep & Cara Kerja
+
+1. **Sumber Data Peramalan:** `ForecastingService` menghitung peramalan **Single Exponential Smoothing (SES)**, **MAPE**, dan **Saran Order Restock** langsung dari histori transaksi mingguan pada tabel `penjualans` dan `penjualan_details` (dikelompokkan per minggu melalui `DATE_FORMAT(tanggal_penjualan, '%Y-%u')`).
+2. **Pembacaan Spreadsheet Otomatis:** Command memanfaatkan library `phpoffice/phpspreadsheet` yang sudah terpasang sehingga dapat membaca `.xlsx`, `.xls`, maupun `.csv`, termasuk mengonversi format tanggal asli Excel secara otomatis.
+3. **Aman Terhadap Stok Fisik:** Data yang di-import dianggap sebagai **histori penjualan masa lalu** untuk bahan perhitungan statistik, sehingga **tidak mengurangi stok fisik saat ini** (`stok_pusat` maupun `stok_cabang`).
+4. **Idempoten (Anti-Duplikat) & Opsi `--replace`:**
+   - **Tanpa `--replace` (Default):** Setiap baris disimpan dengan kode transaksi deterministik (`IMP-V{voucher_id}-{YYYYMMDD}-{lokasi}`) menggunakan `updateOrCreate`. Jika file yang sama di-import ulang, data akan diperbarui tanpa membuat duplikat. Data transaksi lama lainnya tetap dipertahankan.
+   - **Dengan `--replace`:** Sebelum mengimpor data baru, sistem menghapus histori penjualan lama (`PenjualanDetail` dan header `Penjualan` terkait) **khusus untuk voucher yang ada di file import**. Mode ini disarankan saat mengganti total dataset uji lama (misalnya dataset 52 minggu bawaan seeder) dengan dataset baru.
+
+---
+
+### 2. Format File yang Didukung
+
+Command otomatis mendeteksi header pada baris pertama dan mendukung **2 format**:
+
+#### A. Format Periode (Single Voucher)
+Cocok untuk tabel deret waktu mingguan sederhana seperti `Peramalan dan akurasi mape.xlsx`:
+
+| Periode | Data aktual(xt) |
+| :---: | :---: |
+| 1 | 196 |
+| 2 | 241 |
+| 3 | 204 |
+
+- Baris dengan nilai `Periode` bukan angka (misalnya `RATA-RATA MAPE`) atau kolom aktual kosong (misalnya baris prediksi `Periode 53`) akan **otomatis dilewati**.
+- Tanggal transaksi dihitung mundur per minggu dari minggu berjalan.
+
+#### B. Format Lengkap (Multi Voucher & Multi Lokasi)
+Cocok untuk data transaksi yang sudah memiliki tanggal, nama voucher, dan cabang spesifik:
+
+| tanggal | voucher | lokasi | jumlah |
+| :--- | :--- | :--- | :---: |
+| 2026-12-01 | Telkomsel Data Max 10 GB | Pusat | 120 |
+| 2026-12-08 | Telkomsel Data Max 10 GB | Surabaya Pusat | 145 |
+
+- **`tanggal`**: Mendukung format tanggal Excel maupun teks (`YYYY-MM-DD`).
+- **`voucher`**: Dapat diisi **Nama Voucher** (tidak peka huruf besar/kecil) atau **ID Voucher**.
+- **`lokasi`** (atau `cabang`): Isi `Pusat` (atau kosongkan) untuk gudang pusat, atau isi **Nama Cabang** / **ID Cabang**.
+
+---
+
+### 3. Cara Penggunaan
+
+#### a. Membuat File Template Excel
+Generate file contoh `.xlsx` (berisi 2 sheet: `Format_Periode` dan `Format_Lengkap`) ke `storage/app/template-peramalan.xlsx`:
+```bash
+php artisan peramalan:import --template
+```
+
+#### b. Import Format Periode
+```bash
+# Menggunakan nama voucher dan mengganti histori lama voucher tersebut
+php artisan peramalan:import "E:\Peramalan dan akurasi mape.xlsx" --voucher="Telkomsel Data Max 10 GB" --replace
+
+# Menggunakan ID voucher dan menentukan lokasi cabang tertentu
+php artisan peramalan:import "E:\data-baru.xlsx" --voucher=1 --cabang="Surabaya Pusat" --replace
+```
+> **Catatan:** Jika `--voucher` tidak diisi pada Format Periode, sistem otomatis menggunakan voucher pertama di database; jika `--cabang` tidak diisi, default diarahkan ke `Pusat`.
+
+#### c. Import Format Lengkap (Excel / CSV)
+```bash
+# Tambah / perbarui data tanpa menghapus transaksi lama
+php artisan peramalan:import storage/app/data-penjualan.xlsx
+
+# Ganti seluruh histori penjualan voucher yang tercantum di file
+php artisan peramalan:import storage/app/data-penjualan.csv --replace
+```
+
+Setelah proses import selesai dengan pesan sukses, buka menu **Peramalan Stok** di browser untuk langsung melihat hasil pembaruan perhitungan SES, MAPE, dan grafik deret waktu.
 
 ---
 

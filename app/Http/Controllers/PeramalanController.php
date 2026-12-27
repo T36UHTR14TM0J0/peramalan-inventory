@@ -18,7 +18,7 @@ class PeramalanController extends Controller
 
     /**
      * Halaman utama peramalan kebutuhan stok voucher menggunakan metode
-     * Single Exponential Smoothing (SES), evaluasi MAPE, Safety Stock & Reorder Point (ROP).
+     * Single Exponential Smoothing (SES) dan evaluasi MAPE.
      */
     public function index(Request $request)
     {
@@ -49,14 +49,12 @@ class PeramalanController extends Controller
         }
 
         $alpha = (float) $request->input('alpha', 0.2);
-        $leadTimeDays = (int) $request->input('lead_time', 3);
 
         $analysis = $this->forecastingService->analyze(
             $selectedVoucherId,
             $selectedCabangId,
             $alpha,
-            $alphaMode,
-            $leadTimeDays
+            $alphaMode
         );
 
         $selectedVoucher = $analysis['voucher'];
@@ -65,7 +63,6 @@ class PeramalanController extends Controller
         $optimalAlpha = $analysis['optimal_alpha'];
         $optimalMape = $analysis['optimal_mape'];
         $gridSearch = $analysis['grid_search'];
-        $leadTimeDays = $analysis['lead_time_days'];
         $peramalanData = $analysis['peramalan_data'];
         $nextPeriodForecast = $analysis['ses_next_forecast'];
         $nextPeriodDateRange = $analysis['next_period_date_range'];
@@ -74,13 +71,7 @@ class PeramalanController extends Controller
         $tingkatAkurasi = $analysis['tingkat_akurasi'];
         $currentStock = $analysis['current_stock'];
         $finalPredictedDemand = $analysis['final_predicted_demand'];
-        $safetyStock = $analysis['safety_stock'];
-        $reorderPoint = $analysis['reorder_point'];
         $dailyBurnRate = $analysis['daily_burn_rate'];
-        $isReorderNow = $analysis['is_reorder_now'];
-        $ropStatus = $analysis['rop_status'];
-        $ropStatusBadge = $analysis['rop_status_badge'];
-        $daysUntilRop = $analysis['days_until_rop'];
         $suggestedOrderQty = $analysis['suggested_order_qty'];
         $daysUntilStockout = $analysis['days_until_stockout'];
         $statusStok = $analysis['status_stok'];
@@ -119,7 +110,6 @@ class PeramalanController extends Controller
             'optimalAlpha',
             'optimalMape',
             'gridSearch',
-            'leadTimeDays',
             'peramalanData',
             'nextPeriodForecast',
             'nextPeriodDateRange',
@@ -128,13 +118,7 @@ class PeramalanController extends Controller
             'kategoriAkurasi',
             'currentStock',
             'finalPredictedDemand',
-            'safetyStock',
-            'reorderPoint',
             'dailyBurnRate',
-            'isReorderNow',
-            'ropStatus',
-            'ropStatusBadge',
-            'daysUntilRop',
             'suggestedOrderQty',
             'daysUntilStockout',
             'statusStok',

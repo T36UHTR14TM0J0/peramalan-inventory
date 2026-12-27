@@ -14,10 +14,9 @@ class ForecastingService
 {
     /**
      * Jalankan analisis peramalan kebutuhan stok voucher murni menggunakan
-     * metode Single Exponential Smoothing (SES), evaluasi MAPE, Safety Stock & Reorder Point (ROP).
+     * metode Single Exponential Smoothing (SES) dan evaluasi MAPE.
      *
      * @param  string  $alphaMode  'auto' (Grid Search MAPE terkecil) atau 'manual'
-     * @param  int  $leadTimeDays  waktu tunggu kirim supplier (hari)
      */
     public function analyze(
         int $voucherId,
@@ -26,7 +25,6 @@ class ForecastingService
         string $alphaMode = 'auto',
         int $leadTimeDays = 3
     ): array {
-        $leadTimeDays = max(1, min(30, (int) $leadTimeDays));
         $alphaMode = in_array($alphaMode, ['auto', 'manual'], true) ? $alphaMode : 'auto';
         $voucher = Voucher::with(['provider', 'jenisVoucher'])->find($voucherId);
 
@@ -80,28 +78,21 @@ class ForecastingService
         // Hasil prediksi periode berikutnya murni dari rumus SES (dibulatkan ke satuan unit terdekat)
         $finalPredictedDemand = (int) round($sesNextForecast);
 
-        // 5. Kalkulasi rantai pasok ilmiah: Lead Time, Safety Stock (Z=1.65 / 95%), dan Reorder Point (ROP)
-        $ropAnalysis = $this->calculateRopAndSafetyStock(
+        // 5. Kalkulasi laju permintaan harian dan estimasi ketahanan stok
+        $stockMetrics = $this->calculateStockMetrics(
             $histori,
             $finalPredictedDemand,
-            $currentStock,
-            $leadTimeDays
+            $currentStock
         );
 
-        $safetyStock = $ropAnalysis['safety_stock'];
-        $reorderPoint = $ropAnalysis['reorder_point'];
-        $dailyBurnRate = $ropAnalysis['daily_demand'];
-        $daysUntilStockout = $ropAnalysis['days_until_stockout'];
-        $daysUntilRop = $ropAnalysis['days_until_rop'];
-        $isReorderNow = $ropAnalysis['is_reorder_now'];
-        $ropStatus = $ropAnalysis['rop_status'];
-        $ropStatusBadge = $ropAnalysis['rop_status_badge'];
-        $statusStok = $ropAnalysis['status_stok'];
+        $dailyBurnRate = $stockMetrics['daily_demand'];
+        $daysUntilStockout = $stockMetrics['days_until_stockout'];
+        $statusStok = $stockMetrics['status_stok'];
 
-        // Kuantitas Restock yang Disarankan: (Prediksi SES + Safety Stock) - Stok Tersedia
+        // Kuantitas Restock yang Disarankan: Prediksi SES - Stok Tersedia
         $suggestedOrderQty = $histori->isEmpty()
             ? 0
-            : max(0, (int) round(($finalPredictedDemand + $safetyStock) - $currentStock));
+            : max(0, $finalPredictedDemand - $currentStock);
 
         // 6. Metrik finansial pengadaan untuk Owner & Admin Pusat
         $hargaModal = (int) ($voucher?->harga_modal ?? 0);
@@ -148,7 +139,6 @@ class ForecastingService
             $mapeAverage,
             $kategoriAkurasi,
             $currentStock,
-            $reorderPoint,
             $suggestedOrderQty
         );
 
@@ -165,7 +155,7 @@ class ForecastingService
             ]),
         ];
 
-        // 11. Substitusi formula terbuka SES, MAPE, ROP & Restock
+        // 11. Substitusi formula terbuka SES, MAPE & Restock
         $formulaBreakdown = $this->buildFormulaBreakdown(
             $selectedAlpha,
             $lastActual,
@@ -175,19 +165,13 @@ class ForecastingService
             $mapeAverage,
             $validErrorCount,
             $currentStock,
-            $safetyStock,
-            $suggestedOrderQty,
-            $reorderPoint,
-            $leadTimeDays,
-            $dailyBurnRate
+            $suggestedOrderQty
         );
 
-        // 12. Dataset grafik Chart.js (Aktual vs Peramalan SES vs ROP vs Safety Stock)
+        // 12. Dataset grafik Chart.js (Aktual vs Peramalan SES)
         $chartData = $this->buildChartData(
             $peramalanData,
-            $sesNextForecast,
-            $safetyStock,
-            $reorderPoint
+            $sesNextForecast
         );
 
         // 13. Periode & rentang tanggal untuk peramalan minggu berikutnya (t+1)
@@ -206,19 +190,12 @@ class ForecastingService
             'optimal_alpha' => $optimalAlpha,
             'optimal_mape' => $optimalMape,
             'grid_search' => $gridSearch,
-            'lead_time_days' => $leadTimeDays,
             'current_stock' => $currentStock,
             'peramalan_data' => $peramalanData,
             'ses_next_forecast' => $sesNextForecast,
             'next_period_date_range' => $nextPeriodDateRange,
             'final_predicted_demand' => $finalPredictedDemand,
-            'safety_stock' => $safetyStock,
-            'reorder_point' => $reorderPoint,
             'daily_burn_rate' => $dailyBurnRate,
-            'is_reorder_now' => $isReorderNow,
-            'rop_status' => $ropStatus,
-            'rop_status_badge' => $ropStatusBadge,
-            'days_until_rop' => $daysUntilRop,
             'suggested_order_qty' => $suggestedOrderQty,
             'days_until_stockout' => $daysUntilStockout,
             'status_stok' => $statusStok,
@@ -344,71 +321,24 @@ class ForecastingService
     }
 
     /**
-     * Kalkulasi Lead Time, Safety Stock ilmiah (Z = 1.65 untuk Service Level 95%), dan Reorder Point (ROP).
+     * Kalkulasi laju permintaan harian dan estimasi ketahanan stok.
      */
-    protected function calculateRopAndSafetyStock(
+    protected function calculateStockMetrics(
         Collection $histori,
         int $finalPredictedDemand,
-        int $currentStock,
-        int $leadTimeDays
+        int $currentStock
     ): array {
         if ($histori->isEmpty()) {
             return [
-                'lead_time_days' => $leadTimeDays,
                 'daily_demand' => 0.0,
-                'lead_time_demand' => 0,
-                'safety_stock' => 0,
-                'reorder_point' => 0,
-                'is_reorder_now' => false,
-                'rop_status' => 'Menunggu Data Transaksi',
-                'rop_status_badge' => ['class' => 'bg-secondary text-white', 'icon' => 'bi-hourglass-split'],
                 'days_until_stockout' => 999,
-                'days_until_rop' => 0,
                 'status_stok' => 'Belum Ada Histori',
             ];
         }
 
         // Rata-rata permintaan harian berdasarkan proyeksi mingguan SES
         $dailyDemand = $finalPredictedDemand > 0 ? round($finalPredictedDemand / 7, 2) : 0.0;
-
-        // Standar deviasi penjualan mingguan historis
-        $actuals = $histori->pluck('aktual')->map(fn ($v) => (float) $v)->all();
-        $n = count($actuals);
-        $stdDevWeekly = 0.0;
-        if ($n >= 2) {
-            $avg = array_sum($actuals) / $n;
-            $variance = array_sum(array_map(fn ($x) => pow($x - $avg, 2), $actuals)) / ($n - 1);
-            $stdDevWeekly = sqrt($variance);
-        }
-        $stdDevDaily = $stdDevWeekly / sqrt(7);
-
-        // Safety Stock (Service Level 95% -> Z = 1.65): SS = Z * σ_d * sqrt(LeadTime)
-        $statisticalSs = round(1.65 * $stdDevDaily * sqrt($leadTimeDays));
-        $minimumBuffer = max(10, (int) round($finalPredictedDemand * 0.15));
-        $safetyStock = max($minimumBuffer, (int) $statisticalSs);
-
-        // Reorder Point: ROP = (Permintaan Harian * Lead Time) + Safety Stock
-        $leadTimeDemand = (int) round($dailyDemand * $leadTimeDays);
-        $reorderPoint = $leadTimeDemand + $safetyStock;
-
         $daysUntilStockout = $dailyDemand > 0 ? round($currentStock / $dailyDemand, 1) : 999;
-        $daysUntilRop = $dailyDemand > 0 ? max(0, round(($currentStock - $reorderPoint) / $dailyDemand, 1)) : 0;
-
-        $isReorderNow = ($currentStock <= $reorderPoint);
-
-        $ropStatus = match (true) {
-            $currentStock <= 0 => 'Stok Habis Total',
-            $isReorderNow => 'WAKTUNYA REORDER!',
-            $daysUntilRop <= 3 => 'Mendekati Batas ROP',
-            default => 'Stok Aman di Atas ROP',
-        };
-
-        $ropStatusBadge = match (true) {
-            $currentStock <= 0 => ['class' => 'bg-danger text-white', 'icon' => 'bi-exclamation-octagon-fill'],
-            $isReorderNow => ['class' => 'bg-danger text-white', 'icon' => 'bi-bell-fill'],
-            $daysUntilRop <= 3 => ['class' => 'bg-warning text-dark', 'icon' => 'bi-exclamation-triangle-fill'],
-            default => ['class' => 'bg-success text-white', 'icon' => 'bi-shield-check'],
-        };
 
         $statusStok = match (true) {
             $currentStock <= 0 => 'Habis (Kritis)',
@@ -418,16 +348,8 @@ class ForecastingService
         };
 
         return [
-            'lead_time_days' => $leadTimeDays,
             'daily_demand' => $dailyDemand,
-            'lead_time_demand' => $leadTimeDemand,
-            'safety_stock' => $safetyStock,
-            'reorder_point' => $reorderPoint,
-            'is_reorder_now' => $isReorderNow,
-            'rop_status' => $ropStatus,
-            'rop_status_badge' => $ropStatusBadge,
             'days_until_stockout' => $daysUntilStockout,
-            'days_until_rop' => $daysUntilRop,
             'status_stok' => $statusStok,
         ];
     }
@@ -452,7 +374,7 @@ class ForecastingService
     }
 
     /**
-     * Menyusun kesimpulan analitis berbasis murni perhitungan statistik SES, MAPE, dan ROP.
+     * Menyusun kesimpulan analitis berbasis murni perhitungan statistik SES dan MAPE.
      */
     protected function buildSesSummary(
         ?Voucher $voucher,
@@ -465,7 +387,6 @@ class ForecastingService
         float $mapeAverage,
         string $kategoriAkurasi,
         int $currentStock,
-        int $reorderPoint,
         int $suggestedOrderQty
     ): array {
         $voucherName = $voucher?->nama_voucher ?? 'Voucher';
@@ -488,11 +409,9 @@ class ForecastingService
         $forecastFormatted = number_format($sesNextForecast, 2, ',', '.');
 
         if ($suggestedOrderQty > 0) {
-            $stockAction = "Karena stok fisik tersedia ({$currentStock} unit) berada di bawah total kebutuhan periode depan beserta cadangan aman, disarankan melakukan pengadaan restock sebanyak {$suggestedOrderQty} unit.";
-        } elseif ($currentStock <= $reorderPoint) {
-            $stockAction = "Stok fisik saat ini ({$currentStock} unit) telah menyentuh batas Reorder Point ({$reorderPoint} unit). Segera jadwalkan pemesanan ulang ke pemasok.";
+            $stockAction = "Karena stok fisik tersedia ({$currentStock} unit) berada di bawah proyeksi kebutuhan periode depan ({$finalPredictedDemand} unit), disarankan melakukan pengadaan restock sebanyak {$suggestedOrderQty} unit.";
         } else {
-            $stockAction = "Stok fisik tersedia ({$currentStock} unit) masih berada di atas ambang Reorder Point ({$reorderPoint} unit) dan mencukupi proyeksi permintaan minggu depan.";
+            $stockAction = "Stok fisik tersedia ({$currentStock} unit) mencukupi proyeksi permintaan minggu depan ({$finalPredictedDemand} unit).";
         }
 
         $parameterNote = $alphaMode === 'auto'
@@ -519,11 +438,7 @@ class ForecastingService
         float $mapeAverage,
         int $validErrorCount,
         int $currentStock,
-        int $safetyStock,
-        int $suggestedOrderQty,
-        int $reorderPoint,
-        int $leadTimeDays,
-        float $dailyDemand
+        int $suggestedOrderQty
     ): array {
         $term1 = round($alpha * $lastActual, 2);
         $term2 = round((1 - $alpha) * $lastForecast, 2);
@@ -550,62 +465,43 @@ class ForecastingService
                     ? "Rata-rata |Galat Persentase| dari {$validErrorCount} periode uji = {$mapeAverage}% (Akurasi ".max(0, round(100 - $mapeAverage, 1)).'%)'
                     : 'Belum cukup periode uji (minimal 2 minggu histori)',
             ],
-            'rop' => [
-                'formula' => 'ROP = (Permintaan Harian × Lead Time) + Safety Stock',
-                'daily_demand' => $dailyDemand,
-                'lead_time' => $leadTimeDays,
-                'safety_stock' => $safetyStock,
-                'result' => $reorderPoint,
-                'substitution' => "({$dailyDemand} × {$leadTimeDays} Hari) + {$safetyStock} Unit = ".round($dailyDemand * $leadTimeDays)." + {$safetyStock} = {$reorderPoint} Unit",
-            ],
             'restock' => [
-                'formula' => 'Order = (Prediksi SES + Safety Stock) - Stok Tersedia',
+                'formula' => 'Order = Prediksi SES - Stok Tersedia',
                 'predicted' => $finalPredictedDemand,
-                'safety_stock' => $safetyStock,
                 'current_stock' => $currentStock,
                 'result' => $suggestedOrderQty,
-                'substitution' => "({$finalPredictedDemand} + {$safetyStock}) - {$currentStock} = ".(($finalPredictedDemand + $safetyStock) - $currentStock)." → Saran Order: {$suggestedOrderQty} Unit",
+                'substitution' => "{$finalPredictedDemand} - {$currentStock} = ".($finalPredictedDemand - $currentStock)." → Saran Order: {$suggestedOrderQty} Unit",
             ],
         ];
     }
 
     /**
-     * Mempersiapkan dataset untuk grafik Chart.js (Visualisasi Aktual vs Peramalan SES vs ROP vs Safety Stock).
+     * Mempersiapkan dataset untuk grafik Chart.js (Visualisasi Aktual vs Peramalan SES).
      */
     protected function buildChartData(
         array $peramalanData,
-        float $sesNextForecast,
-        int $safetyStock,
-        int $reorderPoint
+        float $sesNextForecast
     ): array {
         $labels = [];
         $aktualData = [];
         $sesData = [];
-        $safetyStockData = [];
-        $ropData = [];
 
         foreach ($peramalanData as $row) {
             $labels[] = 'W'.substr($row['periode'], -2);
             $aktualData[] = $row['aktual'];
             $sesData[] = $row['forecast'];
-            $safetyStockData[] = $safetyStock;
-            $ropData[] = $reorderPoint;
         }
 
         if (! empty($peramalanData)) {
             $labels[] = 'Prediksi SES (t+1)';
             $aktualData[] = null;
             $sesData[] = $sesNextForecast;
-            $safetyStockData[] = $safetyStock;
-            $ropData[] = $reorderPoint;
         }
 
         return [
             'labels' => $labels,
             'aktual' => $aktualData,
             'ses' => $sesData,
-            'safety_stock' => $safetyStockData,
-            'reorder_point' => $ropData,
         ];
     }
 

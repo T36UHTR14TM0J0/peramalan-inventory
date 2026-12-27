@@ -558,7 +558,7 @@
     <!-- 1. PAGE HEADER -->
     <x-page-header
         title="Peramalan Kebutuhan Stok (Metode SES)"
-        subtitle="Analisis deret waktu menggunakan metode Single Exponential Smoothing (SES), evaluasi galat MAPE, Safety Stock, dan Reorder Point (ROP)."
+        subtitle="Analisis deret waktu menggunakan metode Single Exponential Smoothing (SES) dan evaluasi galat MAPE."
         icon="bi-graph-up-arrow"
         category="Metode Statistik & Rantai Pasok"
     >
@@ -595,9 +595,6 @@
                 @endif
                 <span class="badge {{ $kategoriBadgeClass }} px-2.5 py-1" style="font-size: 11px;" title="{{ $kategoriAkurasi }}">
                     Kualitas: {{ $kategoriLabel }}
-                </span>
-                <span class="badge {{ $isReorderNow ? 'bg-danger' : 'bg-success' }} px-2.5 py-1" style="font-size: 11px;">
-                    ROP: {{ $ropStatus }}
                 </span>
             </div>
             <div class="text-white-50 small">
@@ -702,9 +699,9 @@
                     <div class="fw-bold text-success" style="font-size: 14px;">+Rp {{ number_format($estimasiMargin, 0, ',', '.') }} ({{ $marginPercent }}%)</div>
                 </div>
                 <div class="col-md-3 text-md-end">
-                    <span class="badge {{ $isReorderNow ? 'bg-danger text-white' : 'bg-success text-white' }} px-3 py-1.5 fw-semibold" style="font-size: 11px;">
-                        <i class="bi {{ $isReorderNow ? 'bi-shield-exclamation' : 'bi-shield-check' }} me-1"></i>
-                        {{ $isReorderNow ? 'Status: Waktu Reorder' : 'Status: Stok Aman' }}
+                    <span class="badge {{ $suggestedOrderQty > 0 ? 'bg-danger text-white' : 'bg-success text-white' }} px-3 py-1.5 fw-semibold" style="font-size: 11px;">
+                        <i class="bi {{ $suggestedOrderQty > 0 ? 'bi-cart-plus' : 'bi-shield-check' }} me-1"></i>
+                        {{ $suggestedOrderQty > 0 ? 'Status: Perlu Restock' : 'Status: Stok Aman' }}
                     </span>
                 </div>
             </div>
@@ -752,11 +749,11 @@
         </div>
     </div>
 
-    <!-- 4. PARAMETER FILTER INTERAKTIF (VOUCHER, LOKASI, MODE GANDA ALPHA, LEAD TIME) -->
+    <!-- 4. PARAMETER FILTER INTERAKTIF (VOUCHER, LOKASI, MODE GANDA ALPHA) -->
     <div class="filter-card-wrapper">
         <form method="GET" action="{{ route('peramalan.index') }}" id="filterPeramalanForm">
             <div class="row g-3 align-items-end">
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <label class="form-label small text-muted fw-bold mb-1">PRODUK VOUCHER</label>
                     <select name="voucher_id" id="filterVoucherSelect" class="form-select">
                         @foreach($vouchers as $v)
@@ -785,7 +782,7 @@
                     @endif
                 </div>
 
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <label class="form-label small text-muted fw-bold mb-1" title="Pilih pencarian otomatis berdasarkan MAPE terkecil atau masukkan nilai Alpha (0.1 - 0.9) secara manual">
                         KONSTANTA PEMULUSAN ALPHA (&alpha;)
                     </label>
@@ -811,22 +808,12 @@
                     </div>
                 </div>
 
-                <div class="col-lg-2 col-md-4">
-                    <label class="form-label small text-muted fw-bold mb-1" title="Estimasi hari tunggu kirim dari pemasok">
-                        LEAD TIME SUPPLIER
-                    </label>
-                    <div class="input-group">
-                        <input type="number" min="1" max="30" name="lead_time" value="{{ $leadTimeDays }}" class="form-control text-center fw-bold" style="height: 38px; font-size: 12.5px;">
-                        <span class="input-group-text bg-light text-muted" style="font-size: 12px; padding: 0 10px;">Hari</span>
-                    </div>
-                </div>
-
                 <div class="col-lg-1 col-md-2">
                     <div class="d-flex gap-1.5">
                         <button type="submit" class="btn-filter-apply w-100" title="Hitung Peramalan SES">
                             <i class="bi bi-calculator"></i>
                         </button>
-                        @if(request()->hasAny(['voucher_id', 'cabang_id', 'alpha', 'alpha_mode', 'lead_time']))
+                        @if(request()->hasAny(['voucher_id', 'cabang_id', 'alpha', 'alpha_mode']))
                             <a href="{{ route('peramalan.index') }}" class="btn-filter-reset" title="Reset parameter">
                                 <i class="bi bi-x-lg"></i>
                             </a>
@@ -839,8 +826,8 @@
 
     <!-- 5. VISUALISASI GRAFIK DERET WAKTU SES (CHART.JS) -->
     <x-card
-        title="Grafik Perbandingan Barang Keluar Aktual vs Peramalan SES & Batas ROP"
-        subtitle="Visualisasi deret waktu mingguan antara barang keluar riil (A_t), kurva pemulusan Single Exponential Smoothing (F_t), ambang Reorder Point (ROP), dan Safety Stock."
+        title="Grafik Perbandingan Barang Keluar Aktual vs Peramalan SES"
+        subtitle="Visualisasi deret waktu mingguan antara barang keluar riil (A_t) dan kurva pemulusan Single Exponential Smoothing (F_t)."
         icon="bi-graph-up-arrow"
         noPadding="true"
         class="mb-3.5"
@@ -856,7 +843,7 @@
     <div id="metodologiSesSection">
         <x-card
             title="Metodologi & Transparansi Perhitungan Single Exponential Smoothing (SES)"
-            subtitle="Tahapan matematis pemulusan eksponensial tunggal, pengukuran kesalahan MAPE, penentuan konstanta Alpha optimal, dan perhitungan titik pesan ulang."
+            subtitle="Tahapan matematis pemulusan eksponensial tunggal, pengukuran kesalahan MAPE, dan penentuan konstanta Alpha optimal."
             icon="bi-journal-richtext"
             noPadding="true"
             class="mb-3.5"
@@ -864,7 +851,7 @@
             <div class="card-inner-padded">
                 <div class="row g-2.5">
                     <!-- TAHAP 1 -->
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
                         <div class="ses-step-card">
                             <div class="ses-step-badge">1</div>
                             <div class="ses-step-title">Agregasi Data Aktual (A<sub>t</sub>)</div>
@@ -878,7 +865,7 @@
                     </div>
 
                     <!-- TAHAP 2 -->
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
                         <div class="ses-step-card">
                             <div class="ses-step-badge">2</div>
                             <div class="ses-step-title">Pemulusan Eksponensial (&alpha;)</div>
@@ -892,7 +879,7 @@
                     </div>
 
                     <!-- TAHAP 3 -->
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
                         <div class="ses-step-card">
                             <div class="ses-step-badge">3</div>
                             <div class="ses-step-title">Evaluasi Galat MAPE</div>
@@ -901,20 +888,6 @@
                             </p>
                             <div class="mt-2.5 pt-2 border-top small text-muted">
                                 Nilai MAPE: <strong class="text-success">{{ number_format($mapeAverage, 2) }}% ({{ $kategoriAkurasi }})</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TAHAP 4 -->
-                    <div class="col-lg-3 col-md-6">
-                        <div class="ses-step-card">
-                            <div class="ses-step-badge">4</div>
-                            <div class="ses-step-title">Safety Stock &amp; ROP</div>
-                            <p class="ses-step-desc">
-                                Menghitung cadangan pengaman (Service Level 95%, Z = 1,65) selama waktu tunggu pengiriman ({{ $leadTimeDays }} hari) untuk menentukan titik pemesanan kembali.
-                            </p>
-                            <div class="mt-2.5 pt-2 border-top small text-muted">
-                                Ambang ROP: <strong class="text-danger">{{ number_format($reorderPoint) }} Unit</strong>
                             </div>
                         </div>
                     </div>
@@ -929,26 +902,20 @@
                         <span class="badge bg-white text-secondary border" style="font-size: 10.5px;">Formula Statistik Terbuka</span>
                     </div>
                     <div class="row g-3 small">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="text-muted mb-1">1. Rumus Single Exponential Smoothing: <code>{{ $formulaBreakdown['ses']['formula'] }}</code></div>
                             <div class="font-monospace text-primary fw-bold">
                                 {{ $formulaBreakdown['ses']['substitution'] }}
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="text-muted mb-1">2. Evaluasi Mean Absolute Percentage Error: <code>{{ $formulaBreakdown['mape']['formula'] }}</code></div>
                             <div class="font-monospace text-dark fw-bold">
                                 {{ $formulaBreakdown['mape']['substitution'] }}
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="text-muted mb-1">3. Titik Pesan Ulang (ROP): <code>{{ $formulaBreakdown['rop']['formula'] }}</code></div>
-                            <div class="font-monospace text-danger fw-bold">
-                                {{ $formulaBreakdown['rop']['substitution'] }}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="text-muted mb-1">4. Kuantitas Saran Restock: <code>{{ $formulaBreakdown['restock']['formula'] }}</code></div>
+                        <div class="col-md-4">
+                            <div class="text-muted mb-1">3. Kuantitas Saran Restock: <code>{{ $formulaBreakdown['restock']['formula'] }}</code></div>
                             <div class="font-monospace text-success fw-bold">
                                 {{ $formulaBreakdown['restock']['substitution'] }}
                             </div>
@@ -1229,24 +1196,6 @@
                             tension: 0.25,
                             pointBackgroundColor: '#059669',
                             pointRadius: 4.5,
-                            fill: false
-                        },
-                        {
-                            label: 'Titik Pesan Ulang (ROP)',
-                            data: chartData.reorder_point,
-                            borderColor: '#DC2626',
-                            borderWidth: 1.8,
-                            borderDash: [6, 4],
-                            pointRadius: 0,
-                            fill: false
-                        },
-                        {
-                            label: 'Cadangan Aman (Safety Stock)',
-                            data: chartData.safety_stock,
-                            borderColor: '#D97706',
-                            borderWidth: 1.6,
-                            borderDash: [3, 3],
-                            pointRadius: 0,
                             fill: false
                         }
                     ]
