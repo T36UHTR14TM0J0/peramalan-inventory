@@ -1082,21 +1082,21 @@
                                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
                                         Inisialisasi (Fâ‚ = Aâ‚)
                                     </span>
-                                @elseif($row['mape'] < 10)
+                                @elseif($row['mape'] <= 10)
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Sangat Akurat ({{ number_format($row['mape'], 2) }}%)
+                                        Hasil peramalan sangat akurat ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @elseif($row['mape'] <= 20)
                                     <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Baik ({{ number_format($row['mape'], 2) }}%)
+                                        Hasil peramalan baik ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @elseif($row['mape'] <= 50)
                                     <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Layak / Wajar ({{ number_format($row['mape'], 2) }}%)
+                                        Hasil peramalan layak (cukup baik) ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @else
                                     <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-0.5 rounded" style="font-size: 11px; font-weight: 600;">
-                                        Tidak Akurat ({{ number_format($row['mape'], 2) }}%)
+                                        Hasil peramalan tidak akurat ({{ number_format($row['mape'], 2) }}%)
                                     </span>
                                 @endif
                             </td>
